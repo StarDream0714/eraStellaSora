@@ -1,6 +1,8 @@
 class_name RunState
 extends RefCounted
 
+var master_name: String = "魔王"
+var master_gender: String = "male"
 var run_seed: int = 1
 var current_floor: int = 1
 var act: int = 1
@@ -67,10 +69,12 @@ func to_dict() -> Dictionary:
 		"unlocked_extra_skills":unlocked_extra_skills.duplicate(),"equipped_extra_skills":equipped_extra_skills.duplicate(),
 		"gambit_rules":rules,"spirit_buy_counts":spirit_buy_counts.duplicate(true),"shop_reset_used":shop_reset_used,
 		"temp_dmg_bonus_pct":temp_dmg_bonus_pct,"temp_dmg_reduce_pct":temp_dmg_reduce_pct,"mem_sealed":mem_sealed,
-		"evt_seen_ids":evt_seen_ids.duplicate(),"had_defeat_or_retry":had_defeat_or_retry,"temp_start_energy":temp_start_energy,"last_event_id":last_event_id,"current_event_id":current_event_id,"is_mirror_battle":is_mirror_battle}
+		"evt_seen_ids":evt_seen_ids.duplicate(),"had_defeat_or_retry":had_defeat_or_retry,"temp_start_energy":temp_start_energy,"last_event_id":last_event_id,"current_event_id":current_event_id,"is_mirror_battle":is_mirror_battle,"master_name":master_name,"master_gender":master_gender}
 
 static func from_dict(d: Dictionary) -> RunState:
 	var r := RunState.new()
+	r.master_name = str(d.get("master_name","魔王"))
+	r.master_gender = str(d.get("master_gender","male"))
 	if d.has("floor") and not d.has("current_floor"): r.current_floor=int(d["floor"])
 	for k in ["run_seed","current_floor","act","phase","selected_employee_id","employee_step","employee_ult_id","hp","max_hp","atk","def","spd","crit","critdmg","en_max","coins","favor","bond_lv","shop_reset_used","temp_dmg_bonus_pct","temp_dmg_reduce_pct","mem_sealed","had_defeat_or_retry","temp_start_energy","last_event_id","current_event_id","is_mirror_battle"]:
 		if d.has(k): r.set(k, d[k])

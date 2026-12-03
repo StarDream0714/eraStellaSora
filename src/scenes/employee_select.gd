@@ -24,7 +24,8 @@ func _build() -> void:
 		PortraitLoader.apply_portrait(art,"emp%d" % (i+1),names[i],"同行员工")
 		var rv:=VBoxContainer.new(); rv.size_flags_horizontal=Control.SIZE_EXPAND_FILL; rv.add_theme_constant_override("separation",4); h.add_child(rv)
 		var nl:=Label.new(); nl.text=names[i]; nl.add_theme_font_size_override("font_size",22); nl.add_theme_color_override("font_color",UITheme.GOLD); rv.add_child(nl)
-		var pl:=Label.new(); pl.text="专属潜能：【%s】" % _pot_name(24+i); pl.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; rv.add_child(pl)
+		var pname := _pot_name(24 + i)
+		var pl:=Label.new(); pl.text=("专属潜能：%s" % pname) if pname.begins_with("【") else ("专属潜能：【%s】" % pname); pl.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; rv.add_child(pl)
 		var dl:=Label.new(); dl.text=_pot(24+i); dl.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; dl.add_theme_font_size_override("font_size",15); dl.size_flags_vertical=Control.SIZE_EXPAND_FILL; rv.add_child(dl)
 		var idx:=i; card.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT: selected=idx+1; _refresh_cards()); grid.add_child(card); cards.append(card)
 		if i+1==selected: card.theme_type_variation="CardPanelSelected"

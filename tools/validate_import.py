@@ -122,15 +122,15 @@ check((e1.get("hp"), e1.get("atk"), e1.get("def"), e1.get("spd")) == (264, 36, 7
 e130 = E.get(130, {})
 check((e130.get("hp"), e130.get("atk"), e130.get("def"), e130.get("spd")) == (3600, 110, 30, 18),
       "enemy130 stats %s" % str((e130.get("hp"), e130.get("atk"), e130.get("def"), e130.get("spd"))))
-ENEMY_NAMES = {1: "树树鼠", 2: "树树鼠投手", 21: "狂风青枭", 44: "拟态藤",
-               105: "鼠群暴怒", 115: "苍穹领主", 130: "古代巨神兵"}
+ENEMY_NAMES = {1: "树树鼠战士", 2: "树树鼠投手", 21: "狂风青枭", 44: "污染风茄",
+               105: "猛进之灵", 115: "流风美人", 130: "翠煌之刃"}
 for i, n in ENEMY_NAMES.items():
-    if i == 105:
-        continue  # 源名为「鼠群暴君」，历史别名不参与断言
     check(E.get(i, {}).get("name") == n, "enemy%d name expected %s got %s" % (i, n, E.get(i, {}).get("name")))
 for e in enemies:
-    for f in ("hp", "atk", "def", "spd", "tier", "tier_name", "rules", "default_action_id"):
+    for f in ("hp", "atk", "def", "spd", "tier", "tier_name", "rules", "default_action_id", "image"):
         check(f in e, "enemy %s missing field %s" % (e.get("id"), f))
+    img_rel = str(e.get("image", "")).replace("res://", "")
+    check(bool(img_rel) and os.path.exists(os.path.join(ROOT, img_rel)), "enemy %s missing image file %s" % (e.get("id"), img_rel))
     check(e.get("tier") in (1, 2, 3), "enemy %s bad tier" % e.get("id"))
     check(isinstance(e.get("rules"), list), "enemy %s rules must be list" % e.get("id"))
     for r in e.get("rules", []):

@@ -9,24 +9,49 @@ func _init(registry: EraDataRegistry, r: RandomNumberGenerator) -> void:
 	data = registry; rng = r
 
 func draft_core_potentials(run: RunState) -> Array[int]:
-	var owned_groups: Array[int] = []
+	var by_group: Dictionary = _unowned_core_groups(run)
+	var groups: Array[int] = _unowned_group_ids(by_group, -1)
+	if groups.is_empty(): return []
+	var g: int = groups[rng.randi_range(0, groups.size()-1)]
+	return _core_group_items(by_group, g)
+
+func _unowned_core_groups(run: RunState) -> Dictionary:
+	var owned_groups: Dictionary = {}
 	for p in data.potentials():
-		if int(p.id) <= 11 and int(run.potentials.get(str(p.id), run.potentials.get(p.id,0))) > 0:
-			owned_groups.append(int(p.mutex_group))
+		var pid := int(p.id)
+		if pid < 0 or pid > 11: continue
+		if int(run.potentials.get(str(pid), run.potentials.get(pid, 0))) > 0:
+			owned_groups[int(p.mutex_group)] = true
 	var by_group: Dictionary = {}
 	for p in data.potentials():
-		if int(p.id) > 11: continue
-		var g:=int(p.mutex_group)
+		var pid := int(p.id)
+		if pid < 0 or pid > 11: continue
+		var g := int(p.mutex_group)
 		if owned_groups.has(g): continue
-		if not by_group.has(g): by_group[g]=[]
-		(by_group[g] as Array).append(int(p.id))
-	var groups:Array=by_group.keys()
-	var out:Array[int]=[]
-	while out.size()<3 and not groups.is_empty():
-		var gi:=rng.randi_range(0,groups.size()-1)
-		var g=groups[gi]; groups.remove_at(gi)
-		var pool:Array=by_group[g]; out.append(int(pool[rng.randi_range(0,pool.size()-1)]))
+		if not by_group.has(g): by_group[g] = []
+		(by_group[g] as Array).append(pid)
+	return by_group
+
+func _unowned_group_ids(by_group: Dictionary, skip_group: int) -> Array[int]:
+	var groups: Array[int] = []
+	for k in by_group.keys():
+		var g := int(k)
+		if g == skip_group: continue
+		groups.append(g)
+	groups.sort()
+	return groups
+
+func _core_group_items(by_group: Dictionary, group: int) -> Array[int]:
+	var out: Array[int] = []
+	for v in (by_group[group] as Array): out.append(int(v))
+	out.sort()
 	return out
+
+func _core_group_of(id: int) -> int:
+	for p in data.potentials():
+		if int(p.id) == id: return int(p.mutex_group)
+	return -1
+
 func draft_general_potentials(run: RunState) -> Array[int]:
 	var pool: Array[int] = []
 	for p in data.potentials():
@@ -49,17 +74,38 @@ func draft_extra_skills(run: RunState) -> Array[int]:
 		if not run.unlocked_extra_skills.has(id): pool.append(id)
 	return _pick(pool, 3)
 
-func refresh_draft(run: RunState, _old: Array[int], kind: String) -> Dictionary:
+func refresh_draft(run: RunState, old: Array[int], kind: String) -> Dictionary:
 	if run.coins < 120: return {"ok":false,"error":"not_enough_coins","items":[]}
 	var pool: Array[int] = []
-	match kind:
-		"core": pool = draft_core_potentials(run)
-		"general": pool = draft_general_potentials(run)
-		"chip": pool = draft_chips(run)
-		"extra": pool = draft_extra_skills(run)
-	if pool.is_empty(): return {"ok":false,"error":"empty_pool","items":[]}
-	run.coins -= 120
-	return {"ok":true,"error":"","items":pool}
+	if kind == "core":
+		var skip_group: int = -1
+		if not old.is_empty(): skip_group = _core_group_of(int(old[0]))
+		var by_group: Dictionary = _unowned_core_groups(run)
+		var groups: Array[int] = _unowned_group_ids(by_group, skip_group)
+		if groups.is_empty(): return {"ok":false,"error":"no_alternative_group","items":[]}
+		var g: int = groups[rng.randi_range(0, groups.size()-1)]
+		pool = _core_group_items(by_group, g)
+		run.coins -= 120
+		return {"ok":true,"error":"","items":pool}
+	if kind in ["general", "chip", "extra"]:
+		for _attempt in range(5):
+			match kind:
+				"general": pool = draft_general_potentials(run)
+				"chip": pool = draft_chips(run)
+				"extra": pool = draft_extra_skills(run)
+			if pool.is_empty(): break
+			if not _same_items(pool, old): break
+		if pool.is_empty(): return {"ok":false,"error":"empty_pool","items":[]}
+		run.coins -= 120
+		return {"ok":true,"error":"","items":pool}
+	return {"ok":false,"error":"unknown_kind","items":[]}
+
+func _same_items(a: Array[int], b: Array[int]) -> bool:
+	if a.size() != b.size(): return false
+	var sa: Array = a.duplicate()
+	var sb: Array = b.duplicate()
+	sa.sort(); sb.sort()
+	return sa == sb
 
 func take_core(run: RunState, id: int) -> void:
 	run.potentials[str(id)] = 1

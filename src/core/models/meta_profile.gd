@@ -1,6 +1,8 @@
 class_name MetaProfile
 extends RefCounted
 
+var master_name: String = "魔王"
+var master_gender: String = "male"
 var attempt_count: int = 0
 var rift_visited: bool = false
 var enemy_met_ids: Array[int] = []
@@ -15,10 +17,11 @@ func to_dict() -> Dictionary:
 	return {"attempt_count":attempt_count,"rift_visited":rift_visited,"enemy_met_ids":enemy_met_ids.duplicate(),
 		"enemy_seen_rules":enemy_seen_rules.duplicate(true),"tactic_presets":tactic_presets.duplicate(true),
 		"endings_unlocked":endings_unlocked.duplicate(),"employee_chapters_seen":employee_chapters_seen.duplicate(true),
-		"bond_lv_max_seen":bond_lv_max_seen,"truth_event_seen":truth_event_seen}
+		"bond_lv_max_seen":bond_lv_max_seen,"truth_event_seen":truth_event_seen,"master_name":master_name,"master_gender":master_gender}
 
 static func from_dict(d: Dictionary) -> MetaProfile:
 	var m := MetaProfile.new()
+	m.master_name=str(d.get("master_name","魔王")); m.master_gender=str(d.get("master_gender","male"))
 	m.attempt_count=int(d.get("attempt_count",0)); m.rift_visited=bool(d.get("rift_visited",false))
 	for x in d.get("enemy_met_ids",[]): m.enemy_met_ids.append(int(x))
 	m.enemy_seen_rules=d.get("enemy_seen_rules",{}).duplicate(true)

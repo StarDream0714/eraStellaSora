@@ -146,23 +146,29 @@ func _apply_command(cmd: int) -> void:
 	state.command_points -= 1
 	modifiers.on_command(state)
 	if modifiers.has(24):
+		var before_hp := state.player_hp
 		_heal_player(state.player_max_hp * 25 / 100, {"from_passive": true})
+		if state.player_hp > before_hp:
+			_emit("COMMAND_EFFECT", {"heal": state.player_hp - before_hp}, "【魔王指令】触发潜能回复 %d HP" % [state.player_hp - before_hp])
 	match cmd:
 		1:
 			state.player_energy = mini(state.player_en_max, state.player_energy + 15)
+			var sh_before := state.player_shield
 			_grant_player_shield(state.player_max_hp * 15 / 100, {"source":"command"})
+			var sh_gain := state.player_shield - sh_before
 			state.guard_active = true
-			_emit("COMMAND_USED", {"cmd": "defend", "energy": 15, "shield": state.player_max_hp * 15 / 100}, "防御指令：+15能量，获得15％护盾")
+			_emit("COMMAND_USED", {"cmd": "defend", "energy": 15, "shield": sh_gain}, "【魔王指令】防御指令：+15 能量，获得 %d 护盾（15％），本回合受击减伤 50％" % sh_gain)
 		2:
 			state.dodge_ready = true
 			state.dodge_energy_reward = 50
-			_emit("COMMAND_USED", {"cmd": "dodge"}, "闪避指令：准备闪避下一次完整攻击")
+			state.dodge_source = "command"
+			_emit("COMMAND_USED", {"cmd": "dodge"}, "【魔王指令】闪避指令：准备完全闪避下一次敌方攻击（成功时 +50 能量）")
 		3:
 			state.player_energy = mini(state.player_en_max, state.player_energy + 30)
 			state.attack_cmd_ready = true
 			state.attack_cmd_turns = 1
 			state.attack_cmd_this_turn = true
-			_emit("COMMAND_USED", {"cmd": "attack", "energy": 30}, "攻击指令：+30能量，下次完整攻击+60％")
+			_emit("COMMAND_USED", {"cmd": "attack", "energy": 30}, "【魔王指令】攻击指令：+30 能量，下次完整攻击伤害 +60％")
 
 func apply_turn_start_modifiers() -> void:
 	if modifiers.has(26):
@@ -293,6 +299,7 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule) -> void
 	if chip == 4: pen += 20
 	if modifiers.has(14) and state.current_rule_index == 0 and modifiers.slot1_used < modifiers.lv(14): pen += 30
 	if state.next_attack_pen > 0: pen = mini(100, pen + state.next_attack_pen)
+	var used_attack_cmd: bool = state.attack_cmd_ready
 	if is_attack:
 		for i in range(maxi(hits, 1)):
 			var m: int = int(mults[i] if i < mults.size() else mults[mults.size()-1])
@@ -308,7 +315,10 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule) -> void
 		if state.attack_cmd_ready:
 			state.attack_cmd_ready = false
 			state.attack_cmd_turns = 0
-		_emit("PLAYER_SKILL", {"skill_id": sid, "hits": hits, "damage": total}, "菈露发动【%s】，造成 %d 伤害" % [spec.get("name", ""), total])
+		if used_attack_cmd:
+			_emit("PLAYER_SKILL", {"skill_id": sid, "hits": hits, "damage": total, "attack_cmd_used": true}, "菈露发动【%s】，造成 %d 伤害（攻击指令生效 +60％）" % [spec.get("name", ""), total])
+		else:
+			_emit("PLAYER_SKILL", {"skill_id": sid, "hits": hits, "damage": total}, "菈露发动【%s】，造成 %d 伤害" % [spec.get("name", ""), total])
 	else:
 		_apply_player_utility(sid, spec)
 		_emit("PLAYER_SKILL", {"skill_id": sid, "utility": true}, "菈露发动【%s】" % spec.get("name", ""))
@@ -372,6 +382,7 @@ func _apply_player_utility(sid: int, _spec: Dictionary) -> void:
 			state.next_attack_pen = 60
 		17:
 			state.dodge_ready = true
+			state.dodge_source = "skill"
 			state.dodge_energy_reward = 20
 		18:
 			# 驱散敌方增益；成功则回25
@@ -448,9 +459,14 @@ func _enemy_act() -> void:
 	if phits > 0 and state.dodge_ready:
 		state.dodge_ready = false
 		state.last_dodged = true
+		var from_cmd: bool = state.dodge_source == "command"
+		state.dodge_source = ""
 		var dg: int = state.dodge_energy_reward
 		_gain_player_energy(dg)
-		_emit("ENEMY_DODGED", {"action_id": aid, "hits": phits, "energy": dg}, "敌方【%s】被闪避｜闪避回能+%d" % [nm, dg])
+		if from_cmd:
+			_emit("ENEMY_DODGED", {"action_id": aid, "hits": phits, "energy": dg, "from_command": from_cmd}, "【闪避指令生效】完全闪避敌方【%s】｜能量 +%d" % [nm, dg])
+		else:
+			_emit("ENEMY_DODGED", {"action_id": aid, "hits": phits, "energy": dg, "from_command": from_cmd}, "【闪避生效】完全闪避敌方【%s】｜能量 +%d" % [nm, dg])
 		_try_response(5)
 		_after_enemy_action()
 		return
@@ -459,10 +475,12 @@ func _enemy_act() -> void:
 	var total: int = 0
 	var max_hit: int = 0
 	var shield_total: int = 0
+	var guard_reduced_total: int = 0
 	if hits > 0:
 		for i in range(hits):
 			var m: int = int(mults[i] if i < mults.size() else mults[mults.size()-1])
 			var raw: int = _enemy_damage(m, int(p.get("ignore_def_pct", 0)), bool(p.get("ignore_shield", false)))
+			guard_reduced_total += state.last_guard_reduced
 			if state.player_reflect_turns > 0 and state.player_reflect_pct > 0:
 				var rfd: int = maxi(1, raw * state.player_reflect_pct / 100)
 				state.enemy_hp = maxi(0, state.enemy_hp - rfd)
@@ -482,7 +500,11 @@ func _enemy_act() -> void:
 			detail = "造成 %d 伤害（护盾吸收 %d，HP -%d）" % [total,shield_total,total]
 		else:
 			detail = "造成 %d 伤害" % total
-		_emit("ENEMY_DAMAGE", {"damage":total,"shield":shield_total}, detail)
+		var edata: Dictionary = {"damage":total,"shield":shield_total}
+		if state.guard_active and hits > 0 and guard_reduced_total > 0:
+			detail += "（防御指令减伤50％，减免 %d）" % guard_reduced_total
+			edata["guard_reduced"] = guard_reduced_total
+		_emit("ENEMY_DAMAGE", edata, detail)
 	if hits > 0: state.enemy_next_attack_reduce = 0
 	if total > int(state.stats["max_dmg"]):
 		state.stats["max_dmg"] = total
@@ -527,6 +549,7 @@ func _after_enemy_action() -> void:
 		_finish("DEFEAT")
 
 func _enemy_damage(mult: int, pen: int, ignore_shield: bool) -> int:
+	state.last_guard_reduced = 0
 	var atk: int = state.enemy_atk
 	if state.enemy_atk_buff_turns > 0:
 		atk += state.enemy_atk_buff_pct * state.enemy_atk / 100
@@ -534,7 +557,10 @@ func _enemy_damage(mult: int, pen: int, ignore_shield: bool) -> int:
 		atk = atk * 85 / 100
 	var raw: int = atk * mult / 100 - state.player_def * (100 - pen) / 100
 	raw = maxi(1, raw)
-	if state.guard_active: raw = raw * 50 / 100
+	if state.guard_active:
+		var before_guard := raw
+		raw = raw * 50 / 100
+		state.last_guard_reduced = before_guard - raw
 	raw = modifiers.damage_taken(raw, state)
 	if ignore_shield: raw = maxi(1, raw)
 	return raw

@@ -24,6 +24,7 @@ var white_room: WhiteRoomSystem
 var story_runner: StoryRunner
 var last_ending: Dictionary = {}
 var last_favor_events: Array[String] = []
+var last_victory_summary: Dictionary = {}
 
 func _init(registry: EraDataRegistry, r: RandomNumberGenerator) -> void:
 	data = registry; rng = r; draft = RewardDraft.new(registry, rng); shop = ShopSystem.new(registry); battle_engine = BattleEngine.new()
@@ -96,6 +97,7 @@ func _enter_prep() -> void:
 
 func start_battle() -> void:
 	if run.phase != "BATTLE_PREP": return
+	last_victory_summary = {}
 	var rules: Array = []
 	for g in run.gambit_rules: rules.append({"enabled":g.enabled,"cond1":g.cond1,"arg1":g.arg1,"cond2":g.cond2,"arg2":g.arg2,"skill_id":g.skill_id,"chip_id":g.chip_id})
 	var fully := meta.get_enemy_seen_count(current_enemy_id) >= _enemy_rule_count(current_enemy_id)
@@ -110,6 +112,7 @@ func start_battle() -> void:
 	battle_engine.start_battle(cfg); run.phase="IN_BATTLE"; battle_result=""
 
 func submit_battle(cmd: int) -> Array[BattleEvent]:
+	if run.phase != "IN_BATTLE": return []
 	var evs: Array[BattleEvent] = battle_engine.submit_command(cmd)
 	if battle_engine.state.phase == "VICTORY" or battle_engine.state.phase == "DEFEAT":
 		_finish_battle()
@@ -126,22 +129,45 @@ func _finish_battle() -> void:
 			run.phase="BATTLE_DEFEAT"; run.had_defeat_or_retry=true; battle_result="DEFEAT"
 		return
 	battle_result="VICTORY"; run.is_mirror_battle=false; run.hp=st.player_hp
+	var hp_before_heal := run.hp
 	if int(last_battle_payload.get("post_battle_heal_pct",0)) > 0:
 		run.hp = mini(run.max_hp, run.hp + run.max_hp * int(last_battle_payload.post_battle_heal_pct) / 100)
+	var heal_amount := run.hp - hp_before_heal
 	meta.unlock_all_enemy_rules(current_enemy_id, _enemy_rule_count(current_enemy_id))
 	var e: Dictionary = _enemy(current_enemy_id)
 	var rank := int(e.get("rank",1))
 	var coin_range: Array = _coin_range(run.act, rank)
-	run.coins += rng.randi_range(int(coin_range[0]), int(coin_range[1])) + int(last_battle_payload.get("bonus_coins",0))
-	if run.current_floor in [6,13]: add_favor(10)
+	var base_coins := rng.randi_range(int(coin_range[0]), int(coin_range[1]))
+	var bonus_coins := int(last_battle_payload.get("bonus_coins", 0))
+	var coins_gained := base_coins + bonus_coins
+	run.coins += coins_gained
+	var favor_gained := 0
+	if run.current_floor in [6,13]:
+		favor_gained = 10
+		add_favor(10)
 	run.temp_dmg_bonus_pct=0; run.temp_dmg_reduce_pct=0; run.temp_start_energy=0
 	pending_rewards.clear()
 	if run.current_floor == 1: pending_rewards.append("core")
-	elif run.current_floor == 20:
-		last_ending=white_room.resolve_ending(run,meta); run.phase="RUN_VICTORY"; return
+	elif run.current_floor == 20: pending_rewards.clear()
 	else:
 		pending_rewards.append("general")
 		if rank >= 2: pending_rewards.append("chip")
+	last_victory_summary = {
+		"enemy_name": str(e.get("name", "")),
+		"turns": int(st.stats.get("turns", 0)),
+		"coins_gained": coins_gained,
+		"base_coins": base_coins,
+		"bonus_coins": bonus_coins,
+		"favor_gained": favor_gained,
+		"heal_amount": heal_amount,
+		"hp": run.hp,
+		"max_hp": run.max_hp,
+		"coins": run.coins,
+		"pending_rewards": pending_rewards.duplicate(),
+		"is_run_victory": run.current_floor == 20,
+	}
+	if run.current_floor == 20:
+		last_ending=white_room.resolve_ending(run,meta); run.phase="RUN_VICTORY"; return
 	run.phase="LOOT_DRAFT"
 
 func retry_battle() -> void:
@@ -182,6 +208,7 @@ func choose_event_option(opt: int) -> Dictionary:
 	if run.phase != "EVENT_ACTIVE": return {"ok":false,"error":"not_event"}
 	var res := event_system.apply(run, current_event_id, opt, self)
 	if not bool(res.get("ok",false)): return res
+	pending_rewards.clear()
 	var dk := str(res.get("draft",""))
 	if dk != "": current_draft_kind=dk; run.phase="LOOT_DRAFT"
 	else: advance_floor()
@@ -190,6 +217,8 @@ func choose_event_option(opt: int) -> Dictionary:
 func choose_employee_option(opt: int) -> Dictionary:
 	if run.phase != "EMPLOYEE_ACTIVE": return {"ok":false,"error":"not_employee"}
 	var res := employee_system.apply(run, opt, self)
+	if not bool(res.get("ok", false)): return res
+	pending_rewards.clear()
 	if bool(res.get("mirror",false)):
 		run.is_mirror_battle=true; current_enemy_id=1; _enter_prep(); return res
 	var dk := str(res.get("draft",""))

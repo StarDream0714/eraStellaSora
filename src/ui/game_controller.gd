@@ -22,6 +22,10 @@ var depart_coins: int = 0
 var depart_sealed: bool = false
 var current_slot: int = 1
 var shell: Node = null
+var current_battle_view: Node = null
+var bgm: BgmManager
+var pending_master_name: String = "魔王"
+var pending_master_gender: String = "male"
 
 func _ready() -> void:
 	data = EraDataRegistry.new()
@@ -32,7 +36,24 @@ func _ready() -> void:
 	if page_root == null:
 		page_root = Control.new(); page_root.name="UILayer"; page_root.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(page_root)
 	if page_root: page_root.theme = UITheme.load_theme()
+	bgm = BgmManager.new()
+	bgm.name = "BgmManager"
+	add_child(bgm)
 	show_title()
+
+func play_bgm(track_key: String) -> void:
+	if bgm == null or not is_instance_valid(bgm):
+		bgm = BgmManager.new()
+		bgm.name = "BgmManager"
+		add_child(bgm)
+	bgm.play_track(track_key)
+
+func toggle_bgm() -> bool:
+	if bgm == null or not is_instance_valid(bgm):
+		bgm = BgmManager.new()
+		bgm.name = "BgmManager"
+		add_child(bgm)
+	return bgm.toggle_mute()
 
 func clear_page() -> void:
 	for c in page_root.get_children():
@@ -51,6 +72,19 @@ func show_shell() -> void:
 	clear_page(); var ps: PackedScene=load("res://src/scenes/tower_shell.tscn")
 	shell=ps.instantiate(); page_root.add_child(shell); shell.setup(self)
 
+func sync_scene_bgm() -> void:
+	if run == null: return
+	match run.phase:
+		"SHOP": play_bgm("shop")
+		"CAMPFIRE": play_bgm("campfire")
+		"IN_BATTLE":
+			var tier := int(enemy().get("tier", 1))
+			if tier >= 3: play_bgm("battle_boss")
+			elif tier == 2: play_bgm("battle_elite")
+			else: play_bgm("battle_normal")
+		"RUN_FAILED", "RUN_VICTORY": play_bgm("white_room")
+		_: play_bgm("tower")
+
 func show_content(scene_path: String, setup: Callable = Callable()) -> Node:
 	if shell==null or not is_instance_valid(shell): show_shell()
 	var ps: PackedScene=load(scene_path)
@@ -63,9 +97,25 @@ func show_content(scene_path: String, setup: Callable = Callable()) -> Node:
 
 func show_title() -> void:
 	shell=null
+	play_bgm("title")
 	show_page("res://src/scenes/title_screen.tscn", func(n): n.setup(self))
 
+func show_maou_setup() -> void:
+	play_bgm("title")
+	show_page("res://src/scenes/maou_setup.tscn", func(n): n.setup(self))
+
+func confirm_maou_setup(gender: String, custom_name: String) -> void:
+	pending_master_gender = "female" if gender == "female" else "male"
+	var cleaned := custom_name.strip_edges()
+	pending_master_name = cleaned if cleaned != "" else "魔王"
+	show_partner_select()
+
+func show_partner_select() -> void:
+	play_bgm("partner_laru")
+	show_page("res://src/scenes/partner_select.tscn", func(n): n.setup(self))
+
 func show_employee_select() -> void:
+	play_bgm("tower")
 	show_page("res://src/scenes/employee_select.tscn", func(n): n.setup(self))
 
 func start_new_game(employee_id: int) -> void:
@@ -75,9 +125,17 @@ func start_new_game(employee_id: int) -> void:
 	tower.start_new_run(employee_id, randi())
 	tower.meta = meta
 	if departing:
+		tower.run.master_name = meta.master_name
+		tower.run.master_gender = meta.master_gender
 		tower.run.coins = depart_coins; tower.run.mem_sealed = depart_sealed; departing=false
+	else:
+		tower.run.master_name = pending_master_name
+		tower.run.master_gender = pending_master_gender
+		tower.meta.master_name = pending_master_name
+		tower.meta.master_gender = pending_master_gender
 	run = tower.run; battle = tower.battle_engine
 	tower.begin_floor()
+	play_bgm("tower")
 	show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
 
 func continue_floor() -> void:
@@ -90,26 +148,34 @@ func continue_floor() -> void:
 	elif run.phase == "EMPLOYEE_ACTIVE": show_content("res://src/scenes/employee_view.tscn", func(n): n.setup(self))
 	elif run.phase == "LOOT_DRAFT": show_content("res://src/scenes/loot_draft_view.tscn", func(n): n.setup(self))
 	else: show_shell()
+	sync_scene_bgm()
 
 func open_prep() -> void:
 	if tower == null: return
 	show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
+	sync_scene_bgm()
 
 func start_battle() -> void:
 	if tower == null: return
+	if run.phase != "BATTLE_PREP":
+		continue_floor(); return
 	tower.start_battle(); battle = tower.battle_engine; run = tower.run
-	show_content("res://src/scenes/battle_view.tscn", func(n): n.setup(self))
+	current_battle_view = show_content("res://src/scenes/battle_view.tscn", func(n): n.setup(self))
+	sync_scene_bgm()
 
 func submit_command(cmd: int) -> void:
 	if tower == null or battle == null: return
 	tower.submit_battle(cmd); run = tower.run
-	if not tower.last_favor_events.is_empty():
-		_favor_story(tower.last_favor_events); tower.last_favor_events=[]
-	if run.phase == "LOOT_DRAFT": show_loot()
-	elif run.phase == "RUN_VICTORY": finish_run()
+	if shell != null and is_instance_valid(shell) and shell.hud != null: shell.hud.refresh()
+	if current_battle_view != null and is_instance_valid(current_battle_view):
+		current_battle_view.refresh()
+		if run.phase == "LOOT_DRAFT" or run.phase == "RUN_VICTORY" or run.phase == "BATTLE_DEFEAT":
+			current_battle_view.show_result_overlay()
 	else:
-		var bv = page_root.get_child(0) if page_root.get_child_count()>0 else null
-		if bv != null and bv.has_method("refresh"): bv.refresh()
+		if run.phase == "LOOT_DRAFT": show_loot()
+		elif run.phase == "RUN_VICTORY": finish_run()
+	if not tower.last_favor_events.is_empty():
+		_favor_story(tower.last_favor_events); tower.last_favor_events = []
 
 func show_loot() -> void:
 	show_content("res://src/scenes/loot_draft_view.tscn", func(n): n.setup(self))
@@ -135,11 +201,12 @@ func confirm_loot(id: int) -> bool:
 	var kind := loot_kind()
 	if manual_draft_kind != "": kind=manual_draft_kind
 	elif tower.current_draft_kind != "": kind=tower.current_draft_kind
-	match kind:
-		"core": draft.take_core(run,id)
-		"chip": draft.take_chip(run,id)
-		"extra": draft.take_extra(run,id)
-		_: draft.take_general(run,id)
+	if id >= 0:
+		match kind:
+			"core": draft.take_core(run,id)
+			"chip": draft.take_chip(run,id)
+			"extra": draft.take_extra(run,id)
+			_: draft.take_general(run,id)
 	tower.current_draft_kind=""; manual_draft_kind=""
 	if not tower.pending_rewards.is_empty(): tower.pending_rewards.pop_front()
 	run=tower.run
@@ -152,7 +219,9 @@ func confirm_loot(id: int) -> bool:
 
 func retry_battle() -> void:
 	if tower == null: return
-	tower.retry_battle(); run=tower.run; show_page("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
+	tower.retry_battle(); run = tower.run
+	show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
+	sync_scene_bgm()
 
 func abandon_run() -> void:
 	if tower != null: tower.abandon_run(); run=tower.run
@@ -171,8 +240,8 @@ func load_game(slot: int = 1) -> bool:
 	run=r; meta=m
 	tower = TowerEngine.new(data, RandomNumberGenerator.new()); tower.run=r; tower.meta=m; tower.battle_engine=BattleEngine.new(); tower.battle_engine.load_data()
 	battle=tower.battle_engine
-	if run.phase=="RUN_FAILED" or run.phase=="RUN_VICTORY": show_white_room()
-	else: show_page("res://src/scenes/tower_shell.tscn", func(n): n.setup(self))
+	if run.phase != "RUN_FAILED" and run.phase != "RUN_VICTORY": continue_floor()
+	else: show_white_room()
 	return true
 
 func show_story(lines: Array[String], title: String = "", banner: String = "") -> Node:
@@ -182,6 +251,7 @@ func show_story(lines: Array[String], title: String = "", banner: String = "") -
 
 func show_shop() -> void:
 	show_content("res://src/scenes/shop_view.tscn", func(n): n.setup(self))
+	sync_scene_bgm()
 
 func shop_discount_text() -> String:
 	if run.employee_ult_id==2: return "后门全开 75 折"
@@ -218,6 +288,7 @@ func leave_shop() -> void:
 
 func show_campfire() -> void:
 	show_content("res://src/scenes/campfire_view.tscn", func(n): n.setup(self))
+	sync_scene_bgm()
 
 func campfire_action(opt:int, draft_kind:String="core") -> void:
 	var res:=tower.campfire(opt); run=tower.run
@@ -229,15 +300,18 @@ func campfire_action(opt:int, draft_kind:String="core") -> void:
 
 func show_event() -> void:
 	show_content("res://src/scenes/event_view.tscn", func(n): n.setup(self))
+	sync_scene_bgm()
 
 func event_action(opt:int) -> Dictionary:
 	var res:=tower.choose_event_option(opt); run=tower.run
+	if not bool(res.get("ok", false)): return res
 	if res.has("favor_events"): _favor_story(res["favor_events"])
 	if str(tower.current_draft_kind)!="": manual_draft_kind=tower.current_draft_kind; show_loot(); return res
-	show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self)); return res
+	continue_floor(); return res
 
 func show_employee() -> void:
 	show_content("res://src/scenes/employee_view.tscn", func(n): n.setup(self))
+	sync_scene_bgm()
 
 func employee_action(opt:int) -> Dictionary:
 	var res:=tower.choose_employee_option(opt); run=tower.run
@@ -273,6 +347,7 @@ func _favor_story(events:Array, title:String="羁绊解锁") -> void:
 	show_story(lines,title,"\n".join(banners))
 
 func show_white_room() -> void:
+	play_bgm("white_room")
 	show_page("res://src/scenes/white_room_view.tscn", func(n): n.setup(self))
 
 func finish_run() -> void:
@@ -313,7 +388,7 @@ func show_status() -> void:
 	var p=load("res://src/scenes/components/status_popup.tscn").instantiate(); page_root.add_child(p); p.setup(self)
 
 func show_story_overlay_function(fn:String) -> Node:
-	var o=load("res://src/scenes/components/story_overlay.tscn").instantiate(); page_root.add_child(o); o.setup(self); o.play_function(fn,{}); return o
+	var o=load("res://src/scenes/components/story_overlay.tscn").instantiate(); page_root.add_child(o); o.setup(self); o.play_function(fn,{"MASTER": run.master_name if run != null else pending_master_name}); return o
 
 func show_gambit_editor() -> void:
 	gambit_editor = show_page("res://src/scenes/gambit_editor_view.tscn", func(n): n.setup(self))
@@ -321,10 +396,10 @@ func show_gambit_editor() -> void:
 func show_skill_config() -> void:
 	show_page("res://src/scenes/skill_config_view.tscn", func(n): n.setup(self))
 
-func open_modal(scene_path:String,title:String,size:Vector2,setup:Callable=Callable()) -> ModalFrame:
+func open_modal(scene_path: String, title: String, modal_size: Vector2, setup: Callable = Callable(), scrollable: bool = true) -> ModalFrame:
 	if active_modal != null and is_instance_valid(active_modal): return active_modal
 	var frame: ModalFrame=load("res://src/scenes/components/modal_frame.tscn").instantiate()
-	page_root.add_child(frame); frame.setup(self,title,size); active_modal=frame
+	page_root.add_child(frame); frame.setup(self, title, modal_size, scrollable); active_modal=frame
 	var content: Control=load(scene_path).instantiate(); content.size_flags_horizontal=Control.SIZE_EXPAND_FILL; content.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	frame.body.add_child(content)
 	if setup.is_valid(): setup.call(content)
@@ -339,17 +414,28 @@ func close_modal() -> void:
 
 func show_presets() -> void:
 	open_modal("res://src/scenes/components/preset_popup.tscn","战术预设",Vector2(820,560),func(n): n.setup(self))
+func show_save_popup() -> void:
+	open_modal("res://src/scenes/components/save_popup.tscn", "保存进度", Vector2(680, 420), func(n): n.setup(self), false)
+
+func show_skill_picker(ri: int) -> void:
+	var on_pick := func(sid: int) -> void:
+		if gambit_editor != null and is_instance_valid(gambit_editor):
+			gambit_editor.set_skill(sid)
+		close_modal()
+	var content_setup := func(n) -> void:
+		n.setup(self, ri, on_pick)
+	open_modal("res://src/scenes/components/skill_picker_popup.tscn", "选择行动技能", Vector2(720, 520), content_setup, false)
 
 func show_chip_mount(ri:int) -> void:
-	open_modal("res://src/scenes/components/chip_mount_popup.tscn","秘纹装配",Vector2(900,600),func(n): n.setup(self,ri))
+	open_modal("res://src/scenes/components/chip_mount_popup.tscn","秘纹装配",Vector2(960,600),func(n): n.setup(self,ri),false)
 
 func show_condition_picker(ri:int, second:bool) -> void:
-	open_modal("res://src/scenes/components/condition_picker_popup.tscn","选择条件",Vector2(900,620),func(n):
+	open_modal("res://src/scenes/components/condition_picker_popup.tscn","选择条件",Vector2(900,600),func(n):
 		n.setup(self,ri,second,func(cid,arg):
 			if _needs_arg(cid):
 				close_modal(); show_arg_picker(ri,second,cid)
 			else:
-				_apply_condition(ri,second,cid,0); close_modal()))
+				_apply_condition(ri,second,cid,0); close_modal()), false)
 
 func show_arg_picker(ri:int, second:bool, cid:int) -> void:
 	var lo=1; var hi=99

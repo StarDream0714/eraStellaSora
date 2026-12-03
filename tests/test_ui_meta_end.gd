@@ -59,6 +59,15 @@ func _initialize()->void:
 	ck(c.save_manager.load_presets().size()>0,"presets global")
 	# status tabs
 	c.show_status(); ck(c.page_root.get_child_count()>0,"status again")
+	# status tab 1 embeds a full-size enemy bestiary
+	var sp := load("res://src/scenes/components/status_popup.tscn").instantiate() as Node
+	c.page_root.add_child(sp)
+	sp.call("setup", c)
+	sp.set("tab", 1)
+	sp.call("_build")
+	var bv_tab := sp.find_child("Bestiary", true, false) as Control
+	ck(bv_tab != null and bv_tab.custom_minimum_size.y >= 400, "status tab1 bestiary embed")
+	sp.free()
 	# bestiary filter fresh
 	var bv2=load("res://src/scenes/components/bestiary_view.tscn").instantiate(); c.page_root.add_child(bv2); bv2.setup(c); bv2.set_filter(1); ck(bv2.act_filter==1,"bestiary filter")
 	# portrait names

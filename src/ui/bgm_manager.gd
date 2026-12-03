@@ -1,0 +1,66 @@
+class_name BgmManager
+extends Node
+
+const TRACKS: Dictionary = {
+	"title": "res://assets/audio/bgm/title.mp3",
+	"partner_laru": "res://assets/audio/bgm/partner_laru.mp3",
+	"tower": "res://assets/audio/bgm/tower.mp3",
+	"shop": "res://assets/audio/bgm/shop.mp3",
+	"campfire": "res://assets/audio/bgm/campfire.mp3",
+	"battle_normal": "res://assets/audio/bgm/battle_normal.mp3",
+	"battle_elite": "res://assets/audio/bgm/battle_elite.mp3",
+	"battle_boss": "res://assets/audio/bgm/battle_boss.mp3",
+	"white_room": "res://assets/audio/bgm/white_room.mp3"
+}
+
+var player: AudioStreamPlayer
+var current_track: String = ""
+var muted: bool = false
+
+func _ready() -> void:
+	_ensure_player()
+
+func _ensure_player() -> void:
+	if player != null and is_instance_valid(player):
+		return
+	player = AudioStreamPlayer.new()
+	player.name = "BgmPlayer"
+	player.volume_db = -80.0 if muted else -6.0
+	add_child(player)
+
+func play_track(track_key: String) -> void:
+	if track_key == "" or not TRACKS.has(track_key):
+		return
+	_ensure_player()
+	if player == null:
+		return
+	if current_track == track_key and player.playing:
+		return
+	var path: String = str(TRACKS[track_key])
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path) as AudioStream
+	if stream == null and FileAccess.file_exists(path):
+		var mp3 := AudioStreamMP3.new()
+		mp3.data = FileAccess.get_file_as_bytes(path)
+		mp3.loop = true
+		stream = mp3
+	if stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+	if stream == null:
+		return
+	current_track = track_key
+	player.stream = stream
+	player.volume_db = -80.0 if muted else -6.0
+	player.play()
+
+func stop_bgm() -> void:
+	if player != null:
+		player.stop()
+	current_track = ""
+
+func toggle_mute() -> bool:
+	muted = not muted
+	if player != null:
+		player.volume_db = -80.0 if muted else -6.0
+	return muted

@@ -12,6 +12,21 @@ static func skill_name(data: EraDataRegistry, sid: int) -> String:
 		if int(s.id)==sid: return str(s.name)
 	return "技能%d" % sid
 
+static func skill_kind_tag(data: EraDataRegistry, sid: int) -> String:
+	for s in data.skills():
+		if int(s.get("id", -1)) == sid:
+			match str(s.get("kind", "")):
+				"basic": return "（普）"
+				"main": return "（主）"
+				"sub": return "（辅）"
+				"ultimate": return "（绝）"
+				"extra": return "（额外）"
+			return ""
+	return ""
+
+static func skill_label(data: EraDataRegistry, sid: int) -> String:
+	return "%s%s" % [skill_name(data, sid), skill_kind_tag(data, sid)]
+
 static func extra_slot_name(data: EraDataRegistry, run: RunState, slot: int) -> String:
 	var sid := int(run.equipped_extra_skills[slot]) if slot < run.equipped_extra_skills.size() else 0
 	return "额外技能%d（%s）" % [slot+1, skill_name(data,sid) if sid > 0 else "空位"]
@@ -85,12 +100,35 @@ static func condition_text(data: EraDataRegistry, run: RunState, cid: int, arg: 
 		27: return "受击后自身HP < 50％时（耗能20）"
 	return "条件%d" % cid
 
+static func needs_arg(cid: int) -> bool:
+	return cid in [1, 3, 10, 13, 15, 32, 33, 34, 44, 45, 47, 48, 51, 52, 69, 70]
+
+static func condition_picker_text(data: EraDataRegistry, run: RunState, cid: int) -> String:
+	match cid:
+		1: return "自身HP < X％（输入数值…）"
+		3: return "敌方HP < X％（输入数值…）"
+		10: return "每 N 回合（输入数值…）"
+		13: return "闪点层数 ≥ N（输入数值…）"
+		15: return "自身能量 ≥ X％（输入数值…）"
+		32: return "自身能量 < X％（输入数值…）"
+		33: return "自身护盾 ≥ X％（输入数值…）"
+		34: return "自身护盾 < X％（输入数值…）"
+		44: return "敌方韧性 ≤ N（输入数值…）"
+		45: return "敌方韧性 > N（输入数值…）"
+		47: return "自身HP ≥ X％（输入数值…）"
+		48: return "敌方HP ≥ X％（输入数值…）"
+		51: return "第 N 回合（输入数值…）"
+		52: return "第 N 回合及以后（输入数值…）"
+		69: return "自身能量 ≥ N 点（输入数值…）"
+		70: return "自身能量 < N 点（输入数值…）"
+	return condition_text(data, run, cid, 0)
+
 static func rule_line(data: EraDataRegistry, run: RunState, idx: int, rule: GambitRule) -> String:
 	var t := "[响应]" if GambitEvaluator.is_response(rule.cond1) else "[行动]"
 	if not rule.enabled: t = "〔停用〕"
 	var s := "%d %s 若 %s" % [idx+1,t,condition_text(data,run,rule.cond1,rule.arg1)]
 	if rule.cond2 > 0: s += " 且 " + condition_text(data,run,rule.cond2,rule.arg2)
-	s += " → " + skill_name(data,rule.skill_id)
+	s += " → " + skill_label(data,rule.skill_id)
 	if rule.chip_id > 0:
 		for ch in data.load_table("chips"):
 			if int(ch.id)==rule.chip_id: s += " ｜" + str(ch.short_desc)

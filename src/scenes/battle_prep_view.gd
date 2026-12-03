@@ -18,7 +18,10 @@ func _build() -> void:
 	var hv:=VBoxContainer.new(); hv.size_flags_horizontal=Control.SIZE_EXPAND_FILL; hv.add_theme_constant_override("separation",4); header.add_child(hv)
 	var lt:=Label.new(); lt.text="我方战备 ｜ 菈露"; lt.add_theme_color_override("font_color",UITheme.GOLD); hv.add_child(lt)
 	var bar=preload("res://src/scenes/components/stat_bar.tscn").instantiate(); bar.setup("HP",c.run.hp,c.run.max_hp,"HpBar"); hv.add_child(bar)
-	var stat:=Label.new(); stat.text="攻 %d ｜ 防 %d ｜ 速 %d\n暴击 %d％ ｜ 暴伤 %d％ ｜ 能量上限 %d" % [c.run.atk,c.run.def,c.run.spd,c.run.crit,c.run.critdmg,c.run.en_max]
+	var en_max := GambitFormatter.effective_en_max(c.run)
+	var start_en := mini(en_max, c.run.temp_start_energy + (20 if c.run.bond_lv >= 2 else 0))
+	var ebar = preload("res://src/scenes/components/stat_bar.tscn").instantiate(); ebar.setup("能量", start_en, en_max, "EnergyBar"); hv.add_child(ebar)
+	var stat:=Label.new(); stat.text="攻 %d ｜ 防 %d ｜ 速 %d\n暴击 %d％ ｜ 暴伤 %d％" % [c.run.atk, c.run.def, c.run.spd, c.run.crit, c.run.critdmg]
 	stat.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; hv.add_child(stat)
 	_add_temp(hv,"夜谈：下场终伤+%d％" % c.run.temp_dmg_bonus_pct,c.run.temp_dmg_bonus_pct>0,UITheme.CYAN)
 	_add_temp(hv,"处方：下场受伤-%d％" % c.run.temp_dmg_reduce_pct,c.run.temp_dmg_reduce_pct>0,UITheme.CYAN)
@@ -33,9 +36,15 @@ func _build() -> void:
 		rv.add_child(rl)
 	var right:=PanelContainer.new(); right.theme_type_variation="CardPanel"; right.size_flags_horizontal=Control.SIZE_EXPAND_FILL; right.size_flags_vertical=Control.SIZE_EXPAND_FILL; right.clip_contents=true; cols.add_child(right)
 	var rv2:=VBoxContainer.new(); rv2.add_theme_constant_override("separation",6); right.add_child(rv2)
-	var e:=c.enemy(); var name_l:=Label.new(); name_l.text="%s ｜ %s" % [e.get("name",""),_tier(e)]; name_l.add_theme_color_override("font_color",UITheme.GOLD); name_l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; rv2.add_child(name_l)
-	var es:=Label.new(); es.text="HP %d ｜ 攻 %d ｜ 防 %d ｜ 速 %d ｜ 韧性 100" % [e.get("hp",0),e.get("atk",0),e.get("def",0),e.get("spd",0)]; es.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; rv2.add_child(es)
-	var ehb=preload("res://src/scenes/components/stat_bar.tscn").instantiate(); ehb.setup("敌方HP",int(e.get("hp",1)),int(e.get("hp",1)),"ToughnessBar"); rv2.add_child(ehb)
+	var e:=c.enemy()
+	var ehead:=HBoxContainer.new(); ehead.add_theme_constant_override("separation",10); rv2.add_child(ehead)
+	var eart:=Control.new(); eart.custom_minimum_size=Vector2(112,112); eart.clip_contents=true; ehead.add_child(eart)
+	PortraitLoader.apply_monster(eart,e)
+	var eiv:=VBoxContainer.new(); eiv.size_flags_horizontal=Control.SIZE_EXPAND_FILL; eiv.add_theme_constant_override("separation",4); ehead.add_child(eiv)
+	var name_l:=Label.new(); name_l.text="%s ｜ %s" % [e.get("name",""),_tier(e)]; name_l.add_theme_color_override("font_color",UITheme.GOLD); name_l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; eiv.add_child(name_l)
+	var ehb=preload("res://src/scenes/components/stat_bar.tscn").instantiate(); ehb.setup("敌方HP",int(e.get("hp",1)),int(e.get("hp",1)),"EnemyHpBar"); eiv.add_child(ehb)
+	var tbar = preload("res://src/scenes/components/stat_bar.tscn").instantiate(); tbar.setup("韧性", 100, 100, "ToughnessBar"); eiv.add_child(tbar)
+	var es:=Label.new(); es.text="攻 %d ｜ 防 %d ｜ 速 %d" % [e.get("atk", 0), e.get("def", 0), e.get("spd", 0)]; es.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; eiv.add_child(es)
 	var el:=Label.new(); el.text="敌方行动情报"; el.add_theme_color_override("font_color",UITheme.GOLD); rv2.add_child(el)
 	var esc:=ScrollContainer.new(); esc.size_flags_vertical=Control.SIZE_EXPAND_FILL; rv2.add_child(esc)
 	var elv:=VBoxContainer.new(); elv.size_flags_horizontal=Control.SIZE_EXPAND_FILL; esc.add_child(elv)
@@ -52,7 +61,9 @@ func _build() -> void:
 	var def:=Label.new(); var dan:="默认行动"
 	for a in c.data.load_table("actions"):
 		if int(a.id)==int(e.get("default_action_id",0)): dan=str(a.name); break
-	def.text="[默认] → %s" % dan; def.add_theme_color_override("font_color",UITheme.MUTED); rv2.add_child(def)
+	def.text="[默认] → %s" % dan; def.add_theme_color_override("font_color",UITheme.MUTED)
+	var def_gap:=Control.new(); def_gap.custom_minimum_size=Vector2(0,6); elv.add_child(def_gap)
+	elv.add_child(def)
 	var bottom:=HBoxContainer.new(); bottom.alignment=BoxContainer.ALIGNMENT_CENTER; bottom.add_theme_constant_override("separation",12); v.add_child(bottom)
 	var start:=Button.new(); start.text="开始战斗"; start.custom_minimum_size=Vector2(240,42); start.theme_type_variation="PrimaryButton"; start.pressed.connect(func(): c.start_battle()); bottom.add_child(start)
 	var ab:=Button.new(); ab.text="放弃本局"; ab.custom_minimum_size=Vector2(160,42); ab.theme_type_variation="DangerButton"; ab.pressed.connect(func(): c.abandon_run()); bottom.add_child(ab)
@@ -60,4 +71,4 @@ func _add_temp(parent:VBoxContainer,text:String,is_visible:bool,color:Color)->vo
 	if not is_visible: return
 	var l:=Label.new(); l.text=text; l.add_theme_color_override("font_color",color); parent.add_child(l)
 func _tier(e:Dictionary)->String:
-	var r:=int(e.get("rank",1)); return "首领" if r==3 else ("精英" if r==2 else "普通")
+	var r:=int(e.get("tier",e.get("rank",1))); return "首领" if r==3 else ("精英" if r==2 else "普通")

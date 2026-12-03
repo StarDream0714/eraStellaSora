@@ -37,9 +37,9 @@ func _initialize()->void:
 	ck(sm.load_presets().size()==1,"presets shared")
 	var fresh2:=sm.load_meta_slot(2); ck(fresh2.attempt_count==0,"meta slot clean")
 	# recap
-	var rr:=RunState.create(1,1); rr.current_floor=6; var rec=wr.enter_white_room(rr,MetaProfile.new()); ck(str(rec.recap).contains("鼠群暴君"),"recap 105")
-	rr.current_floor=13; ck(str(wr._recap(rr)).contains("苍穹领主"),"recap 115")
-	rr.current_floor=20; ck(str(wr._recap(rr)).contains("古代巨神兵"),"recap 130")
+	var rr:=RunState.create(1,1); rr.current_floor=6; var rec=wr.enter_white_room(rr,MetaProfile.new()); ck(str(rec.recap).contains("猛进之灵"),"recap 105")
+	rr.current_floor=13; ck(str(wr._recap(rr)).contains("流风美人"),"recap 115")
+	rr.current_floor=20; ck(str(wr._recap(rr)).contains("翠煌之刃"),"recap 130")
 	rr.current_floor=3; ck(str(wr._recap(rr)).contains("赌局"),"recap normal")
 	# truth
 	var tm:=MetaProfile.new(); ck(not bool(wr.check_deja_vu(tm).truth),"truth false")

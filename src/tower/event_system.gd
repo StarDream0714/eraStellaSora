@@ -21,6 +21,7 @@ func draw_event(run: RunState) -> int:
 	return eid
 
 func apply(run: RunState, eid: int, opt: int, tower: TowerEngine) -> Dictionary:
+	tower.last_favor_events.clear()
 	var cost := _cost(eid, opt)
 	if cost > 0 and run.coins < cost: return {"ok":false,"error":"INSUFFICIENT_COINS"}
 	if cost > 0: run.coins -= cost

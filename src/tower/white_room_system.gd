@@ -32,6 +32,7 @@ func get_enemy_entry(eid: int, meta: MetaProfile) -> Dictionary:
 		idx += 1
 	return {"enemy_id":eid,"name":e.get("name",""),"hp":e.get("hp",0),"atk":e.get("atk",0),"def":e.get("def",0),"spd":e.get("spd",0),
 		"tier":e.get("tier",1),"act":_act(eid),"default_action_id":e.get("default_action_id",0),"state":state,
+		"image":e.get("image",""),
 		"greyed_out":not met,"completed":state=="COMPLETE","seen_count":seen,"total_rules":total,"rules":rules}
 
 func _act(eid: int) -> int:
@@ -75,7 +76,7 @@ func resolve_ending(run: RunState, meta: MetaProfile) -> Dictionary:
 
 func _recap(run: RunState) -> String:
 	match run.current_floor:
-		6: return "维嘉尔：首幕的鼠群暴君已被记录，下一轮不会再被同样的阵型拖住。"
-		13: return "珀尔娜：苍穹领主的风墙有迹可循，下一次我会替你照亮它的破绽。"
-		20: return "维嘉尔：古代巨神兵的全部行动都已写入镜面，你可以重新选择路线了。"
+		6: return "维嘉尔：首幕的猛进之灵已被记录，下一轮不会再被同样的阵型拖住。"
+		13: return "珀尔娜：流风美人的风墙有迹可循，下一次我会替你照亮它的破绽。"
+		20: return "维嘉尔：翠煌之刃的全部行动都已写入镜面，你可以重新选择路线了。"
 	return "珀尔娜：这次没走到塔顶，但赌局还没结束。"

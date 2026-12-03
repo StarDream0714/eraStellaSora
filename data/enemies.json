@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "name": "树树鼠",
+    "name": "树树鼠战士",
     "level": 3,
     "hp": 264,
     "atk": 36,
@@ -27,7 +27,8 @@
         "action_id": 1
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_1.png"
   },
   {
     "id": 2,
@@ -57,11 +58,12 @@
         "action_id": 31
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_2.png"
   },
   {
     "id": 3,
-    "name": "树树鼠工兵",
+    "name": "狂暴鼠战士",
     "level": 3,
     "hp": 312,
     "atk": 32,
@@ -87,11 +89,12 @@
         "action_id": 32
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_3.png"
   },
   {
     "id": 4,
-    "name": "树树鼠盾卫",
+    "name": "剑盾先锋",
     "level": 3,
     "hp": 336,
     "atk": 36,
@@ -117,11 +120,12 @@
         "action_id": 34
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_4.png"
   },
   {
     "id": 5,
-    "name": "灰毛鼠斥候",
+    "name": "狂暴鼠投手",
     "level": 3,
     "hp": 240,
     "atk": 40,
@@ -147,7 +151,8 @@
         "action_id": 36
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_5.png"
   },
   {
     "id": 21,
@@ -177,7 +182,8 @@
         "action_id": 39
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_21.png"
   },
   {
     "id": 22,
@@ -207,11 +213,12 @@
         "action_id": 41
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_22.png"
   },
   {
     "id": 23,
-    "name": "假面野猪",
+    "name": "獠牙追随者",
     "level": 5,
     "hp": 552,
     "atk": 62,
@@ -237,11 +244,12 @@
         "action_id": 2
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_23.png"
   },
   {
     "id": 24,
-    "name": "铁喙乌鸦",
+    "name": "虹翼",
     "level": 5,
     "hp": 586,
     "atk": 52,
@@ -267,11 +275,12 @@
         "action_id": 44
       }
     ],
-    "default_action_id": 45
+    "default_action_id": 45,
+    "image": "res://assets/monsters/enemy_24.png"
   },
   {
     "id": 25,
-    "name": "裂爪猞猁",
+    "name": "飞旋霹雳爪",
     "level": 5,
     "hp": 450,
     "atk": 57,
@@ -297,7 +306,8 @@
         "action_id": 47
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_25.png"
   },
   {
     "id": 41,
@@ -327,7 +337,8 @@
         "action_id": 54
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_41.png"
   },
   {
     "id": 42,
@@ -357,7 +368,8 @@
         "action_id": 56
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_42.png"
   },
   {
     "id": 43,
@@ -387,11 +399,12 @@
         "action_id": 58
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_43.png"
   },
   {
     "id": 44,
-    "name": "拟态藤",
+    "name": "污染风茄",
     "level": 7,
     "hp": 904,
     "atk": 84,
@@ -417,11 +430,12 @@
         "action_id": 60
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_44.png"
   },
   {
     "id": 45,
-    "name": "曼德拉辉草",
+    "name": "侵蚀风铃",
     "level": 7,
     "hp": 720,
     "atk": 74,
@@ -447,7 +461,8 @@
         "action_id": 62
       }
     ],
-    "default_action_id": 0
+    "default_action_id": 0,
+    "image": "res://assets/monsters/enemy_45.png"
   },
   {
     "id": 101,
@@ -477,11 +492,12 @@
         "action_id": 37
       }
     ],
-    "default_action_id": 23
+    "default_action_id": 23,
+    "image": "res://assets/monsters/enemy_101.png"
   },
   {
     "id": 104,
-    "name": "苔背树树鼠",
+    "name": "伐木蟹C8",
     "level": 4,
     "hp": 600,
     "atk": 54,
@@ -507,11 +523,12 @@
         "action_id": 3
       }
     ],
-    "default_action_id": 23
+    "default_action_id": 23,
+    "image": "res://assets/monsters/enemy_104.png"
   },
   {
     "id": 105,
-    "name": "鼠群暴君",
+    "name": "猛进之灵",
     "level": 3,
     "hp": 1100,
     "atk": 58,
@@ -544,7 +561,8 @@
         "action_id": 3
       }
     ],
-    "default_action_id": 66
+    "default_action_id": 66,
+    "image": "res://assets/monsters/enemy_105.png"
   },
   {
     "id": 111,
@@ -574,11 +592,12 @@
         "action_id": 48
       }
     ],
-    "default_action_id": 23
+    "default_action_id": 23,
+    "image": "res://assets/monsters/enemy_111.png"
   },
   {
     "id": 113,
-    "name": "熔岩巨蜥",
+    "name": "炎渊龙",
     "level": 6,
     "hp": 1070,
     "atk": 78,
@@ -604,11 +623,12 @@
         "action_id": 50
       }
     ],
-    "default_action_id": 23
+    "default_action_id": 23,
+    "image": "res://assets/monsters/enemy_113.png"
   },
   {
     "id": 115,
-    "name": "苍穹领主",
+    "name": "流风美人",
     "level": 5,
     "hp": 2100,
     "atk": 82,
@@ -641,7 +661,8 @@
         "action_id": 6
       }
     ],
-    "default_action_id": 52
+    "default_action_id": 52,
+    "image": "res://assets/monsters/enemy_115.png"
   },
   {
     "id": 121,
@@ -671,7 +692,8 @@
         "action_id": 64
       }
     ],
-    "default_action_id": 23
+    "default_action_id": 23,
+    "image": "res://assets/monsters/enemy_121.png"
   },
   {
     "id": 124,
@@ -701,11 +723,12 @@
         "action_id": 65
       }
     ],
-    "default_action_id": 23
+    "default_action_id": 23,
+    "image": "res://assets/monsters/enemy_124.png"
   },
   {
     "id": 130,
-    "name": "古代巨神兵",
+    "name": "翠煌之刃",
     "level": 11,
     "hp": 3600,
     "atk": 110,
@@ -738,6 +761,7 @@
         "action_id": 10
       }
     ],
-    "default_action_id": 67
+    "default_action_id": 67,
+    "image": "res://assets/monsters/enemy_130.png"
   }
 ]

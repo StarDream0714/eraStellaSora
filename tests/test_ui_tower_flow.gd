@@ -23,6 +23,11 @@ func _initialize()->void:
 	# shop
 	c.run.coins=5000; c.run.current_floor=2; c.run.phase="SHOP"; c.tower.shop_session=c.tower.shop.begin_session(c.run)
 	c.show_shop(); ck(c.page_root.get_child_count()>0,"shop page")
+	ck(c.bgm.current_track=="shop","shop bgm active")
+	c.show_gambit_editor()
+	ck(c.bgm.current_track=="shop","gambit editor keeps shop bgm")
+	c.continue_floor()
+	ck(c.bgm.current_track=="shop","continue floor keeps shop bgm")
 	c.run.potentials["25"]=1; ck(c.shop_discount_text().contains("85"),"shop 85")
 	ck(c.shop_item_price(1)==510,"shop item 85 price")
 	c.run.employee_ult_id=2; ck(c.shop_discount_text().contains("75"),"shop 75")
@@ -30,7 +35,7 @@ func _initialize()->void:
 	var shop_page=c.page_root.get_child(0); ck(shop_page.has_method("setup"),"shop rebuild")
 	# chip buy -> loot -> return shop
 	c.run.coins=5000; var before_floor=c.run.current_floor
-	var buy=c.buy_shop_item(2); print("BUY",buy,"PAGE",c.page_root.get_child(0).name,"COINS",c.run.coins)
+	var buy=c.buy_shop_item(2)
 	ck(bool(buy.ok) and c.shell.find_child("LootDraft",true,false)!=null,"chip loot page")
 	var opts=c.loot_options(); ck(opts.size()>0,"chip options")
 	c.confirm_loot(opts[0]); ck(c.run.current_floor==before_floor and c.shell.find_child("ShopView",true,false)!=null,"loot return shop no floor")
@@ -47,7 +52,7 @@ func _initialize()->void:
 	var er=c.event_action(1); ck(not bool(er.get("ok",true)),"event insufficient")
 	c.run.coins=500; c.tower.current_event_id=0; er=c.event_action(1); ck(bool(er.get("ok",false)),"event success")
 	# event draft
-	c.run.phase="EVENT_ACTIVE"; c.tower.current_event_id=1; c.tower.current_draft_kind=""; var evd=c.event_action(2); print("EV",evd,"PAGE",c.page_root.get_child(0).name)
+	c.run.phase="EVENT_ACTIVE"; c.tower.current_event_id=1; c.tower.current_draft_kind=""; var evd=c.event_action(2)
 	ck(c.shell.find_child("LootDraft",true,false)!=null,"event draft page")
 	# campfire talk temp
 	c.run.phase="CAMPFIRE"; c.run.favor=40; c.campfire_action(3); ck(c.run.temp_dmg_bonus_pct==15,"camp talk temp")
@@ -56,6 +61,11 @@ func _initialize()->void:
 	var er2=c.employee_action(1); ck(bool(er2.get("ok",false)),"employee option")
 	# mirror fail
 	c.run.phase="EMPLOYEE_ACTIVE"; c.run.selected_employee_id=4; c.run.is_mirror_battle=true; c.run.hp=50; c.tower.pre_battle_hp=50; c.run.phase="BATTLE_PREP"; c.tower.current_enemy_id=1; c.start_battle(); c.battle.state.phase="DEFEAT"; c.tower._finish_battle(); ck(c.run.hp==50 and not c.run.had_defeat_or_retry,"mirror safe")
+	# retry must keep the tower shell and its HUD alive
+	c.run.phase="BATTLE_DEFEAT"
+	c.retry_battle()
+	ck(c.shell!=null and is_instance_valid(c.shell),"retry keeps shell")
+	ck(c.shell.find_child("TowerHUD",true,false)!=null,"retry keeps TowerHUD")
 	# placeholders removed
 	var route_text=FileAccess.get_file_as_string("res://src/scenes/route_view.gd")
 	ck(not route_text.contains("M3-C"),"no route placeholder")
@@ -72,6 +82,93 @@ func _initialize()->void:
 	var o2=c.loot_options(); c.confirm_loot(o2[0]); ck(c.run.current_floor==f0+1,"loot queue advance")
 	# tutorial modal keeps page
 	c.open_prep(); var before_children=c.page_root.get_child_count(); c.show_tutorial(); ck(c.page_root.get_child_count()==before_children+1,"tutorial modal add"); c.page_root.get_child(c.page_root.get_child_count()-1).queue_free()
+	# draft titles must resolve real data names (anti-regression)
+	c.manual_draft_kind="extra"
+	var ld_extra: Variant = load("res://src/scenes/loot_draft_view.tscn").instantiate()
+	ld_extra.set("c", c)
+	ck(str(ld_extra.call("_title", 19))=="震荡破韧","extra draft title 19 real skill")
+	ck(str(ld_extra.call("_title", 13))=="破甲斩","extra draft title 13 real skill")
+	ld_extra.free()
+	c.manual_draft_kind="chip"
+	var ld_chip: Variant = load("res://src/scenes/loot_draft_view.tscn").instantiate()
+	ld_chip.set("c", c)
+	ck(str(ld_chip.call("_title", 1))=="刀与斧的铮鸣","chip draft title 1 real chip")
+	ld_chip.free()
+	c.manual_draft_kind=""
+	# core potential #0: confirm vs skip -1
+	c.shop_return=false
+	c.tower.current_draft_kind=""
+	c.run.potentials.erase("0")
+	c.manual_draft_kind="core"
+	var pr_skip: Array[String] = ["core", "core"]
+	c.tower.pending_rewards=pr_skip
+	var skip_ok: bool = c.confirm_loot(-1)
+	ck(skip_ok and int(c.run.potentials.get("0", 0))==0,"core skip no grant #0")
+	c.tower.current_draft_kind=""
+	c.run.potentials.erase("0")
+	c.manual_draft_kind="core"
+	var pr_take: Array[String] = ["core", "core"]
+	c.tower.pending_rewards=pr_take
+	var take_ok: bool = c.confirm_loot(0)
+	ck(take_ok and int(c.run.potentials.get("0", 0))==1,"core confirm grants #0")
+	c.manual_draft_kind=""
+	# 6F boss -> 7F random event must advance to 8F ROUTE_SELECT, NOT replay 6F battle/rewards
+	c.run.hp = c.run.max_hp
+	c.run.current_floor = 6
+	c.tower.begin_floor()
+	ck(c.run.phase == "BATTLE_PREP" and c.tower.current_enemy_id == 105, "6F boss prep")
+	c.start_battle()
+	c.battle.state.player_spd = 99
+	c.battle.state.enemy_hp = 1
+	c.submit_command(9)
+	ck(c.run.phase == "LOOT_DRAFT" and int(c.tower.last_victory_summary.get("coins_gained", 0)) > 0, "6F skip battle shows victory summary")
+	ck(c.current_battle_view != null and is_instance_valid(c.current_battle_view) and bool(c.current_battle_view.get("_overlay_shown")), "victory overlay shown on battle view")
+	while not c.tower.pending_rewards.is_empty():
+		var lopts := c.loot_options()
+		c.confirm_loot(lopts[0] if not lopts.is_empty() else -1)
+	ck(c.run.current_floor == 7 and c.run.phase == "ROUTE_SELECT", "after 6F loot at 7F route")
+	c.run.phase = "EVENT_ACTIVE"
+	c.tower.current_event_id = 0
+	c.run.coins = 500
+	var ev_after_6f := c.event_action(3)
+	ck(bool(ev_after_6f.get("ok", false)) and c.run.current_floor == 8 and c.run.phase == "ROUTE_SELECT", "7F event advances to 8F route")
+	ck(c.shell.find_child("RouteView", true, false) != null and c.shell.find_child("BattlePrep", true, false) == null, "7F event shows route view not 6F battle prep")
+	# Maou command impact logging (attack +60%, defend -50%, dodge +50en)
+	var be := BattleEngine.new()
+	be.start_battle({"enemy_id": 1, "seed": 42, "rules": [{"enabled": true, "cond1": 0, "skill_id": 0}], "player_spd": 99, "command_points": 3})
+	be.submit_command(3)
+	var atk_logged := false
+	for ev in be.state.battle_log:
+		if ev.format().contains("攻击指令生效 +60％"): atk_logged = true
+	ck(atk_logged, "attack command +60% logged on skill")
+	var be2 := BattleEngine.new()
+	be2.start_battle({"enemy_id": 1, "seed": 42, "rules": [{"enabled": true, "cond1": 0, "skill_id": 0}], "player_spd": 1, "command_points": 3})
+	be2.submit_command(1)
+	var def_logged := false
+	for ev in be2.state.battle_log:
+		if ev.format().contains("防御指令减伤50％"): def_logged = true
+	ck(def_logged, "defend command 50% reduction logged")
+	var be3 := BattleEngine.new()
+	be3.start_battle({"enemy_id": 1, "seed": 42, "rules": [{"enabled": true, "cond1": 0, "skill_id": 0}], "player_spd": 1, "command_points": 3})
+	be3.submit_command(2)
+	var dodge_logged := false
+	for ev in be3.state.battle_log:
+		if ev.format().contains("闪避指令生效"): dodge_logged = true
+	ck(dodge_logged, "dodge command logged")
+	# Save popup modal saves cleanly to slot 2 in isolated temp dir
+	var tmp_save := "user://r4_save_popup_%d" % Time.get_ticks_usec()
+	c.save_manager = SaveManager.new(tmp_save)
+	var spop = load("res://src/scenes/components/save_popup.tscn").instantiate()
+	c.page_root.add_child(spop)
+	spop.setup(c)
+	ck(spop.save_to_slot(2) and c.current_slot == 2 and c.save_manager.load_run(2) != null, "save popup saves slot 2")
+	spop.queue_free()
+	var dtmp := DirAccess.open(tmp_save)
+	if dtmp != null:
+		dtmp.list_dir_begin(); var fn := dtmp.get_next()
+		while fn != "":
+			dtmp.remove(fn); fn = dtmp.get_next()
+		dtmp.list_dir_end(); DirAccess.remove_absolute(tmp_save)
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_TOWER_FLOW_PASS"); quit(0)
 	else: print("UI_TOWER_FLOW_FAIL"); quit(1)

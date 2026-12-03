@@ -46,7 +46,7 @@ func _initialize() -> void:
 	for cid in core:
 		for pp in reg.potentials():
 			if int(pp.id)==cid: coreg.append(int(pp.mutex_group))
-	ck(coreg.size()==3 and _unique_int(coreg)==3,"core draft distinct groups")
+	ck(coreg.size()==3 and _unique_int(coreg)==1,"core draft same skill group")
 	var gen := rd.draft_general_potentials(drun); ck(gen.size()==3 and gen[0]>=12, "general draft")
 	drun.potentials["12"]=3; var gen2 := rd.draft_general_potentials(drun); ck(not gen2.has(12), "general lv3 out")
 	var chips := rd.draft_chips(drun); ck(not chips.has(2), "bond chip excluded")
@@ -54,6 +54,27 @@ func _initialize() -> void:
 	var ex := rd.draft_extra_skills(drun); ck(not ex.has(16) and not ex.has(17), "bond skills excluded")
 	drun.unlocked_extra_skills.append(13); ck(not rd.draft_extra_skills(drun).has(13), "extra learned out")
 	drun.coins=0; ck(not bool(rd.refresh_draft(drun,[], "core")["ok"]), "refresh no coin")
+	# refresh core: one skill group, different from the previous one
+	drun.coins=500
+	var rcore := rd.refresh_draft(drun, core, "core")
+	ck(bool(rcore.ok) == true, "refresh core ok")
+	ck(drun.coins == 380, "refresh core cost")
+	var rcore_items: Array = rcore["items"]
+	var rcoreg: Array[int] = []
+	for rcid in rcore_items:
+		for pp in reg.potentials():
+			if int(pp.id)==int(rcid): rcoreg.append(int(pp.mutex_group))
+	ck(rcoreg.size()==3 and _unique_int(rcoreg)==1 and rcoreg[0]!=coreg[0], "refresh core same group different")
+	# mark 3 of 4 core groups owned -> only group 3 [9,10,11] remains
+	drun.potentials["0"]=1; drun.potentials["3"]=1; drun.potentials["6"]=1
+	var last_core := rd.draft_core_potentials(drun)
+	var expect_core: Array[int] = [9, 10, 11]
+	ck(last_core == expect_core, "last core group3")
+	var coins_before := drun.coins
+	var res := rd.refresh_draft(drun, last_core, "core")
+	ck(not bool(res.ok), "refresh no alternative fails")
+	ck(str(res.error) == "no_alternative_group", "refresh no alternative error")
+	ck(drun.coins == coins_before, "refresh no alternative no coin")
 	drun.coins=120; ck(bool(rd.refresh_draft(drun,[], "core")["ok"]) and drun.coins==0, "refresh cost")
 	# shop
 	var sdrun := RunState.create(1,1); sdrun.coins=5000; sdrun.favor=19
