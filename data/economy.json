@@ -1,0 +1,166 @@
+{
+  "currency": "辉光币",
+  "shop": {
+    "items": [
+      {
+        "id": 1,
+        "name": "潜能特饮",
+        "price": 600,
+        "limit_per_shop": 1
+      },
+      {
+        "id": 2,
+        "name": "秘纹",
+        "price": 400,
+        "limit_per_shop": 1
+      },
+      {
+        "id": 3,
+        "name": "额外技能",
+        "price": 450,
+        "limit_per_shop": 1
+      },
+      {
+        "id": 4,
+        "name": "精美礼物",
+        "price": 250,
+        "limit_per_shop": 1,
+        "favor": 12
+      }
+    ],
+    "refresh": {
+      "price": 200,
+      "limit_per_run": 3,
+      "restores": {
+        "potential_drink": 1,
+        "chip": 1,
+        "extra_skill": 1,
+        "gift": 1,
+        "spirit_each": 2
+      },
+      "keeps_spirit_price_steps": true
+    },
+    "chip_reroll_price": 120,
+    "potential_reroll_price": 120
+  },
+  "spirits": [
+    {
+      "id": 0,
+      "name": "骇浪精魄",
+      "shop_slot": 6,
+      "effect_desc": "最大HP+30并回30",
+      "base_price": 150,
+      "price_step": 50,
+      "limit_per_shop": 2
+    },
+    {
+      "id": 1,
+      "name": "森灵精魄",
+      "shop_slot": 7,
+      "effect_desc": "攻+4",
+      "base_price": 200,
+      "price_step": 50,
+      "limit_per_shop": 2
+    },
+    {
+      "id": 2,
+      "name": "巨像精魄",
+      "shop_slot": 8,
+      "effect_desc": "防+3",
+      "base_price": 150,
+      "price_step": 50,
+      "limit_per_shop": 2
+    },
+    {
+      "id": 3,
+      "name": "流风精魄",
+      "shop_slot": 9,
+      "effect_desc": "速+3",
+      "base_price": 200,
+      "price_step": 80,
+      "limit_per_shop": 2
+    },
+    {
+      "id": 4,
+      "name": "煌冠精魄",
+      "shop_slot": 10,
+      "effect_desc": "暴击率+8％",
+      "base_price": 150,
+      "price_step": 50,
+      "limit_per_shop": 2
+    },
+    {
+      "id": 5,
+      "name": "孽华精魄",
+      "shop_slot": 11,
+      "effect_desc": "暴击伤害+30％",
+      "base_price": 150,
+      "price_step": 50,
+      "limit_per_shop": 2
+    }
+  ],
+  "discounts": {
+    "employee_poxia_potential_pct": 85,
+    "employee_poxia_ultimate_pct": 75
+  },
+  "act_coin_drops": {
+    "multiplier": 2,
+    "note": "源 ERB 数值已按三幕 2 倍掉落写入；multiplier 供迁移核对。",
+    "acts": {
+      "act1": {
+        "floors": "1-6",
+        "normal": [
+          400,
+          520
+        ],
+        "elite": [
+          800,
+          800
+        ],
+        "boss": [
+          1200,
+          1200
+        ]
+      },
+      "act2": {
+        "floors": "7-13",
+        "normal": [
+          640,
+          840
+        ],
+        "elite": [
+          1120,
+          1120
+        ],
+        "boss": [
+          1900,
+          1900
+        ]
+      },
+      "act3": {
+        "floors": "14-20",
+        "normal": [
+          960,
+          1200
+        ],
+        "elite": [
+          1560,
+          1560
+        ],
+        "boss": [
+          2400,
+          2400
+        ]
+      }
+    }
+  },
+  "white_room": {
+    "coin_per_fully_recorded_enemy": 50,
+    "note": "已完全记录敌人数 × 50，不设上限；记忆封存时不发放。"
+  },
+  "campfire": {
+    "heal_pct_max_hp": 50,
+    "favor": 15,
+    "next_battle_damage_bonus_pct": 15
+  }
+}

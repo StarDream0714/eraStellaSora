@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/tower_hud.gd" id="1"]
+
+[node name="TowerHUD" type="PanelContainer"]
+layout_mode = 3
+offset_right = 1200.0
+offset_bottom = 90.0
+script = ExtResource("1")

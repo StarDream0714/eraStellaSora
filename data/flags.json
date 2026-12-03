@@ -1,0 +1,963 @@
+[
+  {
+    "name": "CFLAG:0:0",
+    "count": 1,
+    "files": [
+      "ERB/PROLOGUE.ERB"
+    ],
+    "functions": [
+      "GAME_INIT"
+    ]
+  },
+  {
+    "name": "CFLAG:1:101",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:102",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:103",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:104",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:105",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:106",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:107",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:108",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:109",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:110",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:111",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:112",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:121",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:129",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:130",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:131",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:136",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:137",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:175",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:183",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:184",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:185",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:187",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:188",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:224",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:266",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:622",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:649",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:650",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:651",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:652",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:653",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:654",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:655",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:656",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:657",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:658",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:659",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:700",
+    "count": 5,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SHOW_SHOP",
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE",
+      "TEST_V13_CFLAG_FULL"
+    ]
+  },
+  {
+    "name": "CFLAG:1:722",
+    "count": 1,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:723",
+    "count": 1,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:724",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:725",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:730",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:731",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:732",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:733",
+    "count": 1,
+    "files": [
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:756",
+    "count": 1,
+    "files": [
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:757",
+    "count": 1,
+    "files": [
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:761",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:762",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:763",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:764",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:765",
+    "count": 2,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "CFLAG:1:766",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:767",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:768",
+    "count": 3,
+    "files": [
+      "ERB/SAVE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:cp",
+    "count": 13,
+    "files": [
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "TEST_V09_SAVE"
+    ]
+  },
+  {
+    "name": "CFLAG:1:si2",
+    "count": 68,
+    "files": [
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052"
+    ]
+  },
+  {
+    "name": "FLAG:0",
+    "count": 5,
+    "files": [
+      "ERB/MAIN.ERB",
+      "ERB/PROLOGUE.ERB"
+    ],
+    "functions": [
+      "DRAW_MC_PORTRAIT",
+      "GAME_INIT",
+      "NEW_GAME",
+      "SETUP_GENDER"
+    ]
+  },
+  {
+    "name": "FLAG:1",
+    "count": 3,
+    "files": [
+      "ERB/KOJO_CORE.ERB",
+      "ERB/PROLOGUE.ERB"
+    ],
+    "functions": [
+      "KOJO_AVAILABLE",
+      "PLAY_SCENE",
+      "SELECT_PARTNER"
+    ]
+  },
+  {
+    "name": "FLAG:1)",
+    "count": 3,
+    "files": [
+      "ERB/KOJO_CORE.ERB",
+      "ERB/STORY.ERB"
+    ],
+    "functions": [
+      "KOJO_AVAILABLE",
+      "OPENING_PART2",
+      "PLAY_SCENE"
+    ]
+  },
+  {
+    "name": "FLAG:2",
+    "count": 5,
+    "files": [
+      "ERB/PROLOGUE.ERB"
+    ],
+    "functions": [
+      "SELECT_PARTNER"
+    ]
+  },
+  {
+    "name": "FLAG:20",
+    "count": 11,
+    "files": [
+      "ERB/MAIN.ERB",
+      "ERB/PROLOGUE.ERB"
+    ],
+    "functions": [
+      "NEW_GAME",
+      "SELECT_PARTNER",
+      "SETUP_GENDER",
+      "SETUP_NAME"
+    ]
+  },
+  {
+    "name": "FLAG:30",
+    "count": 327,
+    "files": [
+      "ERB/BATTLE_V052.ERB",
+      "ERB/BATTLE_V052_UI.ERB",
+      "ERB/COMMON_V052.ERB",
+      "ERB/DETAIL_V052.ERB",
+      "ERB/EVENT.ERB",
+      "ERB/KOJO_CORE.ERB",
+      "ERB/MAIN.ERB",
+      "ERB/PROLOGUE.ERB",
+      "ERB/RIFT_V052.ERB",
+      "ERB/TOWER_V052.ERB",
+      "ERB/TUTORIAL_V052.ERB"
+    ],
+    "functions": [
+      "BT_ABANDON_CONFIRM",
+      "BT_CMD_TURN",
+      "BT_ENEMY_DETAIL",
+      "BT_ENEMY_RULE_PAGE",
+      "BT_EXT_MENU",
+      "BT_GAMBIT_ACT_CATALOG",
+      "BT_GAMBIT_COND_CATALOG",
+      "BT_GAMBIT_COND_SUB",
+      "BT_GAMBIT_DETAIL",
+      "BT_GAMBIT_EDIT",
+      "BT_GAMBIT_MENU",
+      "BT_GAMBIT_PICK_ARG",
+      "BT_GAMBIT_RESET_CONFIRM",
+      "BT_ITEM_MENU",
+      "BT_PRESET_EDIT",
+      "BT_PRESET_MENU",
+      "BT_PREVIEW",
+      "BT_SKILL_INFO",
+      "BT_TEMP_CONFIRM",
+      "CHIP_MENU",
+      "CHIP_PICK",
+      "DETAIL_HOME",
+      "DETAIL_ITEM",
+      "DETAIL_ITEM_LIST",
+      "DETAIL_PANEL",
+      "DETAIL_POT",
+      "DETAIL_POT_LIST",
+      "DETAIL_SKILL",
+      "DETAIL_SKILL_LIST",
+      "EVENT_SHOW",
+      "ITEM_USE_CONFIRM",
+      "ITEM_USE_MENU",
+      "KOJO_MENU",
+      "PARTNER_SKILL_DETAIL",
+      "RIFT_BOND_SELECT",
+      "RIFT_CODEX",
+      "RIFT_EMP_RECALL",
+      "RIFT_ENEMY_DETAIL",
+      "RIFT_ENTER_CONFIRM",
+      "RIFT_GALLERY",
+      "RIFT_HUB",
+      "RIFT_LARU_GALLERY",
+      "RIFT_LOOP_END",
+      "RIFT_NPC_ARCHIVE",
+      "RIFT_NPC_MENU",
+      "SELECT_PARTNER",
+      "SETTINGS_MENU",
+      "SETUP_GENDER",
+      "SETUP_NAME",
+      "TITLE_SCREEN",
+      "TUTORIAL_MENU",
+      "TWR_ABANDON_CONFIRM",
+      "TWR_CAMPFIRE",
+      "TWR_CAMP_TRAIN",
+      "TWR_CHIP_OFFER",
+      "TWR_CONFIRM_ITEM",
+      "TWR_CONFIRM_POT",
+      "TWR_DEFEAT_MENU",
+      "TWR_EMP_REWARD",
+      "TWR_EMP_SELECT",
+      "TWR_MIRAGE",
+      "TWR_PATH_MENU",
+      "TWR_POT_OFFER",
+      "TWR_SHOP",
+      "TWR_SHOP_CHIP",
+      "TWR_SHOP_CONFIRM",
+      "TWR_SHOP_EXT",
+      "TWR_SHOP_GIFT",
+      "TWR_SHOP_RESET",
+      "TWR_SHOP_UP_CONFIRM",
+      "WAIT_CLICK"
+    ]
+  },
+  {
+    "name": "FLAG:30)",
+    "count": 5,
+    "files": [
+      "ERB/BATTLE_V052_UI.ERB",
+      "ERB/RIFT_V052.ERB",
+      "ERB/TOWER_V052.ERB"
+    ],
+    "functions": [
+      "BT_EXT_MENU",
+      "BT_ITEM_MENU",
+      "RIFT_EMP_RECALL",
+      "RIFT_LARU_GALLERY",
+      "TWR_SHOP"
+    ]
+  },
+  {
+    "name": "FLAG:75",
+    "count": 1,
+    "files": [
+      "ERB/MAIN.ERB"
+    ],
+    "functions": [
+      "NEW_GAME"
+    ]
+  },
+  {
+    "name": "FLAG:83",
+    "count": 2,
+    "files": [
+      "ERB/MAIN.ERB",
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "SHOW_SHOP",
+      "TITLE_SCREEN"
+    ]
+  },
+  {
+    "name": "FLAG:84",
+    "count": 1,
+    "files": [
+      "ERB/MAIN.ERB"
+    ],
+    "functions": [
+      "NEW_GAME"
+    ]
+  },
+  {
+    "name": "FLAG:85",
+    "count": 9,
+    "files": [
+      "ERB/KOJO_CORE.ERB",
+      "ERB/MAIN.ERB",
+      "ERB/PROLOGUE.ERB",
+      "ERB/SAVE.ERB"
+    ],
+    "functions": [
+      "EVENTLOAD",
+      "GAME_INIT",
+      "KOJO_MENU",
+      "NEW_GAME",
+      "PLAY_SCENE",
+      "TITLE_SCREEN"
+    ]
+  },
+  {
+    "name": "FLAG:86",
+    "count": 11,
+    "files": [
+      "ERB/BATTLE_V052_UI.ERB",
+      "ERB/INIT_V052.ERB",
+      "ERB/MAIN.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "BT_GAMBIT_EDIT",
+      "BT_GAMBIT_SET_COND",
+      "NEW_GAME_RESET_PROGRESS",
+      "TEST_V328_FIX",
+      "TEST_V329_FIX",
+      "TITLE_SCREEN",
+      "V052_INIT"
+    ]
+  },
+  {
+    "name": "FLAG:87",
+    "count": 16,
+    "files": [
+      "ERB/BATTLE_V052_UI.ERB",
+      "ERB/INIT_V052.ERB",
+      "ERB/MAIN.ERB",
+      "ERB/PROLOGUE.ERB",
+      "ERB/TEST.ERB"
+    ],
+    "functions": [
+      "BT_GAMBIT_COND_SUB",
+      "BT_GAMBIT_EDIT",
+      "BT_GAMBIT_PICK_ARG",
+      "BT_GAMBIT_SET_COND",
+      "NEW_GAME",
+      "NEW_GAME_RESET_PROGRESS",
+      "SETUP_GENDER",
+      "SETUP_NAME",
+      "TEST_V328_FIX",
+      "TEST_V329_FIX",
+      "V052_INIT"
+    ]
+  },
+  {
+    "name": "FLAG:88",
+    "count": 2,
+    "files": [
+      "ERB/POTENTIAL_V052.ERB"
+    ],
+    "functions": [
+      "P2_POOL"
+    ]
+  },
+  {
+    "name": "FLAG:89",
+    "count": 4,
+    "files": [
+      "ERB/KOJO_CORE.ERB"
+    ],
+    "functions": [
+      "KOJO_AVAILABLE",
+      "KOJO_MENU"
+    ]
+  }
+]

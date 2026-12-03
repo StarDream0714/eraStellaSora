@@ -1,0 +1,254 @@
+[
+  {
+    "id": 0,
+    "name": "【连缀枪舞】（普）",
+    "desc": "雷霆枪舞改为50％×3段；每次释放使当前冷却最长的默认技能CD-1。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 0
+  },
+  {
+    "id": 1,
+    "name": "【蓄电枪舞】（普）",
+    "desc": "雷霆枪舞改为35％×2段；基础回能+30；若自身无护盾，额外获得8％最大HP护盾。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 0
+  },
+  {
+    "id": 2,
+    "name": "【引雷点刺】（普）",
+    "desc": "雷霆枪舞改为单段120％并无视50％防御；使下一次主动技能或[响应]攻击终伤+30％。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 0
+  },
+  {
+    "id": 3,
+    "name": "【雷域展开】（主）",
+    "desc": "释放后展开2回合雷域，每回合末造成攻击力150％追加伤害。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 1
+  },
+  {
+    "id": 4,
+    "name": "【净蚀突刺】（主）",
+    "desc": "震雷刺击无视60％防御；若敌方持有增益，驱散全部增益并使本次终伤+45％。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 1
+  },
+  {
+    "id": 5,
+    "name": "【爆盾雷枪】（主）",
+    "desc": "震雷刺击倍率改为240％；无护盾则获18％最大HP护盾；有护盾则清空并附加护盾量140％真实伤害。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 1
+  },
+  {
+    "id": 6,
+    "name": "【超导引流】（辅）",
+    "desc": "天雷地涌释放后，本回合下一次[响应]耗能-20（最低0），该次响应最终效果+25％。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 2
+  },
+  {
+    "id": 7,
+    "name": "【雷幕护壁】（辅）",
+    "desc": "天雷地涌基础回能降为35；释放立即获得20％最大HP护盾，敌方下一次攻击终伤-25％。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 2
+  },
+  {
+    "id": 8,
+    "name": "【过载雷暴】（辅）",
+    "desc": "天雷地涌改为65％×4段、基础回能变为85；施放扣8％当前HP（最低留1），本回合自身受伤+15％。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 2
+  },
+  {
+    "id": 9,
+    "name": "【闪点核爆】（绝）",
+    "desc": "能量上限-30；暴击叠1层闪点（上限5，每层暴击率+5％、暴伤+15％）；绝招清空闪点，每层+90％倍率。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 3
+  },
+  {
+    "id": 10,
+    "name": "【余震循环】（绝）",
+    "desc": "疾雷落枪倍率改为420％；释放后保留60能量，并立即重置1主技与2辅技冷却。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 3
+  },
+  {
+    "id": 11,
+    "name": "【瞬雷截击】（绝）",
+    "desc": "能量上限-40；倍率改为480％并无视50％防御；若通过[响应]栏位释放，本次终伤+35％并回复15％最大HP。",
+    "category": "core",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": 3
+  },
+  {
+    "id": 12,
+    "name": "【极简主义】",
+    "desc": "每有1条停用规则，最终伤害与护盾量+LV×5％。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 13,
+    "name": "【精确指示】",
+    "desc": "无条件与默认行动终伤-15％；条件或响应行动终伤+LV×5％。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 14,
+    "name": "【最高指令】",
+    "desc": "1号位规则终伤/护盾+LV×10％并无视30％防御，每场最多生效LV次。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 15,
+    "name": "【行云流水】",
+    "desc": "与上一个行动技能不同时回复LV×5能量。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 16,
+    "name": "【临机应变】",
+    "desc": "全部响应耗能-LV×5。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 17,
+    "name": "【抓住时机】",
+    "desc": "成功响应后下一次攻击必定暴击且暴伤+LV×20％。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 18,
+    "name": "【指令超载】",
+    "desc": "发动魔王指令后所有技能当前CD-LV。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 19,
+    "name": "【重整旗鼓】",
+    "desc": "每场首次HP降至30％及以下时获得LV×10％最大HP护盾并回复1指令点。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 20,
+    "name": "【能量转换】",
+    "desc": "溢出能量按LV×50％转化为护盾，转化部分不计浪费。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 21,
+    "name": "【护盾吸收】",
+    "desc": "护盾吸收伤害时按LV×20％转化为能量。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 22,
+    "name": "【先手必胜】",
+    "desc": "第1回合获得LV×30能量，首次完整攻击终伤+LV×10％。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 23,
+    "name": "【背水一战】",
+    "desc": "HP低于50％时攻防速+LV×20％，受到治疗减半。",
+    "category": "general",
+    "max_lv": 3,
+    "max_level": 3,
+    "mutex_group": -1
+  },
+  {
+    "id": 24,
+    "name": "【贝缇丽的急救手法】",
+    "desc": "使用任意魔王指令时回复25％最大HP；每场首次响应额外回复15％最大HP。",
+    "category": "employee",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": -1
+  },
+  {
+    "id": 25,
+    "name": "【波西亚的摸鱼诀窍】",
+    "desc": "每场首次响应额外获得35辉光币并回复20能量；星塔商店全场永久85折。",
+    "category": "employee",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": -1
+  },
+  {
+    "id": 26,
+    "name": "【珀尔娜的猩红契约】",
+    "desc": "每大回合开始扣5％当前HP（最低留1），换取全攻击终伤+35％且每回合初额外回复15能量。",
+    "category": "employee",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": -1
+  },
+  {
+    "id": 27,
+    "name": "【维嘉尔的镜面解析】",
+    "desc": "对抗已记录全部行动的敌人开战+1魔王指令点；敌方每次执行公开条件行动（非默认）时回复20能量。",
+    "category": "employee",
+    "max_lv": 1,
+    "max_level": 1,
+    "mutex_group": -1
+  }
+]

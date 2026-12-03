@@ -1,0 +1,743 @@
+[
+  {
+    "id": 1,
+    "name": "树树鼠",
+    "level": 3,
+    "hp": 264,
+    "atk": 36,
+    "def": 7,
+    "spd": 9,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 1,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 3,
+        "cond_arg": 50,
+        "cd": 3,
+        "action_id": 3
+      },
+      {
+        "slot": 1,
+        "cond_type": 0,
+        "cond_arg": 40,
+        "cd": 2,
+        "action_id": 1
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 2,
+    "name": "树树鼠投手",
+    "level": 3,
+    "hp": 288,
+    "atk": 40,
+    "def": 8,
+    "spd": 10,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 1,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 30
+      },
+      {
+        "slot": 1,
+        "cond_type": 8,
+        "cond_arg": 80,
+        "cd": 2,
+        "action_id": 31
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 3,
+    "name": "树树鼠工兵",
+    "level": 3,
+    "hp": 312,
+    "atk": 32,
+    "def": 9,
+    "spd": 8,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 1,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 2
+      },
+      {
+        "slot": 1,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 32
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 4,
+    "name": "树树鼠盾卫",
+    "level": 3,
+    "hp": 336,
+    "atk": 36,
+    "def": 6,
+    "spd": 9,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 1,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 3,
+        "cond_arg": 65,
+        "cd": 3,
+        "action_id": 33
+      },
+      {
+        "slot": 1,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 34
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 5,
+    "name": "灰毛鼠斥候",
+    "level": 3,
+    "hp": 240,
+    "atk": 40,
+    "def": 7,
+    "spd": 10,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 1,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 35
+      },
+      {
+        "slot": 1,
+        "cond_type": 0,
+        "cond_arg": 50,
+        "cd": 3,
+        "action_id": 36
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 21,
+    "name": "狂风青枭",
+    "level": 5,
+    "hp": 484,
+    "atk": 52,
+    "def": 14,
+    "spd": 11,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 2,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 3,
+        "cond_arg": 65,
+        "cd": 3,
+        "action_id": 6
+      },
+      {
+        "slot": 1,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 39
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 22,
+    "name": "吠啸枭",
+    "level": 5,
+    "hp": 518,
+    "atk": 57,
+    "def": 16,
+    "spd": 12,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 2,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 40
+      },
+      {
+        "slot": 1,
+        "cond_type": 8,
+        "cond_arg": 70,
+        "cd": 2,
+        "action_id": 41
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 23,
+    "name": "假面野猪",
+    "level": 5,
+    "hp": 552,
+    "atk": 62,
+    "def": 18,
+    "spd": 13,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 2,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 42
+      },
+      {
+        "slot": 1,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 2
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 24,
+    "name": "铁喙乌鸦",
+    "level": 5,
+    "hp": 586,
+    "atk": 52,
+    "def": 12,
+    "spd": 11,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 2,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 43
+      },
+      {
+        "slot": 1,
+        "cond_type": 0,
+        "cond_arg": 50,
+        "cd": 2,
+        "action_id": 44
+      }
+    ],
+    "default_action_id": 45
+  },
+  {
+    "id": 25,
+    "name": "裂爪猞猁",
+    "level": 5,
+    "hp": 450,
+    "atk": 57,
+    "def": 14,
+    "spd": 12,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 2,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 3,
+        "cond_arg": 60,
+        "cd": 3,
+        "action_id": 46
+      },
+      {
+        "slot": 1,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 47
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 41,
+    "name": "寄生之庭",
+    "level": 7,
+    "hp": 766,
+    "atk": 84,
+    "def": 20,
+    "spd": 16,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 3,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 3,
+        "cond_arg": 65,
+        "cd": 3,
+        "action_id": 53
+      },
+      {
+        "slot": 1,
+        "cond_type": 8,
+        "cond_arg": 70,
+        "cd": 3,
+        "action_id": 54
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 42,
+    "name": "静默之抗礼",
+    "level": 7,
+    "hp": 812,
+    "atk": 74,
+    "def": 22,
+    "spd": 14,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 3,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 8,
+        "cond_arg": 60,
+        "cd": 3,
+        "action_id": 55
+      },
+      {
+        "slot": 1,
+        "cond_type": 3,
+        "cond_arg": 60,
+        "cd": 4,
+        "action_id": 56
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 43,
+    "name": "荆棘之抗礼",
+    "level": 7,
+    "hp": 858,
+    "atk": 79,
+    "def": 24,
+    "spd": 15,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 3,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 57
+      },
+      {
+        "slot": 1,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 58
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 44,
+    "name": "拟态藤",
+    "level": 7,
+    "hp": 904,
+    "atk": 84,
+    "def": 18,
+    "spd": 16,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 3,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 59
+      },
+      {
+        "slot": 1,
+        "cond_type": 0,
+        "cond_arg": 45,
+        "cd": 2,
+        "action_id": 60
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 45,
+    "name": "曼德拉辉草",
+    "level": 7,
+    "hp": 720,
+    "atk": 74,
+    "def": 20,
+    "spd": 14,
+    "tier": 1,
+    "tier_name": "normal",
+    "rank": 1,
+    "danger": 3,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 3,
+        "cond_arg": 70,
+        "cd": 3,
+        "action_id": 61
+      },
+      {
+        "slot": 1,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 62
+      }
+    ],
+    "default_action_id": 0
+  },
+  {
+    "id": 101,
+    "name": "树树鼠堡垒",
+    "level": 4,
+    "hp": 600,
+    "atk": 54,
+    "def": 14,
+    "spd": 11,
+    "tier": 2,
+    "tier_name": "elite",
+    "rank": 2,
+    "danger": 1,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 2
+      },
+      {
+        "slot": 1,
+        "cond_type": 3,
+        "cond_arg": 60,
+        "cd": 4,
+        "action_id": 37
+      }
+    ],
+    "default_action_id": 23
+  },
+  {
+    "id": 104,
+    "name": "苔背树树鼠",
+    "level": 4,
+    "hp": 600,
+    "atk": 54,
+    "def": 14,
+    "spd": 10,
+    "tier": 2,
+    "tier_name": "elite",
+    "rank": 2,
+    "danger": 1,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 3,
+        "cond_arg": 55,
+        "cd": 3,
+        "action_id": 38
+      },
+      {
+        "slot": 1,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 3
+      }
+    ],
+    "default_action_id": 23
+  },
+  {
+    "id": 105,
+    "name": "鼠群暴君",
+    "level": 3,
+    "hp": 1100,
+    "atk": 58,
+    "def": 14,
+    "spd": 12,
+    "tier": 3,
+    "tier_name": "boss",
+    "rank": 3,
+    "danger": 1,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 0,
+        "cond_arg": 40,
+        "cd": 2,
+        "action_id": 1
+      },
+      {
+        "slot": 1,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 2
+      },
+      {
+        "slot": 2,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 3
+      }
+    ],
+    "default_action_id": 66
+  },
+  {
+    "id": 111,
+    "name": "暴烈长尾蝎",
+    "level": 6,
+    "hp": 950,
+    "atk": 68,
+    "def": 18,
+    "spd": 14,
+    "tier": 2,
+    "tier_name": "elite",
+    "rank": 2,
+    "danger": 2,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 7,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 5
+      },
+      {
+        "slot": 1,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 48
+      }
+    ],
+    "default_action_id": 23
+  },
+  {
+    "id": 113,
+    "name": "熔岩巨蜥",
+    "level": 6,
+    "hp": 1070,
+    "atk": 78,
+    "def": 22,
+    "spd": 14,
+    "tier": 2,
+    "tier_name": "elite",
+    "rank": 2,
+    "danger": 2,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 3,
+        "cond_arg": 55,
+        "cd": 4,
+        "action_id": 49
+      },
+      {
+        "slot": 1,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 50
+      }
+    ],
+    "default_action_id": 23
+  },
+  {
+    "id": 115,
+    "name": "苍穹领主",
+    "level": 5,
+    "hp": 2100,
+    "atk": 82,
+    "def": 22,
+    "spd": 15,
+    "tier": 3,
+    "tier_name": "boss",
+    "rank": 3,
+    "danger": 2,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 4
+      },
+      {
+        "slot": 1,
+        "cond_type": 8,
+        "cond_arg": 80,
+        "cd": 3,
+        "action_id": 5
+      },
+      {
+        "slot": 2,
+        "cond_type": 3,
+        "cond_arg": 45,
+        "cd": 4,
+        "action_id": 6
+      }
+    ],
+    "default_action_id": 52
+  },
+  {
+    "id": 121,
+    "name": "苍穹之抗礼",
+    "level": 8,
+    "hp": 1540,
+    "atk": 97,
+    "def": 27,
+    "spd": 17,
+    "tier": 2,
+    "tier_name": "elite",
+    "rank": 2,
+    "danger": 3,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 3,
+        "cond_arg": 55,
+        "cd": 3,
+        "action_id": 63
+      },
+      {
+        "slot": 1,
+        "cond_type": 8,
+        "cond_arg": 70,
+        "cd": 3,
+        "action_id": 64
+      }
+    ],
+    "default_action_id": 23
+  },
+  {
+    "id": 124,
+    "name": "魔侍巨像",
+    "level": 8,
+    "hp": 1540,
+    "atk": 97,
+    "def": 27,
+    "spd": 16,
+    "tier": 2,
+    "tier_name": "elite",
+    "rank": 2,
+    "danger": 3,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 7,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 9
+      },
+      {
+        "slot": 1,
+        "cond_type": 3,
+        "cond_arg": 50,
+        "cd": 4,
+        "action_id": 65
+      }
+    ],
+    "default_action_id": 23
+  },
+  {
+    "id": 130,
+    "name": "古代巨神兵",
+    "level": 11,
+    "hp": 3600,
+    "atk": 110,
+    "def": 30,
+    "spd": 18,
+    "tier": 3,
+    "tier_name": "boss",
+    "rank": 3,
+    "danger": 4,
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 9,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 8
+      },
+      {
+        "slot": 1,
+        "cond_type": 7,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 9
+      },
+      {
+        "slot": 2,
+        "cond_type": 5,
+        "cond_arg": 50,
+        "cd": 4,
+        "action_id": 10
+      }
+    ],
+    "default_action_id": 67
+  }
+]

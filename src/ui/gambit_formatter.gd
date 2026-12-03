@@ -1,0 +1,97 @@
+class_name GambitFormatter
+extends RefCounted
+
+static func effective_en_max(run: RunState) -> int:
+	var m := run.en_max
+	if int(run.potentials.get("9",run.potentials.get(9,0))) > 0: m -= 30
+	if int(run.potentials.get("11",run.potentials.get(11,0))) > 0: m -= 40
+	return maxi(1, m)
+
+static func skill_name(data: EraDataRegistry, sid: int) -> String:
+	for s in data.skills():
+		if int(s.id)==sid: return str(s.name)
+	return "技能%d" % sid
+
+static func extra_slot_name(data: EraDataRegistry, run: RunState, slot: int) -> String:
+	var sid := int(run.equipped_extra_skills[slot]) if slot < run.equipped_extra_skills.size() else 0
+	return "额外技能%d（%s）" % [slot+1, skill_name(data,sid) if sid > 0 else "空位"]
+
+static func condition_text(data: EraDataRegistry, run: RunState, cid: int, arg: int) -> String:
+	match cid:
+		0: return "无条件"
+		1: return "自身HP < %d％" % arg
+		2: return "自身HP > %d％" % arg
+		3: return "敌方HP < %d％" % arg
+		4: return "自身能量已满"
+		5: return "自身能量 < %d％" % arg
+		6: return "自身无护盾"
+		7: return "自身持有护盾"
+		8: return "技能%d冷却中" % arg
+		9: return "第 1 回合"
+		10: return "每 %d 回合" % arg
+		11: return "敌方HP > %d％" % arg
+		12: return "雷域未展开"
+		13: return "闪点层数 ≥ %d" % arg
+		14: return "敌方持有任意增益"
+		15: return "自身能量 ≥ %d％" % arg
+		16: return "敌方处于失衡"
+		30: return "自身HP已满（100％）"
+		31: return "自身能量未满"
+		32: return "自身能量 < %d％" % arg
+		33: return "自身护盾 ≥ %d％" % arg
+		34: return "自身护盾 < %d％" % arg
+		35: return "奇数回合"
+		36: return "偶数回合"
+		37: return "敌方无增益"
+		38: return "敌方持有减伤或反伤"
+		39: return "敌方持有攻击提升"
+		40: return "主技能冷却中"
+		41: return "辅技能冷却中"
+		42: return "绝招冷却中"
+		43: return "雷域展开中"
+		44: return "敌方韧性 ≤ %d" % arg
+		45: return "敌方韧性 > %d" % arg
+		46: return "敌方未处于失衡"
+		47: return "自身HP ≥ %d％" % arg
+		48: return "敌方HP ≥ %d％" % arg
+		49: return "敌方HP已满（100％）"
+		50: return "自身HP未满（< 100％）"
+		51: return "第 %d 回合" % arg
+		52: return "第 %d 回合及以后" % arg
+		53: return "敌方持有减伤"
+		54: return "敌方持有反伤"
+		55: return "自身持有攻击指令增益"
+		56: return "自身无攻击指令增益"
+		57: return "自身持有闪避状态"
+		58: return "主技能已就绪"
+		59: return "辅技能已就绪"
+		60: return "绝招已就绪"
+		61,62,63,64,65,66,67,68:
+			var slot := (cid-61)/2; var ready := (cid-61)%2
+			return extra_slot_name(data,run,slot)+("已就绪" if ready==1 else "冷却中")
+		69:
+			var e := effective_en_max(run)
+			return "自身能量 ≥ %d" % arg if arg <= e else "自身能量 ≥ %d（按当前上限%d生效）" % [arg,e]
+		70:
+			var e2 := effective_en_max(run)
+			return "自身能量 < %d" % arg if arg <= e2 else "自身能量 < %d（按当前上限%d生效）" % [arg,e2]
+		20: return "自身护盾被击破后（耗能15）"
+		21: return "敌方回血或施加增益后（耗能20）"
+		22: return "自身单次受伤 > 25％最大HP后（耗能25）"
+		23: return "敌方释放特殊行动前（耗能40）"
+		24: return "敌方陷入失衡时（耗能15）"
+		25: return "自身闪避成功时（耗能15）"
+		26: return "敌方削减我方能量后（耗能15）"
+		27: return "受击后自身HP < 50％时（耗能20）"
+	return "条件%d" % cid
+
+static func rule_line(data: EraDataRegistry, run: RunState, idx: int, rule: GambitRule) -> String:
+	var t := "[响应]" if GambitEvaluator.is_response(rule.cond1) else "[行动]"
+	if not rule.enabled: t = "〔停用〕"
+	var s := "%d %s 若 %s" % [idx+1,t,condition_text(data,run,rule.cond1,rule.arg1)]
+	if rule.cond2 > 0: s += " 且 " + condition_text(data,run,rule.cond2,rule.arg2)
+	s += " → " + skill_name(data,rule.skill_id)
+	if rule.chip_id > 0:
+		for ch in data.load_table("chips"):
+			if int(ch.id)==rule.chip_id: s += " ｜" + str(ch.short_desc)
+	return s

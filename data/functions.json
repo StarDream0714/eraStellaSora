@@ -1,0 +1,8016 @@
+[
+  {
+    "name": "BGM_TOWER",
+    "file": "ERB/AUDIO_STUB.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BGM_TITLE",
+    "file": "ERB/AUDIO_STUB.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BGM_CLEAR",
+    "file": "ERB/AUDIO_STUB.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BGM_VOL_INIT",
+    "file": "ERB/AUDIO_STUB.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BGM_VOL_SAVE",
+    "file": "ERB/AUDIO_STUB.ERB",
+    "params": [],
+    "calls": [
+      "GLOBAL_SAVE"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_VOL_BAR",
+    "file": "ERB/AUDIO_STUB.ERB",
+    "params": [
+      "vi"
+    ],
+    "calls": [],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_CD_CLEAR",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "bti"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "STAT_SYNC",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "be"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_CALC_PLAYER",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [
+      "BT_DAY_APPLY"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_REFRESH_PLAYER",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [
+      "BT_DAY_APPLY"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_MET",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "eid",
+      "slot"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PATCH_ALLOWED",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GUARD_ALLOWED",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PREP",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "mn",
+      "bsi",
+      "ben0"
+    ],
+    "calls": [
+      "BT_DAY_APPLY",
+      "BT_MET",
+      "BT_MINTENT_INIT",
+      "BT_M_SCRIPT_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SKILL_OK",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PICK",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "gi",
+      "gact"
+    ],
+    "calls": [
+      "GAMBIT_CLAMP"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_COND",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "cid",
+      "carg",
+      "cpct",
+      "aa",
+      "eidx",
+      "esid",
+      "erdy"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_RESIST",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "dmg",
+      "em"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SHIELD_ADD",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "kind",
+      "amount"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_DAMAGE_PLAYER",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "dmg",
+      "bdef",
+      "rem",
+      "dpct",
+      "take",
+      "amp",
+      "bsh"
+    ],
+    "calls": [
+      "BT_EN_GAIN",
+      "BT_INT_CHECK",
+      "BT_SHIELD_ADD"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_SK_HITS",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_SK_MULT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk",
+      "bi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_RULE_COUNT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "ri",
+      "rc"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_SKILL_PRE",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk",
+      "rc"
+    ],
+    "calls": [
+      "BT_EN_GAIN",
+      "BT_SHIELD_ADD"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_SKILL_POST",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk",
+      "pi",
+      "mx",
+      "mi",
+      "amt"
+    ],
+    "calls": [
+      "BT_SHIELD_ADD"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_HIT_PLAYER",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk",
+      "bi",
+      "btcover",
+      "bmul",
+      "bbefore"
+    ],
+    "calls": [
+      "BT_HIT_ONE"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_HIT_ONE",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk",
+      "bpatk",
+      "bhp0",
+      "bpct",
+      "mult",
+      "bval",
+      "bdmg",
+      "bcrt",
+      "bcdmg",
+      "badd",
+      "bsi",
+      "bkeep",
+      "bpier"
+    ],
+    "calls": [
+      "BT_EN_GAIN",
+      "BT_SHIELD_ADD",
+      "BT_TOUGH_DAMAGE",
+      "SK_CD_REAL",
+      "SK_EN_REAL",
+      "SK_MULT_REAL"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_HIT_ENEMY",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "bdmg",
+      "bdef",
+      "bmatk",
+      "bred",
+      "bsh",
+      "bref",
+      "bdark",
+      "bmk"
+    ],
+    "calls": [
+      "BT_DAMAGE_PLAYER"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_RULE_SOURCE",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_EXT_LOG",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [
+      "SK_SHORT_BUILD"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_TIDE_CLEAR",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_EXT_ACT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk",
+      "amt",
+      "si",
+      "buff_before",
+      "prestag"
+    ],
+    "calls": [
+      "BT_EN_GAIN",
+      "BT_EN_GAIN_SKILL",
+      "BT_HIT_PLAYER",
+      "BT_INT_CHECK",
+      "BT_POISE_HIT",
+      "BT_SHIELD_ADD"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_EXT_QUOTE",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 10,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_DAY_APPLY",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [
+      "STAT_SYNC"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_CHIP_BEFORE",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk",
+      "cid",
+      "amt"
+    ],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_CHIP_AFTER",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk",
+      "cid",
+      "amt",
+      "bkeep"
+    ],
+    "calls": [
+      "BT_EN_GAIN",
+      "BT_EXEC_SKILL"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PLAYER_ACT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [
+      "BT_EXEC_SKILL",
+      "BT_PICK"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_EXEC_SKILL",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk",
+      "bpen0",
+      "bi",
+      "critany"
+    ],
+    "calls": [
+      "BT_CHIP_AFTER",
+      "BT_CHIP_BEFORE",
+      "BT_EXT_ACT",
+      "BT_EXT_LOG",
+      "BT_HIT_PLAYER",
+      "BT_POISE_HIT",
+      "BT_TIDE_CLEAR",
+      "P2_SKILL_POST",
+      "P2_SKILL_PRE",
+      "SK_SHORT_BUILD"
+    ],
+    "print_count": 12,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_EN_GAIN",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "amount",
+      "over",
+      "sh",
+      "bsh0"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_EN_GAIN_SKILL",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "amount"
+    ],
+    "calls": [
+      "BT_EN_GAIN"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_SCRIPT_INIT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "mi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_COND",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "cid",
+      "carg",
+      "cp"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_PICK",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "mi"
+    ],
+    "calls": [
+      "BT_EN_GAIN",
+      "GLOBAL_SAVE",
+      "G_EG_SET"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_MEM_BONUS_CNT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "eid",
+      "ri",
+      "lim",
+      "cnt"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_MEM_BONUS_PCT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "eid"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ENEMY_UNLOCK",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "eid",
+      "ri",
+      "lim"
+    ],
+    "calls": [
+      "G_EG_SET"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_PEEK_PICK",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [
+      "BT_M_PICK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_ACTION_NAME",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_ACT_NEW",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "id",
+      "i2",
+      "amt",
+      "nm",
+      "pen0"
+    ],
+    "calls": [
+      "BT_INT_CHECK",
+      "BT_M_HIT",
+      "BT_M_LOG_ENEMY",
+      "BT_M_RULE_SOURCE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_ACTION_WORD",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_COND_WORD",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "cid",
+      "carg"
+    ],
+    "calls": [],
+    "print_count": 12,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_EG_LINE",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "eli"
+    ],
+    "calls": [
+      "BT_M_ACTION_WORD",
+      "BT_M_COND_WORD"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_EG_PRINT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "eli"
+    ],
+    "calls": [
+      "BT_M_ACTION_WORD",
+      "BT_M_EG_LINE"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_RULE_SOURCE",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_HIT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "mult",
+      "pierce",
+      "mi"
+    ],
+    "calls": [
+      "BT_HIT_ENEMY",
+      "BT_M_LOG_ENEMY"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_LOG_ENEMY",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "mi",
+      "all_dodge"
+    ],
+    "calls": [
+      "BT_M_ACTION_WORD"
+    ],
+    "print_count": 11,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ENEMY_ACT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "bi2",
+      "amt",
+      "pen0"
+    ],
+    "calls": [
+      "BT_INT_CHECK",
+      "BT_M_ACT_NEW",
+      "BT_M_HIT",
+      "BT_M_LOG_ENEMY",
+      "BT_M_PICK",
+      "BT_M_RULE_SOURCE"
+    ],
+    "print_count": 6,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_RESP_COST",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "cid",
+      "rc"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_RESP_LOG",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "need"
+    ],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_INT_CHECK",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "cid",
+      "ii",
+      "vi",
+      "vmi",
+      "sk",
+      "cost",
+      "need_en",
+      "deficit",
+      "scap",
+      "bready"
+    ],
+    "calls": [
+      "BT_EN_GAIN",
+      "BT_EXEC_SKILL",
+      "BT_RESP_LOG"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ORDER_BUILD",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "acts"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_END_TURN",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "bfield",
+      "bsi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_TICK_CD",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "cdi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_CMD_TURN",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "amt",
+      "ci",
+      "sh0",
+      "php0"
+    ],
+    "calls": [
+      "BT_ENEMY_DETAIL",
+      "BT_EN_GAIN",
+      "BT_M_EG_PRINT",
+      "BT_SHIELD_ADD",
+      "FLUSH_SCREEN",
+      "UI_HP_BAR",
+      "WAIT_CLICK"
+    ],
+    "print_count": 9,
+    "choices": [
+      "[1] 防御指令（耗1点，回能15，护盾15％，本回合受伤-50％）",
+      "[2] 闪避指令（耗1点，闪避下一次完整敌方攻击，成功回能50）",
+      "[3] 攻击指令（耗1点，回能30，下一次完整攻击+60％）",
+      "[0] 跳过本回合指令",
+      "[5] 敌方行为",
+      "[9] 跳过整场战斗"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_RUN",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "mn",
+      "bri"
+    ],
+    "calls": [
+      "BT_BREAK_FINISH",
+      "BT_CMD_TURN",
+      "BT_END_TURN",
+      "BT_ENEMY_ACT",
+      "BT_ENEMY_UNLOCK",
+      "BT_JUICE_GAIN",
+      "BT_M_PEEK_PICK",
+      "BT_ORDER_BUILD",
+      "BT_PLAYER_ACT",
+      "BT_PREP",
+      "BT_ROUND_REPORT",
+      "BT_STAGGER_TURN_RESET",
+      "BT_TAG_LINE",
+      "BT_TICK_CD",
+      "P2_TURN_START",
+      "SK_CD_CLEAR",
+      "TMP_ITEM_CLEAR",
+      "WAIT_OK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_TURN_START",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "amt"
+    ],
+    "calls": [
+      "BT_EN_GAIN",
+      "BT_SHIELD_ADD"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_JUICE_GAIN",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [
+      "BT_SHIELD_ADD"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_POISE_MAX_CALC",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "rk",
+      "dg"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_MINTENT_INIT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "mi",
+      "mr"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_INTENT_ADV",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_INTENT_NAME",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_IS_WEAK",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "bval"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_STAGGER_TURN_RESET",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_TOUGH_DAMAGE",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "hp_dmg",
+      "t_loss"
+    ],
+    "calls": [
+      "BT_INT_CHECK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_POISE_HIT",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_BREAK_FINISH",
+    "file": "ERB/BATTLE_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_TAG_LINE",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SHIELD_PRINT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "stotal"
+    ],
+    "calls": [
+      "UI_SHIELD_BAR"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_STATUS_PRINT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "sany"
+    ],
+    "calls": [],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SEC",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "label",
+      "value"
+    ],
+    "calls": [],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SEC_SIGNED",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "label",
+      "value"
+    ],
+    "calls": [],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SEC_ADD",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "label",
+      "value"
+    ],
+    "calls": [],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SEC_HP",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "label",
+      "value"
+    ],
+    "calls": [],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SEC_HPS",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "label",
+      "value"
+    ],
+    "calls": [],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SEC_SHIELD",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "value",
+      "broken"
+    ],
+    "calls": [],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SEC_END",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ROUND_STATUS",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "side",
+      "any"
+    ],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ROUND_REPORT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [],
+    "calls": [
+      "BT_ROUND_STATUS",
+      "BT_SEC_END",
+      "BT_SEC_HPS",
+      "UI_HP_BAR_ROUND",
+      "UI_POISE_BAR",
+      "UI_SHIELD_BAR"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_TEMP_HINT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_TEMP_USE",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_TEMP_CONFIRM",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [
+      "BT_TEMP_USE",
+      "DETAIL_RENDER_ITEM",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 0,
+    "choices": [
+      "[1] 使用",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ITEM_MENU",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "bi",
+      "bmn",
+      "list",
+      "blbl"
+    ],
+    "calls": [
+      "BT_TEMP_CONFIRM",
+      "FLUSH_SCREEN",
+      "ITEM_USE_CONFIRM",
+      "WAIT_CLICK"
+    ],
+    "print_count": 2,
+    "choices": [
+      "[90] 返回",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ABANDON_CONFIRM",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[1] 确认放弃",
+      "[90] 返回战斗"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PREVIEW",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "mn",
+      "pv",
+      "pu",
+      "mcnt",
+      "mpct"
+    ],
+    "calls": [
+      "BT_ABANDON_CONFIRM",
+      "BT_ENEMY_DETAIL",
+      "BT_EXT_MENU",
+      "BT_GAMBIT_MENU",
+      "BT_GAMBIT_PREVIEW",
+      "BT_M_EG_PRINT",
+      "BT_M_PEEK_PICK",
+      "BT_PREP",
+      "BT_REFRESH_PLAYER",
+      "BT_RUN",
+      "SK_CD_CLEAR",
+      "TUTORIAL_MENU",
+      "UI_HP_BAR",
+      "UI_POISE_BAR8",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 19,
+    "choices": [
+      "[1] 开战",
+      "[3] 技能配置",
+      "[4] 战术规则",
+      "[6] 敌方行为",
+      "[7] 教程",
+      "[9] 放弃"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_HOVER_HINT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_COND_CONFLICT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "c1",
+      "a1",
+      "c2",
+      "a2"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_COND_TEXT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cid",
+      "carg",
+      "eidx",
+      "esid",
+      "erdy"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SKILL_TAG_SHORT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_NAME_SHORT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_ACT_TEXT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id",
+      "vp"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_COND_NEEDS_ARG",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cid"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_COND_OK",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cid",
+      "second"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_ARG_MIN",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cid"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_ARG_MAX",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cid"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_ARG_STEP",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cid"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_ACT_OK",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_NEXT_ACT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cur",
+      "cond",
+      "ai"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_POISE_BAR8",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cur",
+      "mx",
+      "pi",
+      "full",
+      "oldcol"
+    ],
+    "calls": [],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_RULE_LINE",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "ri"
+    ],
+    "calls": [
+      "GAMBIT_ACT_TEXT",
+      "GAMBIT_COND_TEXT"
+    ],
+    "print_count": 9,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_PREVIEW",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "pi",
+      "cnt"
+    ],
+    "calls": [
+      "GAMBIT_RULE_LINE",
+      "SK_CD_CLEAR"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_ACTION_FULL_STR",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_ACTION_DETAIL",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 15,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_COND_STR",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cid",
+      "carg"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_M_ACTION_STR",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ENEMY_DETAIL",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "mn",
+      "di"
+    ],
+    "calls": [
+      "BT_ENEMY_RULE_PAGE",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ENEMY_RULE_PAGE",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "mi"
+    ],
+    "calls": [
+      "BT_M_COND_WORD",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 9,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_DETAIL",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "gp",
+      "act",
+      "vp"
+    ],
+    "calls": [
+      "BT_GAMBIT_EDIT",
+      "CHIP_NAME_WORD",
+      "FLUSH_SCREEN",
+      "GAMBIT_COND_TEXT",
+      "GAMBIT_RULE_LINE",
+      "SK_CD_REAL",
+      "SK_EN_REAL",
+      "SK_MULT_REAL",
+      "SK_SHORT_BUILD",
+      "WAIT_CLICK"
+    ],
+    "print_count": 8,
+    "choices": [
+      "[1] 编辑本条规则",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_COND_CATALOG",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "slot",
+      "second"
+    ],
+    "calls": [
+      "BT_GAMBIT_COND_SUB",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 2,
+    "choices": [
+      "[0] 无条件",
+      "[1] 自身 HP",
+      "[2] 敌方 HP 与韧性",
+      "[3] 自身能量",
+      "[4] 护盾与回合",
+      "[5] 双方状态与潜能",
+      "[6] 技能冷却",
+      "[7] 响应条件",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_COND2_CATALOG",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "slot"
+    ],
+    "calls": [
+      "BT_GAMBIT_COND_CATALOG"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_COND_SUB",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "slot",
+      "cat",
+      "second",
+      "pcid",
+      "parg",
+      "pk",
+      "cn",
+      "ci",
+      "sel",
+      "lo",
+      "hi"
+    ],
+    "calls": [
+      "BT_GAMBIT_COND_CATALOG",
+      "BT_GAMBIT_PICK_ARG",
+      "BT_GAMBIT_SET_COND",
+      "FLUSH_SCREEN",
+      "GAMBIT_COND_TEXT",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[90] 返回分类"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_SET_COND",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "slot",
+      "second",
+      "cid",
+      "carg",
+      "cf"
+    ],
+    "calls": [
+      "GAMBIT_CLAMP_ONE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_PICK_ARG",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "slot",
+      "second",
+      "cid",
+      "kind",
+      "lo",
+      "hi",
+      "val",
+      "qv",
+      "qi",
+      "err_msg"
+    ],
+    "calls": [
+      "BT_GAMBIT_SET_COND",
+      "FLUSH_SCREEN"
+    ],
+    "print_count": 8,
+    "choices": [
+      "[10] 10％",
+      "[15] 15％",
+      "[20] 20％",
+      "[25] 25％",
+      "[30] 30％",
+      "[40] 40％",
+      "[50] 50％",
+      "[10] 10",
+      "[20] 20",
+      "[25] 25",
+      "[30] 30",
+      "[40] 40",
+      "[50] 50",
+      "[60] 60",
+      "[75] 75",
+      "[10] 10％",
+      "[20] 20％",
+      "[30] 30％",
+      "[40] 40％",
+      "[50] 50％",
+      "[60] 60％",
+      "[70] 70％",
+      "[80] 80％",
+      "[90] 90％",
+      "[0] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_ACT_CATALOG",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "slot",
+      "aid",
+      "vp"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "GAMBIT_CLAMP_ONE",
+      "SK_SHORT_BUILD",
+      "WAIT_CLICK"
+    ],
+    "print_count": 3,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_RESET_CONFIRM",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "GAMBIT_INIT",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[1] 确认恢复",
+      "[90] 取消"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_SWAP_UP",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "slot"
+    ],
+    "calls": [
+      "GAMBIT_SWAP"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_SWAP_DOWN",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "slot"
+    ],
+    "calls": [
+      "GAMBIT_SWAP"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_SWAP",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "sa",
+      "sb",
+      "t0",
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PRESET_NAME",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "psi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PRESET_CNT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "psi",
+      "ssi",
+      "cnt"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PRESET_PREVIEW",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "psi",
+      "ssi",
+      "idx",
+      "ct",
+      "ct2",
+      "at"
+    ],
+    "calls": [
+      "GAMBIT_ACT_TEXT",
+      "GAMBIT_COND_TEXT"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PRESET_CAPTURE",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "psi",
+      "ssi",
+      "idx"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PRESET_APPLY",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "psi",
+      "hotfix",
+      "ssi",
+      "idx",
+      "en",
+      "cond",
+      "carg",
+      "cond2",
+      "arg2",
+      "act",
+      "dcond",
+      "dsec",
+      "dact"
+    ],
+    "calls": [
+      "BT_PRESET_NAME",
+      "WAIT_OK"
+    ],
+    "print_count": 5,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PRESET_EDIT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "psi",
+      "mode",
+      "sel",
+      "ssi",
+      "idx"
+    ],
+    "calls": [
+      "BT_PRESET_APPLY",
+      "BT_PRESET_CAPTURE",
+      "BT_PRESET_NAME",
+      "BT_PRESET_PREVIEW",
+      "FLUSH_SCREEN",
+      "GLOBAL_SAVE",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 12,
+    "choices": [
+      "[1] 套用此预设",
+      "[2] 用当前规则覆盖此预设",
+      "[3] 重命名预设",
+      "[4] 删除预设",
+      "[1] 将当前战术规则保存至此预设",
+      "[90] 返回",
+      "[1] 确认套用",
+      "[90] 取消",
+      "[1] 保持原名覆盖",
+      "[2] 输入新名称覆盖",
+      "[90] 取消",
+      "[1] 确认删除",
+      "[90] 取消"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_PRESET_MENU",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "mode",
+      "psi",
+      "cnt"
+    ],
+    "calls": [
+      "BT_PRESET_EDIT",
+      "BT_PRESET_NAME",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_MENU",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "gi"
+    ],
+    "calls": [
+      "BT_GAMBIT_EDIT",
+      "BT_GAMBIT_RESET_CONFIRM",
+      "BT_PRESET_MENU",
+      "CHIP_MENU",
+      "FLUSH_SCREEN",
+      "GAMBIT_ACT_TEXT",
+      "GAMBIT_COND_TEXT",
+      "GAMBIT_RULE_LINE",
+      "GAMBIT_SWAP_DOWN",
+      "GAMBIT_SWAP_UP",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[↑]",
+      "[↓]",
+      "[15] 秘纹装配",
+      "[16] 战术预设",
+      "[80] 恢复默认",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_GAMBIT_EDIT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "gp",
+      "act",
+      "vp",
+      "ct",
+      "ct2",
+      "cf"
+    ],
+    "calls": [
+      "BT_GAMBIT_ACT_CATALOG",
+      "BT_GAMBIT_COND2_CATALOG",
+      "BT_GAMBIT_COND_CATALOG",
+      "FLUSH_SCREEN",
+      "GAMBIT_CLAMP_ONE",
+      "GAMBIT_COND_TEXT",
+      "GAMBIT_RULE_LINE",
+      "SK_CD_REAL",
+      "SK_EN_REAL",
+      "SK_MULT_REAL",
+      "SK_SHORT_BUILD",
+      "WAIT_CLICK"
+    ],
+    "print_count": 10,
+    "choices": [
+      "[1] 启用/停用",
+      "[2] 条件一览",
+      "[3] 行动一览",
+      "[4] 启用/停用第二条件（当前：已启用）",
+      "[4] 启用/停用第二条件（当前：已停用）",
+      "[5] 第二条件一览",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_CLAMP_ONE",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "slot",
+      "second",
+      "cid",
+      "lo",
+      "hi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_CLAMP",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "ci"
+    ],
+    "calls": [
+      "GAMBIT_CLAMP_ONE"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EXT_SOURCE_TEXT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SKILL_INFO",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "sk",
+      "vp",
+      "ei"
+    ],
+    "calls": [
+      "EXT_SOURCE_TEXT",
+      "EXT_UNEQUIP",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 12,
+    "choices": [
+      "[1] 装配/卸下",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_ENMAX_CALC",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "em"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_PARTNER_BAR",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [],
+    "calls": [
+      "UI_HP_BAR"
+    ],
+    "print_count": 5,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_EXT_MENU",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "ei",
+      "cnt",
+      "eid",
+      "es",
+      "vp"
+    ],
+    "calls": [
+      "BT_SKILL_INFO",
+      "EXT_SOURCE_TEXT",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 8,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_POISE_BAR",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "cur",
+      "mx",
+      "pi",
+      "full",
+      "oldcol"
+    ],
+    "calls": [],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_POISE_LINE",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [],
+    "calls": [
+      "UI_POISE_BAR"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "CHIP_SHORT_DESC",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "CHIP_NAME_WORD",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "CHIP_CAP",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "CHIP_USED_EXCEPT",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id",
+      "slot",
+      "ui",
+      "cnt"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "CHIP_EFFECT_STR",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "CHIP_MENU",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "ci",
+      "cj",
+      "free"
+    ],
+    "calls": [
+      "CHIP_NAME_WORD",
+      "CHIP_PICK",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 2,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "CHIP_PICK",
+    "file": "ERB/BATTLE_V052_UI.ERB",
+    "params": [
+      "ci",
+      "cid",
+      "free",
+      "own",
+      "cname"
+    ],
+    "calls": [
+      "CHIP_NAME_WORD",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 5,
+    "choices": [
+      "[9] 卸下",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "CHARA_INIT",
+    "file": "ERB/CHARA.ERB",
+    "params": [
+      "idx"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "FAV_ADD",
+    "file": "ERB/COMMON_V052.ERB",
+    "params": [
+      "fv",
+      "fb"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "COMMON_HEAL",
+    "file": "ERB/COMMON_V052.ERB",
+    "params": [
+      "amount",
+      "mh"
+    ],
+    "calls": [
+      "HPMAX_SYNC"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SETTINGS_MENU",
+    "file": "ERB/COMMON_V052.ERB",
+    "params": [],
+    "calls": [
+      "BGM_CLEAR",
+      "BGM_VOL_INIT",
+      "BGM_VOL_SAVE",
+      "FLUSH_SCREEN",
+      "UI_VOL_BAR",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[1] 音量 -10",
+      "[2] 音量 +10",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "CHIP_RANDOM_ADD",
+    "file": "ERB/COMMON_V052.ERB",
+    "params": [
+      "ci",
+      "cnt",
+      "pick",
+      "cap",
+      "cid",
+      "ids"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_HOME",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [],
+    "calls": [
+      "DETAIL_PANEL",
+      "DETAIL_POT_LIST",
+      "FLUSH_SCREEN",
+      "RIFT_CODEX",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[1] 搭档面板",
+      "[2] 潜能",
+      "[3] 敌人图鉴",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_PANEL",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [],
+    "calls": [
+      "BT_CALC_PLAYER",
+      "FLUSH_SCREEN",
+      "HPMAX_SYNC",
+      "STAT_SYNC",
+      "UI_HP_BAR",
+      "WAIT_CLICK"
+    ],
+    "print_count": 7,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_POT_LIST",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "dp",
+      "dk",
+      "padn",
+      "pi",
+      "lbl"
+    ],
+    "calls": [
+      "DETAIL_POT",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 3,
+    "choices": [
+      "[8] 上一页",
+      "[7] 下一页",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_RENDER_POT",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "dp",
+      "dmx"
+    ],
+    "calls": [
+      "P2_EFFECT_TEXT"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_POT",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "dp"
+    ],
+    "calls": [
+      "DETAIL_RENDER_POT",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 0,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_EFFECT_TEXT",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "pd",
+      "pl"
+    ],
+    "calls": [],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_SKILL_LIST",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "dk",
+      "lbl"
+    ],
+    "calls": [
+      "BT_CALC_PLAYER",
+      "DETAIL_SKILL",
+      "FLUSH_SCREEN",
+      "SK_CD_REAL",
+      "SK_COLOR_BUILD",
+      "SK_SEG_BUILD",
+      "SK_VIEW_BUILD",
+      "WAIT_CLICK"
+    ],
+    "print_count": 3,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_SKILL",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "ds",
+      "dk",
+      "dv"
+    ],
+    "calls": [
+      "BT_CALC_PLAYER",
+      "FLUSH_SCREEN",
+      "SK_CD_REAL",
+      "SK_COLOR_BUILD",
+      "SK_EN_REAL",
+      "SK_SEG_BUILD",
+      "SK_TYPE_NAME",
+      "SK_VIEW_BUILD",
+      "WAIT_CLICK"
+    ],
+    "print_count": 10,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_TYPE_NAME",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "ds"
+    ],
+    "calls": [],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "ELEM_TEXT",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "em"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_ITEM_LIST",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "dk",
+      "lbl"
+    ],
+    "calls": [
+      "DETAIL_ITEM",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_RENDER_ITEM",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "di"
+    ],
+    "calls": [
+      "IT_EFFECT_TEXT",
+      "IT_TIER_NAME"
+    ],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "DETAIL_ITEM",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "di"
+    ],
+    "calls": [
+      "DETAIL_RENDER_ITEM",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 0,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "IT_TIER_NAME",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "tv"
+    ],
+    "calls": [],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "IT_EFFECT_TEXT",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "di"
+    ],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "ITEM_USE_MENU",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "dk",
+      "dn",
+      "lbl"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "HPMAX_SYNC",
+      "ITEM_USE_CONFIRM",
+      "UI_HP_BAR",
+      "WAIT_CLICK"
+    ],
+    "print_count": 4,
+    "choices": [
+      "[90] 返回",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "ITEM_USE_CONFIRM",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "di",
+      "dhp",
+      "oldhp"
+    ],
+    "calls": [
+      "DETAIL_RENDER_ITEM",
+      "FLUSH_SCREEN",
+      "HPMAX_SYNC",
+      "UI_GAIN_HP",
+      "UI_HP_BAR",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 3,
+    "choices": [
+      "[90] 返回",
+      "[1] 使用",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_HP_BAR",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "cur",
+      "mx",
+      "enemy",
+      "fill",
+      "bstart",
+      "bi",
+      "pct",
+      "col",
+      "oldcol"
+    ],
+    "calls": [],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_SHIELD_BAR",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "cur",
+      "mx",
+      "fill",
+      "bi",
+      "oldcol"
+    ],
+    "calls": [],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_HP_BAR_ROUND",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "cur",
+      "mx",
+      "enemy",
+      "delta",
+      "fill",
+      "bi",
+      "pct",
+      "col",
+      "oldcol"
+    ],
+    "calls": [],
+    "print_count": 6,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_GRAY_IF",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "dis"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "HPMAX_SYNC",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [],
+    "calls": [
+      "STAT_SYNC"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_GAIN",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "kind",
+      "delta",
+      "cur",
+      "label",
+      "col"
+    ],
+    "calls": [],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_GAIN_HP",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "delta",
+      "mh"
+    ],
+    "calls": [
+      "HPMAX_SYNC"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_GAIN_BEGIN",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_GAIN_SEG",
+    "file": "ERB/DETAIL_V052.ERB",
+    "params": [
+      "kind",
+      "delta",
+      "cur",
+      "label",
+      "col"
+    ],
+    "calls": [],
+    "print_count": 6,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "ENDING_PICK",
+    "file": "ERB/ENDING_052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SHOW_ENDING052",
+    "file": "ERB/ENDING_052.ERB",
+    "params": [],
+    "calls": [
+      "GLOBAL_SAVE",
+      "PLAY_SCENE",
+      "RIFT_TRUE_EPILOGUE",
+      "WAIT_OK"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EVENT_INIT",
+    "file": "ERB/EVENT.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EVENT_RANDOM",
+    "file": "ERB/EVENT.ERB",
+    "params": [
+      "eid",
+      "ci",
+      "pick",
+      "tries"
+    ],
+    "calls": [
+      "EVENT_SHOW"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EVENT_SHOW",
+    "file": "ERB/EVENT.ERB",
+    "params": [
+      "eid",
+      "opt"
+    ],
+    "calls": [
+      "EVENT_OPTION_FEEDBACK",
+      "EVENT_REWARD",
+      "EVENT_TEXT",
+      "WAIT_CLICK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EVENT_TEXT",
+    "file": "ERB/EVENT.ERB",
+    "params": [
+      "eid"
+    ],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 182,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EVENT_REWARD",
+    "file": "ERB/EVENT.ERB",
+    "params": [
+      "eid",
+      "opt",
+      "kid"
+    ],
+    "calls": [
+      "COMMON_HEAL",
+      "FAVOR_CHECK_AUTO",
+      "TWR_POT_OFFER",
+      "TWR_SHOP",
+      "WAIT_OK"
+    ],
+    "print_count": 10,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "ADD_STAT",
+    "file": "ERB/EVENT.ERB",
+    "params": [
+      "which",
+      "value",
+      "before",
+      "eg"
+    ],
+    "calls": [
+      "FAVOR_CHECK_AUTO"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EVENT_OPTION_FEEDBACK",
+    "file": "ERB/EVENT.ERB",
+    "params": [
+      "eid",
+      "opt"
+    ],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 33,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GLOBAL_BOOT",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "gi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GLOBAL_SAVE",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EG_ID",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "slot"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EG_SLOT",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "eid",
+      "si"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EG_ANY_BIT",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "eid",
+      "ri",
+      "lim"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "G_EG_BIT",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "mid",
+      "ri"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "G_EG_SET",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "mid",
+      "ri",
+      "old",
+      "bit"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "G_EG_FULL",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "mid",
+      "ri",
+      "gn"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "G_EG_SEEN_COUNT",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "mi",
+      "ri",
+      "gn",
+      "cnt"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "G_EG_FULL_COUNT",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "mi",
+      "cnt"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "G_NPC_TOTAL",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "ri",
+      "rn"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "G_NPC_DONE_COUNT",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "ci",
+      "cnt"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "G_NPC_NAME",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "G_NPC_CORE",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_NPC_NAME_PRINT",
+    "file": "ERB/GLOBAL_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 5,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "DATA052_INIT",
+    "file": "ERB/INIT_V052.ERB",
+    "params": [],
+    "calls": [
+      "EXT_INIT",
+      "IT_INIT",
+      "MN_INIT",
+      "P2_INIT",
+      "SK_INIT",
+      "SK_INIT_PRIO"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "V052_INIT",
+    "file": "ERB/INIT_V052.ERB",
+    "params": [
+      "ii"
+    ],
+    "calls": [
+      "DATA052_INIT",
+      "EVENT_INIT",
+      "EXT_UPDATE",
+      "GAMBIT_INIT",
+      "P2_CLEAR",
+      "SK_INIT_PRIO",
+      "SK_RESET_CD"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "IT_INIT",
+    "file": "ERB/ITEM_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "IT_SHORT",
+    "file": "ERB/ITEM_V052.ERB",
+    "params": [
+      "di"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "IT_PRICE",
+    "file": "ERB/ITEM_V052.ERB",
+    "params": [
+      "di"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TMP_ITEM_CLEAR",
+    "file": "ERB/ITEM_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "IT_ADD",
+    "file": "ERB/ITEM_V052.ERB",
+    "params": [
+      "di",
+      "loud"
+    ],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "KOJO_AVAILABLE",
+    "file": "ERB/KOJO_CORE.ERB",
+    "params": [
+      "fn"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "PLAY_SCENE",
+    "file": "ERB/KOJO_CORE.ERB",
+    "params": [
+      "scn",
+      "fn"
+    ],
+    "calls": [
+      "SCENE_REWARD"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "KOJO_MENU",
+    "file": "ERB/KOJO_CORE.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "KOJO_AVAILABLE",
+      "WAIT_CLICK"
+    ],
+    "print_count": 6,
+    "choices": [
+      "[1] 启用口上",
+      "[2] 关闭口上",
+      "[9] 返回"
+    ],
+    "is_kojo": true
+  },
+  {
+    "name": "SYSTEM_TITLE",
+    "file": "ERB/MAIN.ERB",
+    "params": [],
+    "calls": [
+      "GLOBAL_BOOT",
+      "TITLE_SCREEN"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TITLE_SCREEN",
+    "file": "ERB/MAIN.ERB",
+    "params": [],
+    "calls": [
+      "BGM_TITLE",
+      "BGM_VOL_INIT",
+      "FLUSH_SCREEN_HARD",
+      "LOAD_MENU",
+      "NEW_GAME",
+      "SETTINGS_MENU",
+      "UI_LINE",
+      "WAIT_CLICK"
+    ],
+    "print_count": 2,
+    "choices": [
+      "[1] 开始游戏",
+      "[2] 读取存档",
+      "[3] 设置"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "NEW_GAME_RESET_PROGRESS",
+    "file": "ERB/MAIN.ERB",
+    "params": [
+      "si"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "NEW_GAME",
+    "file": "ERB/MAIN.ERB",
+    "params": [
+      "si"
+    ],
+    "calls": [
+      "GAME_INIT",
+      "GLOBAL_BOOT",
+      "NEW_GAME_RESET_PROGRESS",
+      "OPENING",
+      "RIFT_HUB",
+      "SELECT_PARTNER",
+      "SETUP_GENDER",
+      "SETUP_NAME",
+      "TOWER052_ENTER",
+      "TWR_EMP_SELECT"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MILESTONE_SCAN",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MILESTONE_PHASE_CAP",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MILESTONE_READY",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [
+      "lv",
+      "cap"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MILESTONE_PLAY_ONE",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [
+      "lv"
+    ],
+    "calls": [
+      "GLOBAL_SAVE",
+      "MILESTONE_REWARD",
+      "MILESTONE_SCENE",
+      "RIFT_DEJA_VU"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MILESTONE_PLAY",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [],
+    "calls": [
+      "MILESTONE_PLAY_ONE"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MILESTONE_ALL",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [],
+    "calls": [
+      "MILESTONE_SCAN"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MILESTONE_SCENE_OLD",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [
+      "lv"
+    ],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 96,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MILESTONE_SCENE",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [
+      "lv"
+    ],
+    "calls": [
+      "MILESTONE_SCENE_OLD",
+      "STORY_BLANK"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "FAVOR_CHECK_AUTO",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [],
+    "calls": [
+      "MILESTONE_PLAY_ONE"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MILESTONE_REWARD",
+    "file": "ERB/MILESTONE_052.ERB",
+    "params": [
+      "lv"
+    ],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 5,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MN_INIT",
+    "file": "ERB/MONSTER_V052.ERB",
+    "params": [],
+    "calls": [
+      "TWR_BALANCE_ENEMIES"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_BALANCE_ENEMIES",
+    "file": "ERB/MONSTER_V052.ERB",
+    "params": [
+      "bi",
+      "br",
+      "bd",
+      "bx"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "MN_PICK",
+    "file": "ERB/MONSTER_V052.ERB",
+    "params": [
+      "danger",
+      "rank",
+      "mni",
+      "pool",
+      "pick"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_INIT",
+    "file": "ERB/POTENTIAL_V052.ERB",
+    "params": [
+      "pi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_VARIANT",
+    "file": "ERB/POTENTIAL_V052.ERB",
+    "params": [
+      "sk",
+      "vi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_CLEAR",
+    "file": "ERB/POTENTIAL_V052.ERB",
+    "params": [
+      "pi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_MAXLV",
+    "file": "ERB/POTENTIAL_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_GROUP",
+    "file": "ERB/POTENTIAL_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_AVAIL",
+    "file": "ERB/POTENTIAL_V052.ERB",
+    "params": [
+      "id",
+      "grp",
+      "gi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "P2_POOL",
+    "file": "ERB/POTENTIAL_V052.ERB",
+    "params": [
+      "pi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "WAIT_CLICK",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "FLUSH_SCREEN",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "FLUSH_SCREEN_HARD",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [
+      "fn"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "PAD_SCREEN",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [
+      "padMax",
+      "pn"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "DRAW_MC_PORTRAIT",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [
+      "ph"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SETUP_GENDER",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [],
+    "calls": [
+      "DRAW_MC_PORTRAIT",
+      "FLUSH_SCREEN_HARD",
+      "UI_LINE",
+      "WAIT_CLICK"
+    ],
+    "print_count": 2,
+    "choices": [
+      "[1] 男性",
+      "[2] 女性",
+      "[9] 返回标题"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "SETUP_NAME",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [],
+    "calls": [
+      "DRAW_MC_PORTRAIT",
+      "FLUSH_SCREEN",
+      "FLUSH_SCREEN_HARD",
+      "UI_LINE",
+      "WAIT_CLICK"
+    ],
+    "print_count": 4,
+    "choices": [
+      "[1] 输入名字",
+      "[2] 以默认名称开始",
+      "[3] 返回性别选择",
+      "[1] 确定",
+      "[2] 重新输入"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "UI_LINE",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SELECT_PARTNER",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [
+      "py",
+      "ph2",
+      "pname"
+    ],
+    "calls": [
+      "CHARA_INIT",
+      "DATA052_INIT",
+      "DETAIL_POT_LIST",
+      "FLUSH_SCREEN_HARD",
+      "PARTNER_SKILL_DETAIL",
+      "PARTNER_SKILL_LINE",
+      "UI_HP_BAR",
+      "UI_LINE",
+      "WAIT_CLICK"
+    ],
+    "print_count": 14,
+    "choices": [
+      "[1] 菈露",
+      "[9] 返回标题",
+      "[1] 确定",
+      "[2] 再想想",
+      "[3] 查看潜能"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "PARTNER_SKILL_DETAIL",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [
+      "sk",
+      "se"
+    ],
+    "calls": [
+      "FLUSH_SCREEN_HARD",
+      "SK_CD_REAL",
+      "SK_COLOR_BUILD",
+      "SK_EN_REAL",
+      "SK_SEG_BUILD",
+      "SK_SHORT_BUILD",
+      "SK_TYPE_NAME",
+      "UI_LINE",
+      "WAIT_CLICK"
+    ],
+    "print_count": 8,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "OPENING",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [],
+    "calls": [
+      "OPENING_PART1",
+      "OPENING_PART2"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAME_INIT",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [],
+    "calls": [
+      "CHARA_INIT",
+      "V052_INIT"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "FLUSH_SCREEN_LIGHT",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SAYW",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [
+      "text"
+    ],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SAYL",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [
+      "text"
+    ],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "WAIT_OK",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "PARTNER_SKILL_LINE",
+    "file": "ERB/PROLOGUE.ERB",
+    "params": [
+      "sk",
+      "num",
+      "plbl"
+    ],
+    "calls": [
+      "SK_CD_REAL",
+      "SK_COLOR_BUILD",
+      "SK_SEG_BUILD",
+      "SK_SHORT_BUILD"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_SAVE",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [],
+    "calls": [
+      "GLOBAL_SAVE",
+      "SAVE_MENU"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_BONUS_COIN",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_ENTER_CONFIRM",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "bc",
+      "fc"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "RIFT_START_RUN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 4,
+    "choices": [
+      "[1] 确认踏入",
+      "[2] 切换记忆馈赠（当前：已封存）",
+      "[2] 切换记忆馈赠（当前：携带）",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_HUB",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "GLOBAL_SAVE",
+      "LOAD_MENU",
+      "RIFT_ENTER_CONFIRM",
+      "RIFT_GALLERY",
+      "RIFT_RECAP",
+      "RIFT_SAVE",
+      "RIFT_TRUTH",
+      "SETTINGS_MENU",
+      "TUTORIAL_MENU",
+      "WAIT_CLICK"
+    ],
+    "print_count": 2,
+    "choices": [
+      "[1] 踏入星塔",
+      "[2] 记忆回廊",
+      "[3] 教程",
+      "[5] ★ 特别事件：既视感的彼端",
+      "[98] 设置",
+      "[99] 存档",
+      "[100] 读档",
+      "[101] 返回标题"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_RECAP",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "SAYW"
+    ],
+    "print_count": 11,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_START_RUN",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "bc",
+      "fc",
+      "msel"
+    ],
+    "calls": [
+      "TOWER052_ENTER",
+      "TWR_EMP_SELECT",
+      "V052_INIT"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_LOOP_END",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "res"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "GLOBAL_SAVE",
+      "WAIT_CLICK"
+    ],
+    "print_count": 6,
+    "choices": [
+      "[1] 回到白色房间",
+      "[2] 返回标题界面"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_NPC_MENU",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "ni"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "RIFT_NPC_ADVICE",
+      "RIFT_NPC_NAME_PRINT",
+      "WAIT_CLICK"
+    ],
+    "print_count": 3,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_NPC_ADVICE",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "RIFT_NPC_NAME_PRINT",
+      "SAYW",
+      "WAIT_OK"
+    ],
+    "print_count": 8,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_GALLERY",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "RIFT_BOND_SELECT",
+      "RIFT_CODEX",
+      "RIFT_NPC_ARCHIVE",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[1] 敌人图鉴",
+      "[2] 羁绊回想",
+      "[3] 员工档案",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_CODEX",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "mi",
+      "oldmn",
+      "slot",
+      "met"
+    ],
+    "calls": [
+      "BT_M_SCRIPT_INIT",
+      "FLUSH_SCREEN",
+      "RIFT_ENEMY_DETAIL",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_ENEMY_DETAIL",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "mi",
+      "di"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 5,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_BOND_SELECT",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "RIFT_LARU_GALLERY",
+      "WAIT_CLICK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[1] 菈露",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_LARU_GALLERY",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "lv"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "MILESTONE_SCENE",
+      "RIFT_TRUTH_TEXT",
+      "WAIT_CLICK"
+    ],
+    "print_count": 3,
+    "choices": [
+      "[6] ★ 既视感的彼端",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_NPC_ARCHIVE",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "ni",
+      "nname"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "RIFT_EMP_RECALL",
+      "WAIT_CLICK"
+    ],
+    "print_count": 2,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_EMP_CH_TITLE",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "id",
+      "stp"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_EMP_RECALL",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "id",
+      "stp"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "RIFT_NPC_NAME_PRINT",
+      "TWR_EMP_CHAPTER",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 2,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_DEJA_VU",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [
+      "lv"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "SAYW",
+      "WAIT_OK"
+    ],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_TRUTH",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [],
+    "calls": [
+      "GLOBAL_SAVE",
+      "RIFT_TRUTH_TEXT",
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_TRUTH_TEXT",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "SAYW"
+    ],
+    "print_count": 16,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "RIFT_TRUE_EPILOGUE",
+    "file": "ERB/RIFT_V052.ERB",
+    "params": [],
+    "calls": [
+      "SAYW"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SAVE_MENU",
+    "file": "ERB/SAVE.ERB",
+    "params": [],
+    "calls": [
+      "SNAPSHOT_SAVE052"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SAVEINFO",
+    "file": "ERB/SAVE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EVENTLOAD",
+    "file": "ERB/SAVE.ERB",
+    "params": [],
+    "calls": [
+      "BGM_VOL_INIT",
+      "RIFT_HUB",
+      "SNAPSHOT_LOAD052"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SNAPSHOT_SAVE052",
+    "file": "ERB/SAVE.ERB",
+    "params": [
+      "si",
+      "si2"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SNAPSHOT_LOAD052",
+    "file": "ERB/SAVE.ERB",
+    "params": [
+      "si",
+      "si2"
+    ],
+    "calls": [
+      "EXT_UPDATE",
+      "GAMBIT_CLAMP",
+      "MN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "LOAD_MENU",
+    "file": "ERB/SAVE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SHOW_SHOP",
+    "file": "ERB/SAVE.ERB",
+    "params": [],
+    "calls": [
+      "BGM_VOL_INIT",
+      "DATA052_INIT",
+      "SNAPSHOT_LOAD052",
+      "TOWER052_RUN",
+      "V052_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_INIT",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EXT_INIT",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "gi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GAMBIT_INIT",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "gi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_RESET_CD",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "si"
+    ],
+    "calls": [
+      "SK_INIT_PRIO"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_INIT_PRIO",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EXT_AVAILABLE",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EXT_IS_EQ",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "id",
+      "ei"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EXT_UPDATE",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "ei",
+      "eid"
+    ],
+    "calls": [
+      "EXT_UNEQUIP"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EXT_EQUIP",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EXT_UNEQUIP",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "slot",
+      "ei"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "EXT_SKILL_OK",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_CD_REAL",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_MULT_REAL",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_EN_REAL",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_SHORT_BUILD",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_VIEW_BUILD",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_SEG_BUILD",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SK_COLOR_BUILD",
+    "file": "ERB/SKILL_V052.ERB",
+    "params": [
+      "sk"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GENERIC_SCENE_2",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GENERIC_SCENE_5",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GENERIC_SCENE_6",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GENERIC_SCENE_7",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GENERIC_SCENE_11",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GENERIC_SCENE_12",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GENERIC_SCENE_13",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 8,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GENERIC_SCENE_14",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 9,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "GENERIC_SCENE_15",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "SAYW",
+      "WAIT_OK"
+    ],
+    "print_count": 14,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "SCENE_REWARD",
+    "file": "ERB/STORY.ERB",
+    "params": [
+      "scn"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "STORY_LARU_01",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "PLAY_SCENE"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "STORY_RETREAT",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "VAR_RUN"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "OPENING_PART1",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "OPENING_PART2",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "KOJO_OPENING_DISPATCH"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "KOJO_OPENING_DISPATCH",
+    "file": "ERB/STORY.ERB",
+    "params": [
+      "cid"
+    ],
+    "calls": [
+      "KOJO_K1_OPENING",
+      "KOJO_OPENING_FALLBACK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_OPENING_FALLBACK",
+    "file": "ERB/STORY.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "TEST_BASE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_GLOBAL_GUARD",
+      "V052_INIT"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_INIT",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CMD",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CMD_TURN",
+      "BT_PLAYER_ACT",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CMD_AUTO",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CMD_TURN",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CMD_SILENT",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CMD_TURN",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CHIP7",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CHIP_BEFORE",
+      "BT_HIT_PLAYER",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_OATH",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_DAMAGE_PLAYER",
+      "BT_PREP",
+      "MILESTONE_REWARD",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_20F",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_M_PEEK_PICK",
+      "BT_M_PICK",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_SAVE",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "si",
+      "si2",
+      "cp"
+    ],
+    "calls": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CHIP",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE",
+      "TWR_CHIP_ROLL",
+      "TWR_SHOP_UP_CONFIRM"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_EXT",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "EXT_EQUIP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_NO_ABILITY",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CHIPS",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CHIP_AFTER",
+      "BT_CHIP_BEFORE",
+      "BT_PREP",
+      "CHIP_NAME_WORD",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CMD_MORE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CMD_TURN",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CMD_ZERO",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CMD_TURN",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_DUAL",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ii"
+    ],
+    "calls": [
+      "BT_PICK",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_STAGE2_INIT",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "STAT_SYNC",
+      "TEST_BASE",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_ROUTE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE",
+      "TWR_GEN_OPTIONS",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CAMPFIRE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE",
+      "TWR_CAMPFIRE",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_MILESTONE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "FAVOR_CHECK_AUTO",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_ENEMY_RANGE",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "mid",
+      "lo",
+      "hi",
+      "cnt"
+    ],
+    "calls": [
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_DEBUG",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_SNAP_ALL",
+      "TEST_BASE",
+      "TWR_DEFEAT_MENU",
+      "TWR_RESTORE_SNAP",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_PRICE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "P2_CLEAR",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_CAMP_MORE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE",
+      "TWR_CAMPFIRE",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_REWARD",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE",
+      "TWR_BATTLE_REWARD",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V09_TRUEEND",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE",
+      "TWR_BATTLE_REWARD",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_GLOBAL_GUARD",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "gi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_GLOBAL_RESTORE",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "gi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V13_LOOP",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "RIFT_LOOP_END",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V13_LARU",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "MILESTONE_PLAY_ONE",
+      "RIFT_TRUTH",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V13_RIFT",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "RIFT_HUB",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V13_CFLAG_FULL",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "si"
+    ],
+    "calls": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V13_ARG_CLAMP",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "GAMBIT_CLAMP_ONE",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V13_MILESTONE_SLOT",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "MILESTONE_REWARD",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V091_ENEMY24",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "mid",
+      "act",
+      "dact",
+      "ncnt",
+      "el",
+      "bo",
+      "cnt"
+    ],
+    "calls": [
+      "MN_PICK",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V091_ELITE6",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V091_CMD",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_DAMAGE_PLAYER",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V091_RESP_COST",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_DAMAGE_PLAYER",
+      "BT_INT_CHECK",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V091_RESP_PRE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_ENEMY_ACT",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V091_EG_COMPILE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_M_PICK",
+      "BT_M_SCRIPT_INIT",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_P2_DATA",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "pi"
+    ],
+    "calls": [
+      "P2_CLEAR",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_INHERENT",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_EXEC_SKILL",
+      "BT_PREP",
+      "P2_CLEAR",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_LAW",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "b1"
+    ],
+    "calls": [
+      "BT_EN_GAIN",
+      "BT_PREP",
+      "P2_CLEAR",
+      "P2_SKILL_PRE",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_EMP",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE",
+      "TWR_EMP_EVENT",
+      "TWR_EMP_SELECT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_EMP_ROUTE",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ti"
+    ],
+    "calls": [
+      "TEST_BASE",
+      "TWR_GEN_OPTIONS"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_EMP_ULT",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_PREP",
+      "TEST_BASE",
+      "TWR_BATTLE_REWARD",
+      "TWR_EMP_ULT_GRANT",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_DROP",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE",
+      "TWR_BATTLE_REWARD",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_POT_POOL",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "pi",
+      "grp",
+      "lp",
+      "mix"
+    ],
+    "calls": [
+      "P2_CLEAR",
+      "TEST_BASE",
+      "TWR_POT_DRAW"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_EMP_POT",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CMD_TURN",
+      "BT_PREP",
+      "P2_SKILL_PRE",
+      "P2_TURN_START",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_MORE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CMD_TURN",
+      "BT_DAMAGE_PLAYER",
+      "BT_EXEC_SKILL",
+      "BT_M_PICK",
+      "BT_M_SCRIPT_INIT",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_EMP_STORY",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ei",
+      "stp"
+    ],
+    "calls": [
+      "TEST_BASE",
+      "TWR_EMP_CHAPTER"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_NO_WHITE",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "pi",
+      "pemp"
+    ],
+    "calls": [
+      "STAT_SYNC",
+      "TEST_BASE",
+      "TWR_EMP_SELECT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_MORE2",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_DAMAGE_PLAYER",
+      "BT_END_TURN",
+      "BT_EXEC_SKILL",
+      "BT_PREP",
+      "P2_SKILL_PRE",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_SYNC",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_DAMAGE_PLAYER",
+      "BT_INT_CHECK",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_RULE_CATALOG",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_GAMBIT_ACT_CATALOG",
+      "BT_GAMBIT_COND_CATALOG",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_POT_REFRESH",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "pi",
+      "pj",
+      "selgrp",
+      "oldgrp",
+      "same",
+      "found"
+    ],
+    "calls": [
+      "P2_CLEAR",
+      "TEST_BASE",
+      "TWR_POT_OFFER"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_CMD_SKIP",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_CMD_TURN",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_POT_CLICK",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "pj",
+      "cnt"
+    ],
+    "calls": [
+      "P2_CLEAR",
+      "TEST_BASE",
+      "TWR_POT_OFFER"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_SAVE_ROOM",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "SNAPSHOT_LOAD052",
+      "SNAPSHOT_SAVE052",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V092_POT_CONFIRM",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "cnt",
+      "sel"
+    ],
+    "calls": [
+      "P2_CLEAR",
+      "TEST_BASE",
+      "TWR_POT_OFFER"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_LOCK1",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_DAMAGE_PLAYER",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_CHIP_ETERNAL",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "free"
+    ],
+    "calls": [
+      "TEST_BASE",
+      "TWR_CHIP_ROLL"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_CHIP_POOL",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ci"
+    ],
+    "calls": [
+      "CHIP_RANDOM_ADD",
+      "TEST_BASE",
+      "TWR_CHIP_ROLL"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_TOUGH",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "mi",
+      "ecnt",
+      "ti"
+    ],
+    "calls": [
+      "BT_STAGGER_TURN_RESET",
+      "BT_TOUGH_DAMAGE",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_SHOP",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ci"
+    ],
+    "calls": [
+      "TEST_BASE",
+      "TWR_SHOP_CHIP",
+      "TWR_SHOP_EXT",
+      "TWR_SHOP_GIFT",
+      "TWR_SHOP_RESET",
+      "TWR_SHOP_UP_CONFIRM"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_STAGGER_DELAY",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_STAGGER_TURN_RESET",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_SHOP_RESET_LIMIT",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "zi"
+    ],
+    "calls": [
+      "TEST_BASE",
+      "TWR_SHOP_RESET"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_RULE_MOVE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "GAMBIT_SWAP_DOWN",
+      "GAMBIT_SWAP_UP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_DODGE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_DAMAGE_PLAYER",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_PRESET",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "si"
+    ],
+    "calls": [
+      "BT_PRESET_APPLY",
+      "BT_PRESET_CAPTURE",
+      "BT_PRESET_NAME",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V16_ENDING_PICK",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "orv",
+      "oep"
+    ],
+    "calls": [
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_NEW_GAME_ISOLATION",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "NEW_GAME_RESET_PROGRESS",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_ENEMY_UNLOCK",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_ENEMY_UNLOCK",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_MEMORY_BONUS",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "mi"
+    ],
+    "calls": [
+      "BT_DAMAGE_PLAYER",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_ENEMY_MASK",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_ENEMY_UNLOCK",
+      "BT_MET",
+      "BT_PREP",
+      "NEW_GAME_RESET_PROGRESS",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_TUTORIAL",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ci",
+      "fn"
+    ],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_MONSTER_PANEL",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_SPIRIT_BALANCE",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE",
+      "TWR_SHOP_UP_CONFIRM"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_SKILL_18_20",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_EXT_ACT",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_EXT_POOL",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "xi"
+    ],
+    "calls": [
+      "TEST_BASE",
+      "TWR_SHOP_EXT"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V17_SKILL1",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "SK_SEG_BUILD",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V18_NEXT_FIXED",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V18_CODEX_UNMET",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_M_SCRIPT_INIT",
+      "RIFT_ENEMY_DETAIL",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_OPEN_START",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_SYNC_GROWTH",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_LV2_ENERGY",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_MEMORY_SEAL",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_REVIEW_STATS",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_EN_GAIN",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_REVIEW_COUNTERS",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ii2"
+    ],
+    "calls": [
+      "BT_INT_CHECK",
+      "BT_PICK",
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_EVENT_POOL",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ei",
+      "cnt",
+      "id"
+    ],
+    "calls": [],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_MAJOR_DATA",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_M_SCRIPT_INIT",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_AUDIT_FIX",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "CHIP_NAME_WORD",
+      "P2_SKILL_PRE",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V19_UI_REFORM",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_GAMBIT_COND2_CATALOG",
+      "BT_GAMBIT_COND_CATALOG",
+      "BT_GAMBIT_EDIT",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V324_FIX",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "gi"
+    ],
+    "calls": [
+      "BT_GAMBIT_EDIT",
+      "BT_M_ACT_NEW",
+      "BT_M_SCRIPT_INIT",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V324_COND_EXPAND",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_PREP",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V325_COND",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "cid"
+    ],
+    "calls": [
+      "GAMBIT_COND_TEXT",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V326_PICK",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_GAMBIT_COND_SUB",
+      "GAMBIT_COND_TEXT",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V327_RESP_CD_ENERGY",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ci"
+    ],
+    "calls": [
+      "BT_INT_CHECK",
+      "BT_PREP",
+      "GAMBIT_COND_TEXT",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V328_FIX",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "BT_EXEC_SKILL",
+      "BT_GAMBIT_SET_COND",
+      "BT_M_ACT_NEW",
+      "BT_PREP",
+      "TEST_BASE",
+      "TWR_DEFEAT_MENU"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V329_FIX",
+    "file": "ERB/TEST.ERB",
+    "params": [
+      "ci"
+    ],
+    "calls": [
+      "BT_M_HIT",
+      "BT_M_LOG_ENEMY",
+      "BT_M_SCRIPT_INIT",
+      "TEST_BASE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TEST_V13_GLOBAL_END",
+    "file": "ERB/TEST.ERB",
+    "params": [],
+    "calls": [
+      "TEST_GLOBAL_RESTORE"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_ACT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "fl"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_ANCHOR",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "fl"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_BRANCH",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "fl"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_BASE_TYPE",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "fl"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_PRINT_NODE",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "ty"
+    ],
+    "calls": [],
+    "print_count": 8,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_INIT_TABLE",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "tf"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_RUN_INIT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "ti"
+    ],
+    "calls": [
+      "TWR_INIT_TABLE"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EMP_SELECT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "ei",
+      "eid",
+      "sel",
+      "ename"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 6,
+    "choices": [
+      "[1] 确认同行",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TOWER052_ENTER",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [],
+    "calls": [
+      "BGM_TOWER",
+      "FLUSH_SCREEN",
+      "SAYW",
+      "TOWER052_RUN",
+      "TWR_RUN_INIT"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TOWER052_RUN",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "start",
+      "rf",
+      "rt"
+    ],
+    "calls": [
+      "TWR_BATTLE",
+      "TWR_CAMPFIRE",
+      "TWR_EMP_EVENT",
+      "TWR_MARK_NODE",
+      "TWR_MIRAGE",
+      "TWR_PATH_MENU",
+      "TWR_SHOP_NODE"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_MARK_NODE",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "rt",
+      "tak"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_NEXT_FIXED_STR",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "fl"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_PATH_MENU",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "ci"
+    ],
+    "calls": [
+      "BT_EXT_MENU",
+      "BT_GAMBIT_MENU",
+      "DETAIL_HOME",
+      "FLUSH_SCREEN",
+      "LOAD_MENU",
+      "SAVE_MENU",
+      "SETTINGS_MENU",
+      "TUTORIAL_MENU",
+      "TWR_GEN_OPTIONS",
+      "TWR_PRINT_NODE",
+      "UI_PARTNER_BAR",
+      "WAIT_CLICK"
+    ],
+    "print_count": 2,
+    "choices": [
+      "[10] 技能配置",
+      "[11] 战术规则",
+      "[13] 状态/图鉴",
+      "[14] 教程",
+      "[98] 设置",
+      "[99] 存档",
+      "[100] 读档"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_BRANCH_REMAIN",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "ra"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_ACT_MISS",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "ra",
+      "mn"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_GEN_OPTIONS",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "oi",
+      "ty",
+      "prev",
+      "nf",
+      "nt",
+      "guard",
+      "gcnt",
+      "empact"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_SHOP_NODE",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "SAYW",
+      "TWR_SHOP"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_MIRAGE",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "id",
+      "cnt",
+      "pick",
+      "sel",
+      "cost"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "TWR_EVT_APPLY",
+      "TWR_EVT_TEXT",
+      "UI_PARTNER_BAR",
+      "WAIT_CLICK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EVT_PICK_ID",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "id",
+      "off",
+      "start",
+      "found"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EVT_LABEL",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "id",
+      "sel"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EVT_COST",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "id",
+      "sel"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EVT_TEXT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "id"
+    ],
+    "calls": [
+      "SAYW"
+    ],
+    "print_count": 12,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EVT_APPLY",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "id",
+      "sel"
+    ],
+    "calls": [
+      "COMMON_HEAL",
+      "FAVOR_CHECK_AUTO",
+      "STAT_SYNC",
+      "TWR_CHIP_OFFER",
+      "TWR_EVT_EXT_GRANT",
+      "TWR_POT_OFFER"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EVT_EXT_GRANT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "exs"
+    ],
+    "calls": [
+      "TWR_POT_OFFER",
+      "WAIT_OK"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_MIRAGE_TEXT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "mi"
+    ],
+    "calls": [
+      "SAYW"
+    ],
+    "print_count": 12,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EMP_EVENT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "eid",
+      "stp",
+      "empact"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "GLOBAL_SAVE",
+      "TWR_EMP_CHAPTER",
+      "TWR_EMP_REWARD",
+      "TWR_EMP_SHORT",
+      "TWR_EMP_ULT_GRANT",
+      "UI_PARTNER_BAR"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EMP_CHAPTER",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "eid",
+      "stp"
+    ],
+    "calls": [
+      "SAYW"
+    ],
+    "print_count": 48,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EMP_SHORT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "eid"
+    ],
+    "calls": [
+      "SAYW"
+    ],
+    "print_count": 8,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EMP_REWARD",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "eid",
+      "stp",
+      "amt",
+      "cost",
+      "vm",
+      "pick"
+    ],
+    "calls": [
+      "BT_PREVIEW",
+      "BT_SNAP_ALL",
+      "CHIP_RANDOM_ADD",
+      "COMMON_HEAL",
+      "FLUSH_SCREEN",
+      "MN_PICK",
+      "SAYW",
+      "TWR_POT_OFFER",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 14,
+    "choices": [
+      "[1] 接受治疗（回复40％最大HP）",
+      "[2] 领取护身处方（下场战斗受伤-25％）",
+      "[1] 收下随机未满秘纹×1",
+      "[2] 收下辉光币+350",
+      "[1] 扣15％当前HP，换随机秘纹+350辉光币",
+      "[2] 婉拒，领取辉光币+200",
+      "[1] 接受镜像战（胜利：秘纹+450辉光币；失败不判死）",
+      "[2] 观摩解析（潜能）"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_EMP_ULT_GRANT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [],
+    "calls": [
+      "CHIP_RANDOM_ADD",
+      "SAYW",
+      "WAIT_OK"
+    ],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_CAMPFIRE",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "pick"
+    ],
+    "calls": [
+      "COMMON_HEAL",
+      "FAVOR_CHECK_AUTO",
+      "FLUSH_SCREEN",
+      "SAYW",
+      "TWR_CAMP_TRAIN",
+      "UI_PARTNER_BAR",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 5,
+    "choices": [
+      "[1] 烤火休整（回复50％最大HP）",
+      "[2] 战备调校（随机秘纹 / 核心潜能）",
+      "[3] 营火夜谈（好感+15，下场全伤害+15％）"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_CAMP_TRAIN",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [],
+    "calls": [
+      "CHIP_RANDOM_ADD",
+      "FLUSH_SCREEN",
+      "TWR_POT_OFFER",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 1,
+    "choices": [
+      "[1] 随机获得1枚未满秘纹",
+      "[2] 核心潜能",
+      "[2] 通用潜能（4个默认技能均有核心潜能）",
+      "[90] 返回营火"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "BT_SNAP_ALL",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_RESTORE_SNAP",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_BATTLE",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "rt",
+      "mn",
+      "rank",
+      "act"
+    ],
+    "calls": [
+      "BT_PREVIEW",
+      "BT_SNAP_ALL",
+      "MN_PICK",
+      "TWR_BATTLE_REWARD",
+      "TWR_DEFEAT_MENU",
+      "TWR_RESTORE_SNAP"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_DEFEAT_MENU",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "mn",
+      "rank",
+      "rem_pct"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "TWR_END_RUN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 7,
+    "choices": [
+      "[1] 调整战术并重试",
+      "[2] 放弃本次星塔探索"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_END_RUN",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [],
+    "calls": [
+      "RIFT_LOOP_END"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_BATTLE_REWARD",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "rf",
+      "rt",
+      "act",
+      "gain"
+    ],
+    "calls": [
+      "COMMON_HEAL",
+      "FAVOR_CHECK_AUTO",
+      "RIFT_LOOP_END",
+      "SHOW_ENDING052",
+      "TWR_CHIP_OFFER",
+      "TWR_POT_OFFER"
+    ],
+    "print_count": 1,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_PRICE",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "bpr",
+      "prc"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_HAS_INHERENT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "pi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_HAS_LAW",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "pi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_POT_DRAW",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "mode",
+      "slot",
+      "di",
+      "tries",
+      "rr",
+      "dup",
+      "grp",
+      "cnt",
+      "pick",
+      "cg"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_CORE_GROUP_COUNT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "grp",
+      "cnt"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_POT_DRAW_CORE_EX",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "exg",
+      "grp",
+      "cnt",
+      "pick",
+      "cg",
+      "slot"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_POT_REFRESH_OK",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "mode",
+      "is_core",
+      "cnt"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_POT_OFFER",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "mode",
+      "dm",
+      "tk",
+      "tp",
+      "cnt",
+      "is_core",
+      "curgrp",
+      "groupcnt",
+      "refresh_ok",
+      "reason_code",
+      "oi",
+      "nj",
+      "found",
+      "same",
+      "oldn",
+      "tries"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "TWR_ABANDON_CONFIRM",
+      "TWR_POT_DRAW",
+      "TWR_POT_DRAW_CORE_EX",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 16,
+    "choices": [
+      "[80] 刷新潜能（120 辉光币）",
+      "[90] 放弃本次",
+      "[1] 确认选择",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_ABANDON_CONFIRM",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "kind",
+      "oldflag"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 4,
+    "choices": [
+      "[1] 确认放弃",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_CONFIRM_POT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "dp"
+    ],
+    "calls": [
+      "DETAIL_RENDER_POT",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 0,
+    "choices": [
+      "[1] 确认选择",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_CONFIRM_ITEM",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "di"
+    ],
+    "calls": [
+      "DETAIL_RENDER_ITEM",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK"
+    ],
+    "print_count": 0,
+    "choices": [
+      "[1] 确认选择",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_SHOP_GIFT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "price"
+    ],
+    "calls": [
+      "FAVOR_CHECK_AUTO",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 6,
+    "choices": [
+      "[1] 购买并赠送",
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_SHOP_CHIP",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "ci",
+      "cj",
+      "cid",
+      "cp",
+      "cpool",
+      "old",
+      "tries",
+      "same",
+      "found"
+    ],
+    "calls": [
+      "CHIP_NAME_WORD",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 9,
+    "choices": [
+      "[80] 刷新秘纹（120 辉光币）",
+      "[90] 返回",
+      "[1] 确认选择",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_SHOP_EXT",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "ei",
+      "cj",
+      "cnt",
+      "tries",
+      "same",
+      "found",
+      "ep",
+      "eid",
+      "pool",
+      "old"
+    ],
+    "calls": [
+      "EXT_UPDATE",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 9,
+    "choices": [
+      "[80] 刷新额外技能（120 辉光币）",
+      "[90] 返回",
+      "[1] 确认选择",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_SHOP_RESET",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "price",
+      "ui"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 6,
+    "choices": [
+      "[1] 确认重置",
+      "[90] 取消"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_SHOP",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "td",
+      "up1",
+      "up2",
+      "up3",
+      "up4",
+      "up5",
+      "up6",
+      "ui",
+      "cnt",
+      "rp"
+    ],
+    "calls": [
+      "DETAIL_HOME",
+      "FLUSH_SCREEN",
+      "TWR_SHOP_CHIP",
+      "TWR_SHOP_CONFIRM",
+      "TWR_SHOP_EXT",
+      "TWR_SHOP_GIFT",
+      "TWR_SHOP_RESET",
+      "TWR_SHOP_UP_CONFIRM",
+      "UI_PARTNER_BAR",
+      "WAIT_CLICK"
+    ],
+    "print_count": 13,
+    "choices": [
+      "[80] 状态/图鉴",
+      "[90] 离开"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_MAIN_TIER",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_POT_HAS",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "ti"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_SHOP_UP_CONFIRM",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "kind",
+      "idx",
+      "price",
+      "step",
+      "oldv",
+      "newv"
+    ],
+    "calls": [
+      "FLUSH_SCREEN",
+      "STAT_SYNC",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 17,
+    "choices": [
+      "[90] 返回重选",
+      "[1] 确认购买",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_SHOP_CONFIRM",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "kind",
+      "td",
+      "price",
+      "sit"
+    ],
+    "calls": [
+      "DETAIL_RENDER_ITEM",
+      "FLUSH_SCREEN",
+      "TWR_POT_OFFER",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 11,
+    "choices": [
+      "[90] 返回重选",
+      "[90] 返回重选",
+      "[1] 购买",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_CHIP_ROLL",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "ca",
+      "cb",
+      "cpool"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TWR_CHIP_OFFER",
+    "file": "ERB/TOWER_V052.ERB",
+    "params": [
+      "ci",
+      "cj",
+      "cid",
+      "cap",
+      "free",
+      "cpool"
+    ],
+    "calls": [
+      "CHIP_NAME_WORD",
+      "FLUSH_SCREEN",
+      "WAIT_CLICK",
+      "WAIT_OK"
+    ],
+    "print_count": 6,
+    "choices": [
+      "[90] 放弃",
+      "[1] 确认选择",
+      "[90] 返回重选"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TUTORIAL_MENU",
+    "file": "ERB/TUTORIAL_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "TUTORIAL_C1",
+      "TUTORIAL_C2",
+      "TUTORIAL_C3",
+      "TUTORIAL_C4",
+      "TUTORIAL_C5",
+      "TUTORIAL_C6",
+      "TUTORIAL_C7",
+      "WAIT_CLICK"
+    ],
+    "print_count": 8,
+    "choices": [
+      "[90] 返回"
+    ],
+    "is_kojo": false
+  },
+  {
+    "name": "TUTORIAL_C1",
+    "file": "ERB/TUTORIAL_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_OK"
+    ],
+    "print_count": 9,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TUTORIAL_C2",
+    "file": "ERB/TUTORIAL_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_OK"
+    ],
+    "print_count": 9,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TUTORIAL_C3",
+    "file": "ERB/TUTORIAL_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TUTORIAL_C4",
+    "file": "ERB/TUTORIAL_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TUTORIAL_C5",
+    "file": "ERB/TUTORIAL_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_OK"
+    ],
+    "print_count": 8,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TUTORIAL_C6",
+    "file": "ERB/TUTORIAL_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_OK"
+    ],
+    "print_count": 9,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "TUTORIAL_C7",
+    "file": "ERB/TUTORIAL_V052.ERB",
+    "params": [],
+    "calls": [
+      "FLUSH_SCREEN",
+      "WAIT_OK"
+    ],
+    "print_count": 8,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_RUN",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [
+      "slot",
+      "varg",
+      "vi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_PICK",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [
+      "slot",
+      "varg",
+      "vi"
+    ],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_0_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_0_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_0_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_1_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_1_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_1_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_2_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 5,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_2_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_2_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_3_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_3_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_3_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_4_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 4,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_4_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_4_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 5,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_5_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_5_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_5_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_6_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_6_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_6_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_7_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_7_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_7_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_8_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_8_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_8_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_9_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_9_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_9_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_10_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_10_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_10_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_11_0",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_11_1",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "VAR_11_2",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 2,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "STORY_BLANK",
+    "file": "ERB/VARIANT_V052.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": false
+  },
+  {
+    "name": "KOJO_KX_SCENE_1",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_2",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_3",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_4",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_5",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_6",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_7",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_8",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_9",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_11",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_12",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_13",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_SCENE_14",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_0",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_1",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_2",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_3",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_4",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_5",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_6",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_7",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_8",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_9",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_10",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_11",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_12",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_KX_EVT_13",
+    "file": "ERB/口上/KOJO_TEMPLATE.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_OPENING",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 6,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_SCENE_2",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 8,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_SCENE_5",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 16,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_SCENE_6",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 13,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_SCENE_7",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 6,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_SCENE_12",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_SCENE_13",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_SCENE_14",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [],
+    "print_count": 0,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_0",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_1",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_2",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_3",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_4",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_5",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_6",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_8",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_9",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 6,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_10",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 6,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_11",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_12",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_EVT_13",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "WAIT_OK"
+    ],
+    "print_count": 7,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_UNLOCK_WORK",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 5,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_UNLOCK_DATE",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_UNLOCK_SPECIAL",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": true
+  },
+  {
+    "name": "KOJO_K1_UNLOCK_ONSEN",
+    "file": "ERB/口上/菈露/KOJOLARU.ERB",
+    "params": [],
+    "calls": [
+      "STORY_BLANK"
+    ],
+    "print_count": 3,
+    "choices": [],
+    "is_kojo": true
+  }
+]

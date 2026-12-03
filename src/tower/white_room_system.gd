@@ -1,0 +1,81 @@
+class_name WhiteRoomSystem
+extends RefCounted
+
+var data: EraDataRegistry
+
+func _init(registry: EraDataRegistry) -> void: data=registry
+
+func get_bestiary_list(meta: MetaProfile) -> Array:
+	var out: Array = []
+	for e in data.enemies(): out.append(get_enemy_entry(int(e.id), meta))
+	return out
+
+func get_enemy_entry(eid: int, meta: MetaProfile) -> Dictionary:
+	var e: Dictionary = {}
+	for x in data.enemies():
+		if int(x.id)==eid: e=x; break
+	if e.is_empty(): return {}
+	var seen := meta.get_enemy_seen_count(eid)
+	var total := (e.get("rules", []) as Array).size()
+	var met := meta.enemy_met_ids.has(eid)
+	var state := "UNMET" if not met else ("COMPLETE" if seen>=total else "MET")
+	var rules: Array = []
+	var idx := 0
+	var seen_slots: Array = meta.enemy_seen_rules.get(str(eid), [])
+	for r in e.get("rules", []):
+		var revealed: bool = met and seen_slots.has(idx)
+		var aname := str(r.get("action_id",""))
+		if revealed:
+			for a in data.load_table("actions"):
+				if int(a.id)==int(r.get("action_id",-1)): aname=str(a.name); break
+		rules.append({"slot":idx,"revealed":revealed,"text":"？？？ → ？？？" if not revealed else aname})
+		idx += 1
+	return {"enemy_id":eid,"name":e.get("name",""),"hp":e.get("hp",0),"atk":e.get("atk",0),"def":e.get("def",0),"spd":e.get("spd",0),
+		"tier":e.get("tier",1),"act":_act(eid),"default_action_id":e.get("default_action_id",0),"state":state,
+		"greyed_out":not met,"completed":state=="COMPLETE","seen_count":seen,"total_rules":total,"rules":rules}
+
+func _act(eid: int) -> int:
+	if eid in [1,2,3,4,5,101,104,105]: return 1
+	if eid in [21,22,23,24,25,111,113,115]: return 2
+	if eid in [41,42,43,44,45,121,124,130]: return 3
+	return 1
+
+func enter_white_room(run: RunState, meta: MetaProfile) -> Dictionary:
+	meta.attempt_count += 1; meta.rift_visited = true
+	meta.bond_lv_max_seen = maxi(meta.bond_lv_max_seen, run.bond_lv)
+	var recap := _recap(run)
+	return {"attempt":meta.attempt_count,"rift_visited":meta.rift_visited,"recap":recap,"new_rules":0}
+
+func prepare_departure(run: RunState, meta: MetaProfile) -> void:
+	run.mem_sealed = run.mem_sealed
+	run.coins = 0 if run.mem_sealed else meta.get_fully_seen_enemy_count(data.enemies()) * 50
+
+func toggle_memory_seal(run: RunState) -> bool:
+	run.mem_sealed = not run.mem_sealed; return run.mem_sealed
+
+func check_deja_vu(meta: MetaProfile) -> Dictionary:
+	if meta.truth_event_seen: return {"triggered":false,"truth":false}
+	var seen := 0
+	for k in meta.enemy_seen_rules.keys(): if (meta.enemy_seen_rules[k] as Array).size() > 0: seen += 1
+	return {"triggered":seen >= 8,"truth":seen >= 24}
+
+func mark_truth(meta: MetaProfile) -> void:
+	meta.truth_event_seen = true
+
+func resolve_ending(run: RunState, meta: MetaProfile) -> Dictionary:
+	var ending := "wind_at_summit"
+	if not meta.rift_visited and run.favor >= 100 and not run.had_defeat_or_retry:
+		ending = "star_track"
+	elif run.favor >= 100:
+		ending = "place_to_return"
+	var title: String = {"star_track":"未曾坠落的星轨","place_to_return":"一起回去的地方","wind_at_summit":"塔顶的风"}[ending]
+	var fn: String = {"star_track":"GENERIC_SCENE_15","place_to_return":"GENERIC_SCENE_14","wind_at_summit":"GENERIC_SCENE_13"}[ending]
+	if not meta.endings_unlocked.has(ending): meta.endings_unlocked.append(ending)
+	return {"ending_id":ending,"title":title,"story_function":fn}
+
+func _recap(run: RunState) -> String:
+	match run.current_floor:
+		6: return "维嘉尔：首幕的鼠群暴君已被记录，下一轮不会再被同样的阵型拖住。"
+		13: return "珀尔娜：苍穹领主的风墙有迹可循，下一次我会替你照亮它的破绽。"
+		20: return "维嘉尔：古代巨神兵的全部行动都已写入镜面，你可以重新选择路线了。"
+	return "珀尔娜：这次没走到塔顶，但赌局还没结束。"

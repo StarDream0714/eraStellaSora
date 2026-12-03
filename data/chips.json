@@ -1,0 +1,87 @@
+[
+  {
+    "id": 1,
+    "name": "刀与斧的铮鸣",
+    "short_desc": "释后回能+10",
+    "full_desc": "本条规则技能释放后回复10能量",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "energy_gain_after_release": 10
+    }
+  },
+  {
+    "id": 2,
+    "name": "星光的印记",
+    "short_desc": "每场1次连发2次",
+    "full_desc": "每场限1次，本条规则触发时连续执行2次",
+    "max_own": 1,
+    "is_bond_exclusive": true,
+    "effect": {
+      "double_cast_per_battle": 1
+    }
+  },
+  {
+    "id": 3,
+    "name": "空与花之诗",
+    "short_desc": "CD1扣10％血强放",
+    "full_desc": "剩余冷却1时可扣10％当前HP强行释放",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "overclock_cd_threshold": 1,
+      "overclock_hp_cost_pct": 10
+    }
+  },
+  {
+    "id": 4,
+    "name": "午后间隙",
+    "short_desc": "无视20％防御",
+    "full_desc": "本次攻击无视20％防御",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "pierce_pct": 20
+    }
+  },
+  {
+    "id": 5,
+    "name": "真相☆梦工厂",
+    "short_desc": "终效+25％",
+    "full_desc": "本次最终伤害/护盾/回复+25％",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "final_amp_pct": 25,
+      "applies_to": [
+        "damage",
+        "shield",
+        "heal"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "name": "猫神降临",
+    "short_desc": "每段倍率+50％",
+    "full_desc": "攻击技能每段倍率+50％",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "segment_multiplier_add": 50
+    }
+  },
+  {
+    "id": 7,
+    "name": "与骨共舞",
+    "short_desc": "每段获5％护盾",
+    "full_desc": "攻击技能每段命中获得5％最大HP护盾",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "shield_per_hit_pct_max_hp": 5,
+      "final_amp_pct": 35,
+      "requires_conditional_rule": true
+    }
+  }
+]

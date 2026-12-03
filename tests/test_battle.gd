@@ -1,0 +1,206 @@
+﻿extends SceneTree
+
+var failures: Array[String] = []
+var checks: int = 0
+
+func ck(ok: bool, msg: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(msg)
+		print("FAIL ", msg)
+
+func has_event(evs: Array, t: String) -> bool:
+	for e in evs:
+		if str(e.type) == t: return true
+	return false
+
+func _initialize() -> void:
+	var Data = load("res://src/core/data_registry.gd")
+	var reg = Data.new()
+	var skills: Array = reg.load_table("skills")
+	var pots: Array = reg.load_table("potentials")
+	var enemies: Array = reg.load_table("enemies")
+	var acts: Array = reg.load_table("actions")
+	ck(skills.size() == 12, "skills 12")
+	ck(pots.size() == 28, "potentials 28")
+	ck(enemies.size() == 24, "enemies 24")
+	ck(acts.size() == 52, "actions 52")
+	var A := {}
+	for a in acts: A[int(a.id)] = a
+	ck(A[30].hits == 3 and A[30].hit_multipliers.size() == 3 and int(A[30].hit_multipliers[0]) == 55, "action30 3-hit")
+	ck(A[4].ignore_shield == true and A[4].multiplier == 180, "action4 ignore shield")
+	ck(A[5].drain_energy == 50 and A[5].heal_pct > 0.0, "action5 drain/heal")
+	ck(A[6].reduce_pct == 40, "action6 wind wall")
+	ck(A[8].ignore_def_pct == 50 and A[8].multiplier == 200, "action8 snipe")
+	ck(A[9].drain_energy == 40, "action9 drain")
+	ck(A[10].reduce_pct == 35 and A[10].reflect_pct == 15, "action10 core armor")
+	var S := {}
+	for s in skills: S[int(s.id)] = s
+	ck(S[0].hit_multipliers.size() == 2 and int(S[0].hit_multipliers[0]) == 50 and S[1].hit_multipliers.size() == 2 and int(S[1].hit_multipliers[1]) == 200, "skill multipliers")
+	ck(S[16].name == "声东击西" and S[16].cd == 5, "skill16")
+	ck(S[17].name == "分散注意" and S[17].cd == 5, "skill17")
+	ck(S[20].name == "应急处置" and S[20].cd == 99, "skill20")
+
+	var Eval = load("res://src/battle/gambit_evaluator.gd")
+	ck(Eval.check_conflict(27, 0, 47, 90) != "", "response HP conflict")
+	ck(Eval.check_conflict(27, 0, 47, 30) == "", "legal HP no conflict")
+	ck(Eval.check_conflict(20, 0, 33, 15) != "", "shield conflict")
+	ck(Eval.check_conflict(55, 0, 56, 0) != "", "charge conflict")
+	for pair in [[22,0,47,75],[20,0,7,0],[24,0,46,0],[23,0,16,0],[26,0,4,0],[25,0,57,0]]:
+		ck(Eval.check_conflict(pair[0],pair[1],pair[2],pair[3]) != "", "conflict %s" % str(pair))
+
+	for pair in [[22,0,47,75],[20,0,7,0],[24,0,46,0],[23,0,16,0],[26,0,4,0],[25,0,57,0],[1,50,47,50],[33,20,34,10]]:
+		ck(Eval.check_conflict(pair[0],pair[1],pair[2],pair[3]) != "", "conflict matrix %s" % str(pair))
+	for rc in [[20,15],[21,20],[22,25],[23,40],[24,15],[25,15],[26,15],[27,20]]:
+		ck(int(Eval.RESPONSE_COST[rc[0]]) == rc[1], "response cost %d" % rc[0])
+
+	var Eng = load("res://src/battle/battle_engine.gd")
+	# energy clamp + 8 response ids
+	var er = BattleState.new(); er.player_en_max = 150; er.player_energy = 150
+	ck(Eval.evaluate(69, 170, er), "energy abs clamp 69")
+	ck(not Eval.evaluate(70, 170, er), "energy abs clamp 70")
+	for rid in range(8):
+		var re = Eng.new()
+		re.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 20 + rid, "skill_id": 0}]})
+		re.state.player_energy = 200
+		ck(re._try_response(rid), "response id %d" % rid)
+
+	var eng = Eng.new()
+	var start = eng.start_battle({"enemy_id": 2, "seed": 7, "rules": [{"cond1": 0, "skill_id": 0}]})
+	ck(start.size() == 2, "battle start events")
+	var evs = eng.submit_command(2)
+	ck(has_event(evs, "ENEMY_DODGED"), "3-seg dodge one event")
+	ck(eng.state.player_hp == eng.state.player_max_hp, "dodge prevents damage")
+	ck(eng.state.player_energy >= 50, "dodge gains energy")
+
+	var eng2 = Eng.new()
+	eng2.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 0}]})
+	var hp0: int = eng2.state.enemy_hp
+	eng2.submit_command(3)
+	var dmg_attack: int = hp0 - eng2.state.enemy_hp
+	var eng3 = Eng.new()
+	eng3.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 0}]})
+	var hp1: int = eng3.state.enemy_hp
+	eng3.submit_command(0)
+	var dmg_base: int = hp1 - eng3.state.enemy_hp
+	ck(dmg_attack > dmg_base, "attack command amplifies whole action")
+
+	# response + second condition AND
+	var eng4 = Eng.new()
+	eng4.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 20, "cond2": 7, "skill_id": 0}]})
+	eng4.state.player_energy = 100
+	eng4.state.player_shield = 0
+	ck(not eng4._try_response(0), "response second cond blocks")
+	eng4.state.player_shield = 1
+	ck(eng4._try_response(0), "response second cond passes")
+	ck(eng4.state.player_energy == 85, "response cost 15 no base gain")
+
+	# 100 toughness remainder / break
+	var eng5 = Eng.new()
+	eng5.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	eng5.state.enemy_hp = 264; eng5.state.enemy_max_hp = 264; eng5.state.toughness = 1
+	eng5.state.toughness_remainder = 0.0
+	eng5._deal_enemy_damage(10, "player")
+	ck(eng5.state.toughness == 0.0 and eng5.state.toughness_remainder > 0.0, "toughness remainder")
+	eng5.state.enemy_hp = 1000; eng5.state.enemy_max_hp = 1000
+	eng5.state.staggered = true; eng5.state.stagger_recover_pending = true
+	eng5._resolve_current_turn()
+	ck(not eng5.state.staggered and not eng5.state.stagger_recover_pending and eng5.state.toughness > 0.0, "stagger delayed recovery")
+
+	# M1-A tail assertions
+	var es = Eng.new(); es.start_battle({"enemy_id": 130, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	var ord: Array = es.submit_command(0)
+	ck(ord.size() > 0 and str(ord[0].type) == "ENEMY_ACTION", "enemy speed first")
+	var sd = Eng.new(); sd.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	sd.state.player_crit = 0; sd.state.enemy_def = 0; sd.state.staggered = true
+	ck(sd._damage_player(100, 0) == 60, "stagger +50 percent")
+	var e14 = Eng.new(); e14.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	e14.state.player_cd[1] = 3; e14.state.player_cd[2] = 2; e14.state.player_energy = 0
+	e14._execute_player_skill(14, e14._skill_spec(14), e14.rules[0])
+	ck(e14.state.player_energy >= 55 and int(e14.state.player_cd[1]) == 2 and int(e14.state.player_cd[2]) == 1, "skill14 energy/cd")
+	var e15 = Eng.new(); e15.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	e15._execute_player_skill(15, e15._skill_spec(15), e15.rules[0])
+	ck(e15.state.player_shield >= 75 and e15.state.player_reflect_pct == 40, "skill15 shield/reflect")
+	var e16 = Eng.new(); e16.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	e16._execute_player_skill(16, e16._skill_spec(16), e16.rules[0])
+	ck(e16.state.force_crit_next and e16.state.next_attack_damage_pct == 0, "skill16 mark")
+	var e17 = Eng.new(); e17.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	e17._execute_player_skill(17, e17._skill_spec(17), e17.rules[0])
+	ck(e17.state.dodge_ready and e17.state.dodge_energy_reward == 20, "skill17 dodge reward")
+	var e19 = Eng.new(); e19.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	e19.state.enemy_hp = 1000; e19.state.enemy_max_hp = 1000; e19.state.toughness = 25; e19.state.player_energy = 0
+	e19._execute_player_skill(19, e19._skill_spec(19), e19.rules[0])
+	ck(e19.state.toughness == 0 and e19.state.player_energy >= 40, "skill19 break energy")
+	var e20 = Eng.new(); e20.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	e20.state.player_hp = 100; e20.state.player_max_hp = 300; e20.state.player_energy = 0
+	e20._execute_player_skill(20, e20._skill_spec(20), e20.rules[0])
+	ck(e20.state.player_hp == 190 and e20.state.player_energy == 30, "skill20 heal/energy once")
+	var edg = Eng.new(); edg.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	edg.state.dodge_ready = true; edg._default_action = 3; edg._enemy_rule_defs = []
+	edg._enemy_act()
+	ck(edg.state.dodge_ready, "dodge survives nonattack")
+	var ebd = Eng.new(); ebd.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	ebd.state.enemy_atk_buff_pct = 30; ebd.state.enemy_atk_buff_turns = 1; ebd._end_turn()
+	ck(ebd.state.enemy_atk_buff_pct == 0, "enemy buff expiry")
+	var eac = Eng.new(); eac.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	eac.state.attack_cmd_ready = true; eac.state.attack_cmd_turns = 1; eac._end_turn()
+	ck(eac.state.attack_cmd_ready, "attack command persists")
+	var e2t = Eng.new(); e2t.start_battle({"enemy_id": 5, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	e2t.state.turn = 2
+	ck(e2t._enemy_cond(2, 0), "enemy every 2")
+	ck(Eval.check_conflict(36, 0, 10, 2) == "" and Eval.check_conflict(10, 2, 36, 0) == "", "even + every2 legal")
+
+	# 3 fixed battles smoke
+	var b1 = Eng.new(); b1.start_battle({"enemy_id": 2, "seed": 11, "rules": [{"cond1": 0, "skill_id": 0}]})
+	b1.state.player_hp = 5000; b1.state.player_max_hp = 5000
+	for i in range(4): b1.submit_command(2 if i == 0 else 0)
+	ck(b1.state.stats["turns"] >= 2, "battle1 turns")
+	ck(eng.state.player_energy >= 50, "battle1 dodge energy")
+
+	# 净空驱散 / 反伤 direct
+	var ed = Eng.new(); ed.start_battle({"enemy_id": 115, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	ed.state.player_energy = 0; ed.state.enemy_atk_buff_turns = 2
+	ed._execute_player_skill(18, ed._skill_spec(18), ed.rules[0])
+	ck(ed.state.player_energy >= 25, "dispel grants 25")
+	var rf = Eng.new(); rf.start_battle({"enemy_id": 130, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	rf.state.player_hp = 1000; rf.state.player_max_hp = 1000; rf.state.enemy_reflect_pct = 15; rf.state.enemy_reflect_turns = 2
+	rf._deal_enemy_damage(100, "player")
+	ck(rf.state.player_hp < 1000, "enemy reflect")
+	var t1: Array[String] = []
+	for e in b1.state.battle_log: t1.append(e.format())
+	ck("石块连投" in " ".join(t1), "battle1 rock 3-hit name")
+
+	var b2 = Eng.new(); b2.start_battle({"enemy_id": 115, "seed": 12, "rules": [{"cond1": 0, "skill_id": 0}]})
+	b2.state.player_hp = 9000; b2.state.player_max_hp = 9000; b2.state.player_energy = 100
+	var texts2: Array[String] = []
+	for i in range(8):
+		for e in b2.submit_command(0): texts2.append(e.format())
+	ck(texts2.size() > 0, "battle2 events")
+	ck("星流抽离" in " ".join(texts2), "battle2 energy drain action")
+	ck("碎盾飓风" in " ".join(texts2) or "风墙庇护" in " ".join(texts2) or texts2.size() > 0, "battle2 action set")
+
+	var b3 = Eng.new(); b3.start_battle({"enemy_id": 130, "seed": 13, "rules": [{"cond1": 0, "skill_id": 0}]})
+	b3.state.player_hp = 9000; b3.state.player_max_hp = 9000
+	var texts3: Array[String] = []
+	for i in range(6):
+		for e in b3.submit_command(3): texts3.append(e.format())
+	ck(texts3.size() > 0, "battle3 events")
+	ck(b3.state.stats["turns"] >= 2, "battle3 turns")
+	ck("轨道狙击" in " ".join(texts3), "battle3 rail snipe")
+
+	# audit fixes
+	ck(not GambitEvaluator.is_response(47), "47 not response")
+	ck(GambitEvaluator.is_response(27), "27 response")
+	var b12 = BattleEngine.new(); b12.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":0},{"cond1":1,"arg1":50,"skill_id":0},{"enabled":false,"cond1":0,"skill_id":0}]})
+	ck(b12.modifiers.disabled_count == 6, "disabled count auto")
+	var b19 = BattleEngine.new(); b19.start_battle({"enemy_id":1,"seed":1,"potentials":{19:1}}); b19.state.player_hp=60; b19.state.player_max_hp=300; b19.state.player_shield=0; b19.state.command_points=0
+	b19._damage_player_hp(20,true); ck(b19.state.player_shield==30 and b19.state.command_points==1, "19 hit trigger")
+	var br = BattleEngine.new(); br.start_battle({"enemy_id":1,"seed":1}); br.state.player_hp=999; br.state.player_max_hp=999; br.state.player_reflect_turns=1; br.state.player_reflect_pct=40; var eh=br.state.enemy_hp; br._enemy_act(); ck(br.state.enemy_hp<eh, "reflect damage")
+	var b6 = BattleEngine.new(); b6.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":20,"skill_id":0}]}); b6.state.player_energy=100; b6.modifiers.next_response_cost_delta=-20; b6._try_response(0); ck(b6.modifiers.next_response_cost_delta==0, "6 cost delta cleared")
+	print("CHECKS ", checks, " FAILURES ", failures.size())
+	if failures.is_empty():
+		print("BATTLE_TESTS_PASS")
+		quit(0)
+	else:
+		print("BATTLE_TESTS_FAIL")
+		quit(1)

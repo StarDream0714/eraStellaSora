@@ -1,0 +1,25 @@
+{
+  "files": [
+    "Abl.csv",
+    "CSTR.csv",
+    "Cflag.csv",
+    "Chara0.csv",
+    "Chara1.csv",
+    "Flag.csv",
+    "GameBase.csv",
+    "Item.csv",
+    "Palam.csv",
+    "Str.csv",
+    "Tflag.csv",
+    "Train.csv",
+    "VariableSize.CSV",
+    "_Rename.csv",
+    "_Replace.csv",
+    "base.csv",
+    "ex.csv",
+    "source.csv",
+    "stain.csv",
+    "tequip.csv"
+  ],
+  "count": 20
+}

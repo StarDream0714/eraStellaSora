@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/components/arg_picker_popup.gd" id="1"]
+
+[node name="ArgPicker" type="PanelContainer"]
+layout_mode = 3
+offset_left = 120.0
+offset_top = 80.0
+offset_right = 760.0
+offset_bottom = 560.0
+script = ExtResource("1")

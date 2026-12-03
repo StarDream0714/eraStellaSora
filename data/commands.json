@@ -1,0 +1,46 @@
+[
+  {
+    "id": 1,
+    "name": "防御指令",
+    "command_kind": "guard",
+    "point_cost": 1,
+    "cd": 0,
+    "energy_gain": 15,
+    "shield_pct": 15,
+    "damage_reduction_pct": 50,
+    "damage_bonus_pct": 0,
+    "full_attack": false,
+    "duration_turns": 1,
+    "desc": "耗 1 指令点：回能 15，获得 15% 最大HP护盾，本回合受伤 -50%。"
+  },
+  {
+    "id": 2,
+    "name": "闪避指令",
+    "command_kind": "dodge",
+    "point_cost": 1,
+    "cd": 0,
+    "energy_gain": 0,
+    "shield_pct": 0,
+    "damage_reduction_pct": 100,
+    "damage_bonus_pct": 0,
+    "full_attack": true,
+    "duration_turns": 1,
+    "dodge_next_full_attack": true,
+    "energy_on_dodge_success": 50,
+    "desc": "耗 1 指令点：完全闪避下一次完整敌方攻击，成功回能 50。"
+  },
+  {
+    "id": 3,
+    "name": "攻击指令",
+    "command_kind": "attack",
+    "point_cost": 1,
+    "cd": 0,
+    "energy_gain": 30,
+    "shield_pct": 0,
+    "damage_reduction_pct": 0,
+    "damage_bonus_pct": 60,
+    "full_attack": true,
+    "duration_turns": 1,
+    "desc": "耗 1 指令点：回能 30，下一次完整攻击 +60%。"
+  }
+]

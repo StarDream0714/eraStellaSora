@@ -1,0 +1,58 @@
+[
+  {
+    "id": 0,
+    "rule_cond": 20,
+    "trigger_type": "shield_broken",
+    "name": "自身护盾被击破时",
+    "energy_cost": 15
+  },
+  {
+    "id": 1,
+    "rule_cond": 21,
+    "trigger_type": "enemy_heal_or_buff",
+    "name": "敌方回复HP或施加增益时",
+    "energy_cost": 20
+  },
+  {
+    "id": 2,
+    "rule_cond": 22,
+    "trigger_type": "heavy_hit_taken",
+    "name": "自身单次受伤 > 25％最大HP时",
+    "energy_cost": 25
+  },
+  {
+    "id": 3,
+    "rule_cond": 23,
+    "trigger_type": "enemy_special_action",
+    "name": "敌方释放特殊行动前",
+    "energy_cost": 40
+  },
+  {
+    "id": 4,
+    "rule_cond": 24,
+    "trigger_type": "enemy_staggered",
+    "name": "敌方陷入失衡时",
+    "energy_cost": 15
+  },
+  {
+    "id": 5,
+    "rule_cond": 25,
+    "trigger_type": "dodge_success",
+    "name": "自身闪避成功时",
+    "energy_cost": 15
+  },
+  {
+    "id": 6,
+    "rule_cond": 26,
+    "trigger_type": "energy_drained",
+    "name": "敌方削减我方能量后",
+    "energy_cost": 15
+  },
+  {
+    "id": 7,
+    "rule_cond": 27,
+    "trigger_type": "low_hp_after_hit",
+    "name": "受击后自身HP < 50％时",
+    "energy_cost": 20
+  }
+]

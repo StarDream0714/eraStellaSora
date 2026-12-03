@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TaTokens" format=3 uid="uid://b7hqbgrlv628r"]
+
+[ext_resource type="FontFile" uid="uid://d2dj28c5ed2h1" path="res://addons/theme_assist/fonts/BarlowSemiCondensed-Medium.ttf" id="1_8p8io"]
+[ext_resource type="FontFile" uid="uid://dqsgsmvpipr6t" path="res://addons/theme_assist/fonts/BarlowSemiCondensed-SemiBold.ttf" id="2_rmj1u"]
+[ext_resource type="Script" uid="uid://7pi4inchv6aj" path="res://addons/theme_assist/src/core/ta_tokens.gd" id="3_ndy66"]
+
+[resource]
+script = ExtResource("3_ndy66")
+color_accent = Color(1, 0.8, 0.26666668, 1)
+face = ExtResource("1_8p8io")
+face_title = ExtResource("2_rmj1u")
+face_bold = ExtResource("2_rmj1u")
+metadata/ta_no_faces = PackedStringArray("face_caption", "face_italic")

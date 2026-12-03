@@ -1,0 +1,334 @@
+{
+  "chapter": "story",
+  "functions": [
+    {
+      "function": "GENERIC_SCENE_2",
+      "file": "ERB/STORY.ERB",
+      "params": [],
+      "lines": [
+        {
+          "line": 3,
+          "kind": "printl",
+          "text": "「这到底是什么地方……」"
+        },
+        {
+          "line": 4,
+          "kind": "printl",
+          "text": "你环顾四周，高耸的星塔入口在微凉的雾气里沉默矗立，退路早已无影无踪。"
+        },
+        {
+          "line": 7,
+          "kind": "printforml",
+          "text": "%CALLNAME:1%站在你身旁，望向昏暗幽深的塔内走廊，轻轻吸了口气。"
+        },
+        {
+          "line": 8,
+          "kind": "printl",
+          "text": "「站在这里发呆也解决不了问题——总之，先想办法走出去吧。」"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "function": "GENERIC_SCENE_5",
+      "file": "ERB/STORY.ERB",
+      "params": [],
+      "lines": [
+        {
+          "line": 3,
+          "kind": "printl",
+          "text": "夜里的最底层格外安静，听不见风声，也看不到星光。"
+        },
+        {
+          "line": 4,
+          "kind": "printforml",
+          "text": "谁都没有睡意，黑暗中忽然传来%CALLNAME:1%轻缓的声音：「等出去以后，你第一件事想做什么？」"
+        },
+        {
+          "line": 7,
+          "kind": "printl",
+          "text": "你望着微暗的石顶认真想了想，回答说，大概是先回到柔软的床上好好睡一觉。"
+        },
+        {
+          "line": 8,
+          "kind": "printl",
+          "text": "身旁传来一声轻快而放松的笑，紧绷了整日的夜色，似乎也跟着柔和了几分。"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "function": "GENERIC_SCENE_6",
+      "file": "ERB/STORY.ERB",
+      "params": [],
+      "lines": [
+        {
+          "line": 3,
+          "kind": "printl",
+          "text": "历经苦战，你们终究还是被迫退回了最底层的塔底。"
+        },
+        {
+          "line": 4,
+          "kind": "printforml",
+          "text": "刚一喘过气，%CALLNAME:1%便低头看着自己的手掌怔住了：「咦……在上面获得的能力，全消失了？」"
+        },
+        {
+          "line": 7,
+          "kind": "printl",
+          "text": "两人反复确认了一遍，那些潜能确实随着撤离荡然无存——可至少，你们都还平安活着。"
+        },
+        {
+          "line": 8,
+          "kind": "printl",
+          "text": "沉默片刻后，你们默默分掉了手里最后一点食物，为明天的再次出发攒下力气。"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "function": "GENERIC_SCENE_7",
+      "file": "ERB/STORY.ERB",
+      "params": [],
+      "lines": [
+        {
+          "line": 3,
+          "kind": "printl",
+          "text": "回到最底层时，两人的HP都已经见了底。"
+        },
+        {
+          "line": 4,
+          "kind": "printforml",
+          "text": "%CALLNAME:1%靠在微凉的石壁边长舒出一口气，轻轻揉着发酸的手腕。"
+        },
+        {
+          "line": 7,
+          "kind": "printl",
+          "text": "「今天就先到这里吧。」她望向头顶幽深的阶梯，语气虽倦却并未认输，「歇好了，明天再来。」"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "function": "GENERIC_SCENE_13",
+      "file": "ERB/STORY.ERB",
+      "params": [],
+      "lines": [
+        {
+          "line": 4,
+          "kind": "printl",
+          "text": "─── 结局 02　塔顶的风 ───"
+        },
+        {
+          "line": 7,
+          "kind": "printl",
+          "text": "最终 BOSS 倒下的那一刻，喧嚣与压迫感骤然抽离，整座星塔安静得近乎空旷。"
+        },
+        {
+          "line": 8,
+          "kind": "printl",
+          "text": "尽头的石门缓缓洞开，带着高处清冽气息的风涌了进来，将纯白的天光铺满地面。"
+        },
+        {
+          "line": 11,
+          "kind": "printl",
+          "text": "你们并肩站在光影的交界线上，一时谁都没有急着先迈出那一步。"
+        },
+        {
+          "line": 12,
+          "kind": "printl",
+          "text": "仿佛只要再多停一秒，这一路并肩走过的路就不会这么快沦为一场醒来便淡去的记忆。"
+        },
+        {
+          "line": 15,
+          "kind": "printl",
+          "text": "「回去吧。」你轻声说。"
+        },
+        {
+          "line": 16,
+          "kind": "printforml",
+          "text": "%CALLNAME:1%偏过头看了你一眼，轻轻点了点头。"
+        },
+        {
+          "line": 17,
+          "kind": "printl",
+          "text": "逆着明亮的日光，她唇边浮起一个极淡的笑——那里面藏着某种你没能彻底看懂、她也没打算说出口的东西。"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "function": "GENERIC_SCENE_14",
+      "file": "ERB/STORY.ERB",
+      "params": [],
+      "lines": [
+        {
+          "line": 4,
+          "kind": "printl",
+          "text": "─── 结局 03　一起回去的地方 ───"
+        },
+        {
+          "line": 7,
+          "kind": "printl",
+          "text": "跨出出口的那一刻，现实世界久违的阳光倾泻而下，暖得让人几乎眯起眼睛。"
+        },
+        {
+          "line": 8,
+          "kind": "printl",
+          "text": "街道远处的喧闹声、穿过衣角的微风、还有空气里淡淡的烟火气，全都真切地回到了身边。"
+        },
+        {
+          "line": 11,
+          "kind": "printforml",
+          "text": "%CALLNAME:1%就站在你身侧，被风吹乱了几缕发丝，却一直没有松开与你相扣的手。"
+        },
+        {
+          "line": 12,
+          "kind": "printl",
+          "text": "她仰起脸适应了一会儿明亮的天光，转过头看向你时，眼底满是褪去疲惫后的温柔笑意："
+        },
+        {
+          "line": 15,
+          "kind": "printl",
+          "text": "「以后……也一起去哪里走走吧。」"
+        },
+        {
+          "line": 16,
+          "kind": "printl",
+          "text": "「不是星塔，也不是游戏里的那种——就只是我们两个，慢慢逛一逛。」"
+        },
+        {
+          "line": 17,
+          "kind": "printl",
+          "text": "你反手握紧她的指尖，干脆地答应了。"
+        },
+        {
+          "line": 19,
+          "kind": "printl",
+          "text": "阳光把两道并肩的影子拉得很长，这一次，你们有了真正可以一起回去的地方。"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "function": "GENERIC_SCENE_15",
+      "file": "ERB/STORY.ERB",
+      "params": [],
+      "lines": [
+        {
+          "line": 4,
+          "kind": "printl",
+          "text": "★ 特殊结局：未曾坠落的星轨"
+        },
+        {
+          "line": 7,
+          "kind": "say",
+          "text": "　二十层塔顶的石门在身后合拢时，菈露先一步跨了出去，又回头朝你伸出手。"
+        },
+        {
+          "line": 8,
+          "kind": "say",
+          "text": "　「快点快点，外面的太阳可不会等我们。」"
+        },
+        {
+          "line": 9,
+          "kind": "say",
+          "text": "　她语气轻快得像只是下班路上拐去便利店，指尖却握得很紧。"
+        },
+        {
+          "line": 10,
+          "kind": "say",
+          "text": "　你们从第一层一路走到这里，没有停过一次，也没有把任何一层交给运气。"
+        },
+        {
+          "line": 11,
+          "kind": "say",
+          "text": "　配枪、换弹、掩护、推进，每一次都刚刚好；她嘴上抱怨工资，手上却从未慢过半拍。"
+        },
+        {
+          "line": 12,
+          "kind": "say",
+          "text": "　「奥尔贝德要是知道我们一天就把这破塔打通，肯定得怀疑我偷偷加班。」"
+        },
+        {
+          "line": 13,
+          "kind": "say",
+          "text": "　她说得理直气壮，耳尖却先红了，大概自己也觉得这场奇迹有点不讲道理。"
+        },
+        {
+          "line": 14,
+          "kind": "say",
+          "text": "　塔外的风带着真实的温度扑上来，吹散了她发梢上最后一层星尘。"
+        },
+        {
+          "line": 15,
+          "kind": "say",
+          "text": "　「喂，魔王。」她忽然停下脚步，认真地看着你。"
+        },
+        {
+          "line": 16,
+          "kind": "say",
+          "text": "　「这一路我没摸鱼，也没让你一个人往前冲。所以——回去以后，工资照发，假期照放。」"
+        },
+        {
+          "line": 17,
+          "kind": "say",
+          "text": "　你笑着答应，她立刻把脸别开，嘴角却怎么压都压不下去。"
+        },
+        {
+          "line": 18,
+          "kind": "say",
+          "text": "　阳光落在两个人并肩的影子上，星塔在身后安静地合上了门。"
+        },
+        {
+          "line": 19,
+          "kind": "say",
+          "text": "　这一次，没有谁坠落，也没有谁需要回头。"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "function": "OPENING_PART1",
+      "file": "ERB/STORY.ERB",
+      "params": [],
+      "lines": [
+        {
+          "line": 2,
+          "kind": "printforml",
+          "text": "─── eraStellaSora ───"
+        },
+        {
+          "line": 4,
+          "kind": "printforml",
+          "text": "游戏厅最里面不知何时多了一台从未见过的机器，屏幕上只亮着一行浮夸的宣传语——沉浸式 VR 星塔游戏，「登上塔顶」。"
+        },
+        {
+          "line": 5,
+          "kind": "printforml",
+          "text": "你戴上头盔，喧闹声与灯光在一瞬间被彻底掐断。"
+        },
+        {
+          "line": 7,
+          "kind": "printforml",
+          "text": "再睁开眼时，四周已换成了陌生的星塔石壁，空气里浮着一股微凉的灰尘味。"
+        },
+        {
+          "line": 8,
+          "kind": "printforml",
+          "text": "你试着按下退出键，视野里却没有任何反应——退出键已经失效。"
+        },
+        {
+          "line": 9,
+          "kind": "printforml",
+          "text": "视野角落浮出一行冰冷的字："
+        },
+        {
+          "line": 10,
+          "kind": "printforml",
+          "text": "登上 20F，击败最终 BOSS。否则，将永远留在这里。"
+        }
+      ],
+      "choices": []
+    }
+  ]
+}
