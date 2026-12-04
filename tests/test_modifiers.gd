@@ -28,9 +28,9 @@ func _initialize() -> void:
 	var d = m.modify_skill(3, {"hits":1,"hit_multipliers":[600],"is_attack":true}, st)
 	ck(d.hit_multipliers[0] == 480, "core 11 ult")
 	# start effects
-	var s2 = S.new(); s2.player_en_max = 190; s2.player_hp = 300; s2.player_max_hp = 300
+	var s2 = S.new(); s2.player_en_max = 185; s2.player_hp = 300; s2.player_max_hp = 300
 	m.start(s2)
-	ck(s2.player_en_max == 120, "core 9+11 enmax")
+	ck(s2.player_en_max == 115, "core 9+11 enmax")
 	# general
 	var g = M.new(); g.setup({"potentials": {16:3, 20:2, 22:3, 23:2}})
 	ck(g.response_cost(40) == 25, "general 16 cost")
@@ -83,13 +83,13 @@ func _initialize() -> void:
 	e8.state.player_hp = 300; e8._execute_player_skill(2, e8._skill_spec(2), e8.rules[0])
 	ck(e8.state.player_hp == 276 and e8.state.player_energy >= 85, "core8 self cost/energy")
 	var e9 = load("res://src/battle/battle_engine.gd").new(); e9.start_battle({"enemy_id":1,"seed":1,"potentials":{9:1},"rules":[{"cond1":0,"skill_id":0}]})
-	ck(e9.state.player_en_max == 160, "core9 enmax")
+	ck(e9.state.player_en_max == 155, "core9 enmax")
 	e9.modifiers.on_enemy_hit(e9.state); ck(e9.state.flash_stacks == 1, "core9 flash")
 	var e10 = load("res://src/battle/battle_engine.gd").new(); e10.start_battle({"enemy_id":1,"seed":1,"potentials":{10:1},"rules":[{"cond1":0,"skill_id":3}]})
 	e10.state.player_cd[1] = 3; e10.state.player_energy = 0; e10._execute_player_skill(3, e10._skill_spec(3), e10.rules[0])
 	ck(e10.state.player_energy == 60 and int(e10.state.player_cd[1]) == 0, "core10 retain/cd")
 	var e11 = load("res://src/battle/battle_engine.gd").new(); e11.start_battle({"enemy_id":1,"seed":1,"potentials":{11:1},"rules":[{"cond1":0,"skill_id":3}]})
-	ck(e11.state.player_en_max == 150, "core11 enmax")
+	ck(e11.state.player_en_max == 145, "core11 enmax")
 	var s11 = e11.modifiers.modify_skill(3, e11._skill_spec(3), e11.state)
 	ck(s11.hit_multipliers[0] == 480, "core11 mult")
 	# chips
@@ -117,7 +117,7 @@ func _initialize() -> void:
 	var e11b = load("res://src/battle/battle_engine.gd").new(); e11b.start_battle({"enemy_id":1,"seed":1,"potentials":{11:1},"rules":[{"cond1":0,"skill_id":3}]})
 	e11b.state.player_hp = 100; e11b.state.player_energy = 150; e11b._responding = true
 	e11b._execute_player_skill(3, e11b._skill_spec(3), e11b.rules[0]); e11b._responding = false
-	ck(e11b.state.player_hp == 175, "core11 response heal")
+	ck(e11b.state.player_hp == 141, "core11 response heal 10% max hp")
 	var e2m = load("res://src/battle/battle_engine.gd").new(); e2m.start_battle({"enemy_id":1,"seed":1,"potentials":{2:1},"rules":[{"cond1":0,"skill_id":0}]})
 	e2m._execute_player_skill(0, e2m._skill_spec(0), e2m.rules[0]); ck(e2m.state.skill_damage_bonus == 30, "core2 next +30")
 	var e6m = load("res://src/battle/battle_engine.gd").new(); e6m.start_battle({"enemy_id":1,"seed":1,"potentials":{6:1},"rules":[{"cond1":0,"skill_id":2}]})
@@ -189,18 +189,18 @@ func _initialize() -> void:
 	ck(not lv22.state.first_attack_pending, "endtoend 22 consumed")
 	var c6 = load("res://src/battle/battle_engine.gd").new(); c6.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":2,"chip_id":6}]})
 	c6.state.player_crit=0; c6.state.enemy_def=10; c6.state.enemy_hp=1000; var eb2=c6.state.enemy_hp; c6._execute_player_skill(2,c6._skill_spec(2),c6.rules[0]); var d6=eb2-c6.state.enemy_hp
-	ck(d6 == 120, "endtoend chip6 120")
+	ck(d6 == 156, "endtoend chip6 156")
 	ck(d6 > d0, "endtoend chip6 greater base")
 	# pipeline end-to-end checks
 	var h23 = load("res://src/battle/battle_engine.gd").new(); h23.start_battle({"enemy_id":1,"seed":1,"potentials":{23:1},"rules":[{"cond1":0,"skill_id":20}]})
-	h23.state.player_hp=100; h23.state.player_max_hp=300; h23._execute_player_skill(20,h23._skill_spec(20),h23.rules[0]); ck(h23.state.player_hp==145, "e2e 23 heal half")
+	h23.state.player_hp=100; h23.state.player_max_hp=300; h23._execute_player_skill(20,h23._skill_spec(20),h23.rules[0]); ck(h23.state.player_hp==133, "e2e 23 heal half 22%")
 	ck(h23.modifiers.player_spd(10,h23.state)==12, "e2e 23 low speed +20")
 	var h0 = load("res://src/battle/battle_engine.gd").new(); h0.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":20}]})
-	h0.state.player_hp=100; h0.state.player_max_hp=300; h0._execute_player_skill(20,h0._skill_spec(20),h0.rules[0]); ck(h0.state.player_hp==190, "e2e 20 heal base")
+	h0.state.player_hp=100; h0.state.player_max_hp=300; h0._execute_player_skill(20,h0._skill_spec(20),h0.rules[0]); ck(h0.state.player_hp==166, "e2e 20 heal base 22%")
 	var s12 = load("res://src/battle/battle_engine.gd").new(); s12.start_battle({"enemy_id":1,"seed":1,"potentials":{12:1},"disabled_rules":6,"rules":[{"cond1":0,"skill_id":15}]})
-	s12.state.player_shield=0; s12._execute_player_skill(15,s12._skill_spec(15),s12.rules[0]); ck(s12.state.player_shield==162, "e2e 12 shield +30")
+	s12.state.player_shield=0; s12._execute_player_skill(15,s12._skill_spec(15),s12.rules[0]); ck(s12.state.player_shield==132, "e2e 12 shield +30")
 	var s14 = load("res://src/battle/battle_engine.gd").new(); s14.start_battle({"enemy_id":1,"seed":1,"potentials":{14:1},"rules":[{"cond1":0,"skill_id":15}]})
-	s14.state.player_shield=0; s14._execute_player_skill(15,s14._skill_spec(15),s14.rules[0]); ck(s14.state.player_shield==137, "e2e 14 shield +10")
+	s14.state.player_shield=0; s14._execute_player_skill(15,s14._skill_spec(15),s14.rules[0]); ck(s14.state.player_shield==112, "e2e 14 shield +10")
 	var p19 = load("res://src/battle/battle_engine.gd").new(); p19.start_battle({"enemy_id":1,"seed":1,"potentials":{19:1},"rules":[{"cond1":0,"skill_id":0}]})
 	p19.state.player_hp=100; p19.state.player_max_hp=300; p19.state.player_shield=0; p19.state.command_points=0; p19._damage_player_self(20)
 	ck(p19.state.player_shield==30 and p19.state.command_points==1, "e2e 19 self damage trigger")
@@ -213,7 +213,7 @@ func _initialize() -> void:
 	var eg15 = load("res://src/battle/battle_engine.gd").new(); eg15.start_battle({"enemy_id":1,"seed":1,"potentials":{15:1},"rules":[{"cond1":0,"skill_id":0}]})
 	eg15.state.player_energy=0; eg15.modifiers.last_skill_id=0; eg15._execute_player_skill(0,eg15._skill_spec(0),eg15.rules[0]); ck(eg15.state.player_energy==10, "e2e 15 same skill no bonus")
 	var ch5h = load("res://src/battle/battle_engine.gd").new(); ch5h.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":20,"chip_id":5}]})
-	ch5h.state.player_hp=100; ch5h.state.player_max_hp=300; ch5h._execute_player_skill(20,ch5h._skill_spec(20),ch5h.rules[0]); ck(ch5h.state.player_hp==212, "e2e chip5 heal +25")
+	ch5h.state.player_hp=100; ch5h.state.player_max_hp=300; ch5h._execute_player_skill(20,ch5h._skill_spec(20),ch5h.rules[0]); ck(ch5h.state.player_hp==182, "e2e chip5 heal +25")
 	var c4a = load("res://src/battle/battle_engine.gd").new(); c4a.start_battle({"enemy_id":1,"seed":1,"potentials":{4:1},"rules":[{"cond1":0,"skill_id":1}]})
 	c4a.state.player_crit=0; c4a.state.enemy_def=0; c4a.state.enemy_atk_buff_turns=2; var b4a=c4a.state.enemy_hp; c4a._execute_player_skill(1,c4a._skill_spec(1),c4a.rules[0]); var d4a=b4a-c4a.state.enemy_hp
 	var c4b = load("res://src/battle/battle_engine.gd").new(); c4b.start_battle({"enemy_id":1,"seed":1,"potentials":{4:1},"rules":[{"cond1":0,"skill_id":1}]})

@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+冰冷的石面透着微潮雾气，你从昏沉中睁开眼，映入视线的是一袭黑紫长发与垂落身侧的三柄太刀。
+千都世正立在你半步之外，指节轻按刀柄，闻声回眸，冷冽紫瞳中掠过一丝安稳。
+join chitose (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+chitose (soft): 「主公，您醒了。所幸脉息平稳，未曾受创。」
+
+你支撑着起身环顾四周，只见高耸的塔厅被灰白星雾合围，来时的石门已然化作无迹可寻的绝壁。
+update chitose (normal) center [move_time="0.35"]
+
+chitose (normal): 「妾身方才已查探过四方，退路彻底断绝，唯有向上攻略至二十层塔顶，方能寻得归去之途。」
+
+maou (serious): 「既无退路，那便一同杀上塔顶吧。」
+
+update chitose (talk) center [move_time="0.35"]
+
+chitose (talk): 「遵命。无论前路几何，妾身都会为主公开道。」
+
+话音未落，远端星雾骤然翻涌，数道星骸的畸形轮廓撕开寒气，裹挟锐响直扑而来。
+update chitose (serious) center [animation="Shake X" length="0.35"]
+
+chitose (serious): 「主公，请退至妾身身后观阵。」
+
+她足尖微错，一柄太刀应声出鞘，清冽水气自刃脊奔涌而起，在幽暗大厅中化作游龙般的森然水势。
+update chitose (serious) center [animation="Tada" length="0.5"]
+
+chitose (serious): 「区区星骸，也敢惊扰主公清静——水刃随锋，镜影破阵！」
+
+寒光与浪声交错的一瞬，她稳稳立在你身前，如一柄永不偏斜的利刃。
+leave chitose [animation="Fade Out" length="0.4"]

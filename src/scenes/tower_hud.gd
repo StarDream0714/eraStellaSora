@@ -189,8 +189,9 @@ func refresh() -> void:
 		for x in stats_box.get_children():
 			stats_box.remove_child(x)
 			x.queue_free()
-		var partner_lbl: HBoxContainer = _make_stat_item("account", UITheme.GOLD, "菈露", UITheme.GOLD)
+		var partner_lbl: HBoxContainer = _make_stat_item("account", UITheme.GOLD, c.current_partner_name(), UITheme.GOLD)
 		stats_box.add_child(partner_lbl)
+		stats_box.add_child(UIIcons.make_element_pill(c.data.partner_element(c.current_partner_id()), true))
 		stats_box.add_child(_make_stat_item("sword-cross", UITheme.RED, "攻 %d" % r.atk))
 		stats_box.add_child(_make_stat_item("shield", UITheme.CYAN, "防 %d" % r.def))
 		stats_box.add_child(_make_stat_item("flash", UITheme.GOLD, "速 %d" % r.spd))
@@ -200,4 +201,4 @@ func refresh() -> void:
 		stats_box.add_child(_make_stat_item("heart", Color("#E24C7A"), "好感 %d（LV%d）" % [r.favor, r.bond_lv], Color("#B52B5A")))
 
 	if stats_text_fallback != null:
-		stats_text_fallback.text = "菈露 ｜ 攻%d 防%d 速%d ｜ 暴击%d％ ｜ 能量上限%d ｜ 辉光币%d ｜ 好感%d LV%d" % [r.atk, r.def, r.spd, r.crit, GambitFormatter.effective_en_max(r), r.coins, r.favor, r.bond_lv]
+		stats_text_fallback.text = "%s ｜ 攻%d 防%d 速%d ｜ 暴击%d％ ｜ 能量上限%d ｜ 辉光币%d ｜ 好感%d LV%d" % [c.current_partner_name(), r.atk, r.def, r.spd, r.crit, GambitFormatter.effective_en_max(r), r.coins, r.favor, r.bond_lv]

@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_rain_pavilion" fade="0.6"]
+
+步出高塔的一瞬，久违的真实日光穿过薄云倾泻在水面，远处清流潺潺，连风声都带着草木初晴的暖意。
+微风轻拂起千都世黑紫色的长发与裙角，她立在水畔晴亭的檐影之下，却始终未曾松开与你十指相扣的手。
+join chitose (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+她微微仰首，望向澄明无垠的晴空，安静聆听着不再夹杂杀意的水声，眉眼一点点舒展开来。
+chitose (closed_eyes): 「高塔里的雨总是微寒的……原来真正回到晴空之下，阳光落在水面上，竟是这般令人安心的温度。」
+
+update chitose (happy) center [move_time="0.35"]
+
+chitose (happy): 「连听雨驿站檐下的风，此刻想来也该暖了几分。」
+
+maou (smile): 「既然已经回来了，接下来就按你折帖上写的，一处一处慢慢走吧。」
+
+千都世闻言回望向你，垂眸瞥见两人交握未分的掌心，指节不由轻轻回拢，紫瞳里泛起融融暖意。
+update chitose (blush_happy) center [move_time="0.35"]
+
+chitose (blush_happy): 「主公果然还记着那册拙劣的折帖……」
+
+update chitose (tender) center [animation="Heartbeat" length="0.5"]
+
+chitose (tender): 「从前妾身总以为，握刀之人注定要在奔波与征伐中度过余生；可如今站在您身旁，方觉安稳晨昏亦是值得守护之物。」
+
+她靠得近了些，发梢被晴风轻轻吹过你的肩头，声音清浅而真挚。
+update chitose (soft) center [move_time="0.35"]
+
+chitose (soft): 「往后不必再只为斩绝星骸而奔走——愿与主公慢慢走遍折帖上写下的每一处亭台，共听每一场春雨，同赏每一回冬雪。」
+
+水波潋滟间，她笑意澄澈如初，仿佛这人间万里风物，自此都有了一起回去的地方。
+leave chitose [animation="Fade Out" length="0.4"]

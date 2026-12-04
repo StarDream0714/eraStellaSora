@@ -65,6 +65,8 @@ static func evaluate(cond: int, arg: int, s: BattleState) -> bool:
 			return int(s.player_cd.get(sid, 0)) == 0 if ready == 1 else int(s.player_cd.get(sid, 0)) > 0
 		69: return s.player_energy >= mini(arg, s.player_en_max)
 		70: return s.player_energy < mini(arg, s.player_en_max)
+		71: return ElementSystem.matches_weakness(s.player_element, s.enemy_weaknesses)
+		72: return s.enemy_vuln_turns > 0 or s.enemy_soak_turns > 0 or s.enemy_burn_turns > 0
 	return false
 
 static func rule_matches(r: GambitRule, s: BattleState) -> bool:
@@ -126,7 +128,7 @@ static func check_conflict(c1: int, a1: int, c2: int, a2: int) -> String:
 	if c1 == 37 and c2 in [14, 39, 53, 54]: return "敌方无增益与持有增益互斥"
 	if c1 == 55 and c2 == 56: return "攻击指令状态互斥"
 	if c1 == 56 and c2 == 55: return "攻击指令状态互斥"
-	if (c1 == 12 and c2 == 43) or (c1 == 43 and c2 == 12): return "雷域状态互斥"
+	if (c1 == 12 and c2 == 43) or (c1 == 43 and c2 == 12): return "领域/召唤状态互斥"
 	if c1 == 40 and c2 == 58: return "主技能CD互斥"
 	if c1 == 41 and c2 == 59: return "辅技能CD互斥"
 	if c1 == 42 and c2 == 60: return "绝招CD互斥"

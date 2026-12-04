@@ -48,7 +48,7 @@ func _initialize()->void:
 	var steps=c.run.spirit_buy_counts.get("0",0); c.run.coins=5000; var rs=c.reset_shop(); ck(bool(rs.ok) and c.run.spirit_buy_counts.get("0",0)==steps,"reset keeps steps")
 	c.run.shop_reset_used=3; var rs2=c.reset_shop(); ck(not bool(rs2.ok),"reset limit4")
 	# campfire
-	c.run.hp=100; c.run.max_hp=300; c.run.phase="CAMPFIRE"; c.show_campfire(); c.campfire_action(1); ck(c.run.hp==250,"camp heal 50")
+	c.run.hp=100; c.run.max_hp=300; c.run.phase="CAMPFIRE"; c.show_campfire(); c.campfire_action(1); ck(c.run.hp==205,"camp heal 35%")
 	c.leave_shop(); ck(c.run.current_floor>before_floor,"leave shop advance")
 	# event
 	c.run.current_floor=2; c.run.phase="EVENT_ACTIVE"; c.tower.current_event_id=0; c.run.coins=0; c.show_event(); ck(c.page_root.get_child_count()>0,"event page")
@@ -96,7 +96,7 @@ func _initialize()->void:
 	var ld_extra: Variant = load("res://src/scenes/loot_draft_view.tscn").instantiate()
 	ld_extra.set("c", c)
 	ck(str(ld_extra.call("_title", 19))=="震荡破韧","extra draft title 19 real skill")
-	ck(str(ld_extra.call("_title", 13))=="破甲斩","extra draft title 13 real skill")
+	ck(str(ld_extra.call("_title", 13))=="破甲斩击","extra draft title 13 real skill")
 	ld_extra.free()
 	c.manual_draft_kind="chip"
 	var ld_chip: Variant = load("res://src/scenes/loot_draft_view.tscn").instantiate()
@@ -125,7 +125,7 @@ func _initialize()->void:
 	c.run.hp = c.run.max_hp
 	c.run.current_floor = 6
 	c.tower.begin_floor()
-	ck(c.run.phase == "BATTLE_PREP" and c.tower.current_enemy_id == 105, "6F boss prep")
+	ck(c.run.phase == "BATTLE_PREP" and c.tower.current_enemy_id in [105, 106, 107], "6F boss prep")
 	c.start_battle()
 	c.battle.state.player_spd = 99
 	c.battle.state.enemy_hp = 1
@@ -182,13 +182,13 @@ func _initialize()->void:
 	spop.queue_free()
 	# Batch 3 regression: reusable CompendiumView loads all three catalogs.
 	var comp_script = load("res://src/scenes/components/compendium_view.gd")
-	for pair in [["potentials", 28], ["skills", 12], ["chips", 7]]:
+	for pair in [["potentials", 28], ["skills", 18], ["chips", 14]]:
 		var comp = comp_script.new()
 		comp.setup(c, str(pair[0]))
 		ck(comp.item_count() == int(pair[1]), "compendium %s has %d entries" % [str(pair[0]), int(pair[1])])
 		ck(comp.items.size() == int(pair[1]), "compendium %s items loaded" % str(pair[0]))
 		comp.free()
-	# Batch 3 regression: BattleView command buttons stay tooltip-free and CD pills populate.
+	# Batch 3 / Element expansion regression: BattleView command buttons carry element synergy tooltips and CD pills populate.
 	c.run.hp = c.run.max_hp
 	c.run.phase = "BATTLE_PREP"
 	c.tower.current_enemy_id = 1
@@ -204,9 +204,9 @@ func _initialize()->void:
 			tip_ok = false
 		else:
 			for cb in cmd_arr:
-				if str(cb.tooltip_text) != "":
+				if not str(cb.tooltip_text).contains("属性协同"):
 					tip_ok = false
-		ck(tip_ok, "battle command buttons have empty tooltips")
+		ck(tip_ok, "battle command buttons show element synergy tooltips")
 		var cdrow = bview.get("player_cd_row")
 		ck(cdrow != null and cdrow.get_child_count() > 1, "battle player_cd_row has populated pills")
 	# Batch 3 regression: 6F BOSS victory must unlock bond LV1 and trigger bond_lv1.dtl.
@@ -216,7 +216,7 @@ func _initialize()->void:
 	c.run.bond_lv = 0
 	c.run.phase = "ROUTE_SELECT"
 	c.tower.begin_floor()
-	ck(c.run.phase == "BATTLE_PREP" and c.tower.current_enemy_id == 105, "bond boss prep")
+	ck(c.run.phase == "BATTLE_PREP" and c.tower.current_enemy_id in [105, 106, 107], "bond boss prep")
 	c.start_battle()
 	c.battle.state.player_spd = 99
 	c.battle.state.enemy_hp = 1
@@ -228,6 +228,7 @@ func _initialize()->void:
 	c.tower.meta.rift_visited = true
 	c.tower.meta.attempt_count = 1
 	c.tower.meta.truth_event_seen = false
+	c.run.mem_sealed = false
 	c._favor_story(["BOND_LV5"])
 	ck(DialogicStoryBridge.last_started_paths.size() == 2, "lv5 ng+ two timelines")
 	ck(DialogicStoryBridge.last_started_paths[0] == "res://story/partners/laru/bond_lv5.dtl", "lv5 ng+ bond_lv5 first")
@@ -242,6 +243,39 @@ func _initialize()->void:
 	ck(DialogicStoryBridge.last_started_paths[0] == "res://story/partners/laru/bond_lv5.dtl", "lv5 ng bond_lv5 only")
 	ck(not DialogicStoryBridge.last_started_paths.has("res://story/partners/laru/truth_deja_vu.dtl"), "lv5 ng no truth")
 	ck(not c.tower.meta.truth_event_seen, "lv5 ng no truth mark")
+	# Batch 3: 封存记忆馈赠（rift_visited + mem_sealed）满好感不触发 truth_deja_vu
+	c.tower.meta.seen_timelines.clear()
+	c.tower.meta.rift_visited = true
+	c.tower.meta.attempt_count = 2
+	c.tower.meta.truth_event_seen = false
+	c.run.mem_sealed = true
+	DialogicStoryBridge.last_started_paths.clear()
+	c._favor_story(["BOND_LV5"])
+	ck(DialogicStoryBridge.last_started_paths.size() == 1, "lv5 sealed one timeline")
+	ck(DialogicStoryBridge.last_started_paths[0] == "res://story/partners/laru/bond_lv5.dtl", "lv5 sealed bond_lv5 only")
+	ck(not DialogicStoryBridge.last_started_paths.has("res://story/partners/laru/truth_deja_vu.dtl"), "lv5 sealed no truth")
+	ck(not c.tower.meta.truth_event_seen, "lv5 sealed no truth mark")
+	c.run.mem_sealed = false
+	# TowerEngine：记忆馈赠规则加减伤仅在白色房间后携带时生效
+	var tw_mem := TowerEngine.new(c.data, RandomNumberGenerator.new())
+	tw_mem.start_new_run(1, 1)
+	tw_mem.meta = MetaProfile.new()
+	tw_mem.run.current_floor = 1
+	tw_mem.current_enemy_id = 1
+	tw_mem.meta.record_enemy_met(1)
+	tw_mem.meta.unlock_all_enemy_rules(1, 2)
+	tw_mem.run.mem_sealed = false
+	tw_mem.run.phase = "BATTLE_PREP"
+	tw_mem.start_battle()
+	ck(tw_mem.battle_engine.modifiers.memory_bonus() == 0, "first explore memory bonus 0 despite rules")
+	tw_mem.meta.rift_visited = true
+	tw_mem.run.phase = "BATTLE_PREP"
+	tw_mem.start_battle()
+	ck(tw_mem.battle_engine.modifiers.memory_bonus() > 0, "white room carry memory bonus > 0")
+	tw_mem.run.mem_sealed = true
+	tw_mem.run.phase = "BATTLE_PREP"
+	tw_mem.start_battle()
+	ck(tw_mem.battle_engine.modifiers.memory_bonus() == 0, "sealed memory bonus 0")
 	# Batch A: 羁绊剧情结束/跳过后弹出羁绊 LV 奖励结算卡
 	c.tower.meta.attempt_count = 0
 	c.tower.meta.seen_timelines.clear()

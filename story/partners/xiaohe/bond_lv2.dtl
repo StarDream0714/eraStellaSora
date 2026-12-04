@@ -1,0 +1,36 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_troupe_room" fade="0.6"]
+
+推开中层一扇不起眼的木门，屋内竟意外地像极了菲莱城外花令旅团的旧宿舍——木桌、暖灯、堆着软枕的矮床，连空气里都透着让人卸下防备的安稳气息。
+join xiaohe (excited) center [animation="Fade In Up" length="0.4" wait="true"]
+
+小禾一进屋便欢呼着扑向木桌，从针线包里摸出针线补了两针，不一会儿便眉飞色舞地举起一只巴掌大的企鹅小挂件凑到你眼前。
+xiaohe (excited): 「{master_name}，快看快看！趁刚才喘气的工夫，我把这只迷你企鹅的蝴蝶结缝好啦，挂在你的腰带上肯定超——」
+
+她兴冲冲递过挂件，指尖刚要碰到你伸出的手，整个人却像被按了暂停键一样猛地顿住。你的手背和指节上，一道被星骸碎甲划开的细长红痕正隐隐渗着血丝。
+update xiaohe (shock) center [animation="Shake X" length="0.35"]
+
+xiaohe (shock): 「……你手怎么伤成这样了？刚才挡那一下的时候蹭到的？为什么不早说啊！」
+
+平日里那副爱闹爱偷懒的「仙人」气场瞬间散得一干二净。她轻轻拉住你的手腕，眉尖微蹙，紫瞳里的专注与锐利，让你一下子想起那个曾在危局中护住整个旅团的前任团长。
+update xiaohe (serious) left [move_time="0.35"]
+
+xiaohe (serious): 「坐好，不准抽手。小伤拖久了感染发炎，在塔里可是会要命的——枫姐平时念叨归念叨，这些保命的规矩我可一直记着呢。」
+
+她翻开针线包最里侧的暗格，取出收得整整齐齐的洁净纱布、清创棉片和小药瓶。明明平时捏针穿线灵巧无比，给你的伤口涂药时，她的指尖却因为放得太轻而透出几分难得的笨拙与小心。
+update xiaohe (worried) center [move_time="0.35"]
+
+xiaohe (worried): 「疼的话就哼一声哦……我尽量轻一点。下次不许只顾着护着我，把自己往碎甲堆里送了，听见没有？」
+
+药膏微凉，她的呼吸轻轻拂过你的手背。纱布绕了一圈又一圈，最后在她指尖打出一个端正又牢靠的小结，松紧恰到好处，丝毫不碍活动。
+maou (normal): 「包扎手艺比抓娃娃还稳。谢谢你，小禾。」
+
+update xiaohe (soft) right [animation="Heartbeat" length="0.5"]
+
+xiaohe (soft): 「哼，那是当然……不过你可别以为光口头道谢就能蒙混过关。」
+
+她低头收好针线包，犹豫了一瞬，又摸出藏在最底层的铁皮袋，把里面自己最舍不得吃的香草夹心小饼干一股脑全倒进了你的掌心。
+update xiaohe (shy) center [animation="Tada" length="0.5"]
+
+xiaohe (shy): 「全给你了！不许还回来……补充糖分伤口好得快，要是敢留疤，小禾大人可不会饶过你的！」
+
+leave xiaohe [animation="Fade Out" length="0.4"]

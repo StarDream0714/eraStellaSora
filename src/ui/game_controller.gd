@@ -28,6 +28,7 @@ var current_battle_view: Node = null
 var bgm: BgmManager
 var pending_master_name: String = "魔王"
 var pending_master_gender: String = "male"
+var pending_partner_id: String = "laru"
 
 func _ready() -> void:
 	data = EraDataRegistry.new()
@@ -68,8 +69,17 @@ func clear_page() -> void:
 	current_battle_view = null
 
 
-## 统一 Dialogic 演出上下文：魔王名/性别 + 搭档名。
-func _dialogic_ctx() -> Dictionary:
+## 统一 Dialogic 演出上下文：魔王名/性别 + 当前搭档名。
+func current_partner_id() -> String:
+	if run != null and run.partner_id != "":
+		return run.partner_id
+	return pending_partner_id if pending_partner_id != "" else "laru"
+
+func current_partner_name() -> String:
+	return data.partner_name(current_partner_id())
+
+func _dialogic_ctx(partner_id_override: String = "") -> Dictionary:
+	var pid: String = partner_id_override if partner_id_override != "" else current_partner_id()
 	var mname: String = pending_master_name
 	var mgender: String = pending_master_gender
 	if run != null:
@@ -78,7 +88,8 @@ func _dialogic_ctx() -> Dictionary:
 	elif meta != null:
 		if str(meta.master_name) != "": mname = str(meta.master_name)
 		if str(meta.master_gender) != "": mgender = str(meta.master_gender)
-	return {"master_name": mname, "master_gender": mgender, "partner_name": "菈露"}
+	return {"master_name": mname, "master_gender": mgender, "partner_name": data.partner_name(pid), "partner_id": pid}
+
 
 func show_page(scene_path: String, setup: Callable = Callable()) -> Node:
 	clear_page()
@@ -132,8 +143,11 @@ func confirm_maou_setup(gender: String, custom_name: String) -> void:
 	show_partner_select()
 
 func show_partner_select() -> void:
-	play_bgm("partner_laru")
+	if pending_partner_id == "":
+		pending_partner_id = "laru"
+	play_bgm("partner_%s" % pending_partner_id)
 	show_page("res://src/scenes/partner_select.tscn", func(n): n.setup(self))
+
 
 func show_employee_select() -> void:
 	play_bgm("title")
@@ -141,11 +155,16 @@ func show_employee_select() -> void:
 
 func start_new_game(employee_id: int) -> void:
 	var is_fresh_new_game := not departing
+	var prev_partner_id: String = run.partner_id if run != null else ""
+	if pending_partner_id == "":
+		pending_partner_id = "laru"
 	if not departing:
 		meta = save_manager.create_new_game_profile(0)
 	tower = TowerEngine.new(data, RandomNumberGenerator.new())
-	tower.start_new_run(employee_id, randi())
+	tower.start_new_run(employee_id, randi(), pending_partner_id)
 	tower.meta = meta
+	if meta != null:
+		meta.last_partner_id = pending_partner_id
 	if departing:
 		tower.run.master_name = meta.master_name
 		tower.run.master_gender = meta.master_gender
@@ -157,17 +176,24 @@ func start_new_game(employee_id: int) -> void:
 		tower.meta.master_gender = pending_master_gender
 	run = tower.run; battle = tower.battle_engine
 	tower.begin_floor()
+	var intro_path: String = story.get_partner_timeline(pending_partner_id, "intro")
+	if intro_path == "":
+		intro_path = "res://story/partners/%s/intro.dtl" % pending_partner_id
 	if is_fresh_new_game:
 		play_bgm("story_opening")
 		show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
 		_play_story_timelines(
-			["res://story/common/opening.dtl", "res://story/partners/laru/intro.dtl"],
+			["res://story/common/opening.dtl", intro_path],
 			func() -> void: sync_scene_bgm(),
 			true
 		)
 	else:
 		show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
-		sync_scene_bgm()
+		if pending_partner_id != prev_partner_id and meta != null and not meta.has_seen_timeline(intro_path):
+			play_bgm("story_opening")
+			_play_story_timelines([intro_path], func() -> void: sync_scene_bgm(), true)
+		else:
+			sync_scene_bgm()
 
 
 func continue_floor() -> void:
@@ -379,6 +405,7 @@ func _favor_story(events: Array, _title: String = "羁绊解锁") -> void:
 	var ev_copy: Array = events.duplicate()
 	if tower != null:
 		tower.last_favor_events.clear()
+	var pid: String = current_partner_id()
 	var seq: Array[String] = []
 	var bond_lvs: Array[int] = []
 	for ev in ev_copy:
@@ -386,12 +413,18 @@ func _favor_story(events: Array, _title: String = "羁绊解锁") -> void:
 		if not key.begins_with("BOND_LV"):
 			continue
 		var lv := int(key.replace("BOND_LV", ""))
-		seq.append("res://story/partners/laru/bond_lv%d.dtl" % lv)
+		var bond_path: String = story.get_partner_timeline(pid, "bond_lv%d" % lv)
+		if bond_path == "":
+			bond_path = "res://story/partners/%s/bond_lv%d.dtl" % [pid, lv]
+		seq.append(bond_path)
 		if not bond_lvs.has(lv):
 			bond_lvs.append(lv)
-		if lv == 5 and meta != null and tower != null and (meta.attempt_count >= 1 or meta.rift_visited) and not meta.truth_event_seen:
-			tower.white_room.mark_truth(meta)
-			seq.append("res://story/partners/laru/truth_deja_vu.dtl")
+		if lv == 5 and meta != null and tower != null and run != null and WhiteRoomSystem.can_trigger_truth_deja_vu(run, meta, pid):
+			tower.white_room.mark_truth(meta, pid)
+			var truth_path: String = story.get_partner_timeline(pid, "truth_deja_vu")
+			if truth_path == "":
+				truth_path = "res://story/partners/%s/truth_deja_vu.dtl" % pid
+			seq.append(truth_path)
 	if not seq.is_empty():
 		var on_story_done := func() -> void:
 			show_bond_reward_overlay(bond_lvs)
@@ -404,6 +437,7 @@ func _favor_story(events: Array, _title: String = "羁绊解锁") -> void:
 	if not lines.is_empty():
 		show_story(lines, _title)
 
+
 func show_white_room() -> void:
 	play_bgm("white_room")
 	show_page("res://src/scenes/white_room_view.tscn", func(n): n.setup(self))
@@ -412,8 +446,12 @@ func finish_run() -> void:
 	if tower == null: return
 	if tower.run.phase=="RUN_VICTORY" and not tower.last_ending.is_empty():
 		var tl_key := str(tower.last_ending.get("story_timeline", "ending_01_normal"))
+		var pid := current_partner_id()
+		var tl_path: String = story.get_partner_timeline(pid, tl_key)
+		if tl_path == "":
+			tl_path = "res://story/partners/%s/%s.dtl" % [pid, tl_key]
 		_play_story_timelines(
-			["res://story/partners/laru/%s.dtl" % tl_key],
+			[tl_path],
 			func() -> void: _after_run_end(),
 			true
 		)
@@ -581,35 +619,43 @@ func _show_seen_story_skip_overlay(paths: Array[String], seen_paths: Array[Strin
 	btns.add_child(watch_btn)
 
 
-## 已阅剧情中文标题映射：覆盖开场、羁绊、真相、员工三幕与三大结局。
+## 已阅剧情中文标题映射：覆盖开场、搭档羁绊/真相/结局、员工三幕。
 func _timeline_title(path: String) -> String:
 	var key := path.get_file().get_basename()
-	var titles := {
-		"opening": "序章 · 星塔启程",
-		"intro": "初遇 · 菈露",
-		"bond_lv1": "羁绊 LV1",
-		"bond_lv2": "羁绊 LV2",
-		"bond_lv3": "羁绊 LV3",
-		"bond_lv4": "羁绊 LV4",
-		"bond_lv5": "羁绊 LV5",
-		"truth_deja_vu": "特别事件 · 既视感的彼端",
-		"betty_ch1": "贝缇丽 · 第1章",
-		"betty_ch2": "贝缇丽 · 第2章",
-		"betty_ch3": "贝缇丽 · 第3章",
-		"portia_ch1": "波西亚 · 第1章",
-		"portia_ch2": "波西亚 · 第2章",
-		"portia_ch3": "波西亚 · 第3章",
-		"perna_ch1": "珀尔娜 · 第1章",
-		"perna_ch2": "珀尔娜 · 第2章",
-		"perna_ch3": "珀尔娜 · 第3章",
-		"vega_ch1": "维嘉尔 · 第1章",
-		"vega_ch2": "维嘉尔 · 第2章",
-		"vega_ch3": "维嘉尔 · 第3章",
-		"ending_01_normal": "结局 · 塔顶的风",
-		"ending_02_true": "结局 · 一起回去的地方",
-		"ending_03_special": "结局 · 未曾坠落的星轨",
-	}
-	return str(titles.get(key, key))
+	var pid: String = ""
+	var marker := "/story/partners/"
+	var marker_index := path.find(marker)
+	if marker_index >= 0:
+		var rest := path.substr(marker_index + marker.length())
+		var slash_index := rest.find("/")
+		if slash_index > 0:
+			pid = rest.substr(0, slash_index)
+	var pname: String = data.partner_name(pid) if pid != "" else ""
+	var partner_suffix: String = " · %s" % pname if pname != "" else ""
+	match key:
+		"opening": return "序章 · 星塔启程"
+		"intro": return "初遇 · %s" % pname
+		"truth_deja_vu": return "既视感的真相 · %s" % pname
+		"ending_01_normal": return "结局 · 塔顶的风" + partner_suffix
+		"ending_02_true": return "结局 · 一起回去的地方" + partner_suffix
+		"ending_03_special": return "结局 · 未曾坠落的星轨" + partner_suffix
+		"betty_ch1": return "贝缇丽 · 第1章"
+		"betty_ch2": return "贝缇丽 · 第2章"
+		"betty_ch3": return "贝缇丽 · 第3章"
+		"portia_ch1": return "波西亚 · 第1章"
+		"portia_ch2": return "波西亚 · 第2章"
+		"portia_ch3": return "波西亚 · 第3章"
+		"perna_ch1": return "珀尔娜 · 第1章"
+		"perna_ch2": return "珀尔娜 · 第2章"
+		"perna_ch3": return "珀尔娜 · 第3章"
+		"vega_ch1": return "维嘉尔 · 第1章"
+		"vega_ch2": return "维嘉尔 · 第2章"
+		"vega_ch3": return "维嘉尔 · 第3章"
+	if key.begins_with("bond_lv"):
+		var lv := int(key.replace("bond_lv", ""))
+		return "羁绊 LV%d · %s" % [lv, pname]
+	return key
+
 
 func _after_run_end() -> void:
 	tower.enter_white_room(); run=tower.run; meta=tower.meta
@@ -622,7 +668,9 @@ func white_toggle() -> void:
 func white_depart() -> void:
 	tower.white_room.prepare_departure(run,tower.meta)
 	depart_coins=run.coins; depart_sealed=run.mem_sealed; departing=true
-	show_employee_select()
+	pending_partner_id = current_partner_id()
+	show_partner_select()
+
 
 func show_gallery() -> void:
 	show_page("res://src/scenes/gallery_view.tscn", func(n): n.setup(self))
@@ -674,19 +722,21 @@ func show_skill_picker(ri: int) -> void:
 func show_chip_mount(ri:int) -> void:
 	open_modal("res://src/scenes/components/chip_mount_popup.tscn","秘纹装配",Vector2(960,600),func(n): n.setup(self,ri),false)
 
-func show_condition_picker(ri:int, second:bool) -> void:
+func show_condition_picker(ri:int, second:bool, initial_cat:int = -1) -> void:
 	open_modal("res://src/scenes/components/condition_picker_popup.tscn","选择条件",Vector2(900,600),func(n):
 		n.setup(self,ri,second,func(cid,arg):
 			if _needs_arg(cid):
 				close_modal(); show_arg_picker(ri,second,cid)
 			else:
-				_apply_condition(ri,second,cid,0); close_modal()), false)
+				_apply_condition(ri,second,cid,0); close_modal(), initial_cat), false)
 
 func show_arg_picker(ri:int, second:bool, cid:int) -> void:
 	var lo=1; var hi=99
 	if cid==33 or cid==34: hi=100
 	elif cid==10: lo=2; hi=20
-	elif cid==13: hi=5
+	elif cid==13:
+		var mechanic: Dictionary = data.partner_by_id(current_partner_id()).get("mechanic", {}) as Dictionary
+		hi = int(mechanic.get("stack_max", 5))
 	elif cid==69 or cid==70: hi=GambitFormatter.effective_en_max(run)
 	open_modal("res://src/scenes/components/arg_picker_popup.tscn","设定数值",Vector2(660,480),func(n): n.setup(self,cid,lo,hi,func(v):
 		_apply_condition(ri,second,cid,v); close_modal()))

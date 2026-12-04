@@ -42,8 +42,8 @@ func _initialize()->void:
 	ck(ap.submit_text("35") and ap.submitted==35,"arg custom 35")
 	var ap2=load("res://src/scenes/components/arg_picker_popup.tscn").instantiate(); c.page_root.add_child(ap2); ap2.setup(c,1,1,99,func(v): got=v); ck(ap2.submit_text("73") and ap2.submitted==73,"arg 73")
 	# effective enmax
-	var rr=RunState.create(1,1); rr.potentials["11"]=1; ck(GambitFormatter.effective_en_max(rr)==150,"enmax 150")
-	ck(GambitFormatter.condition_text(c.data,rr,69,170).contains("当前上限150"),"enmax text clamp")
+	var rr=RunState.create(1,1); rr.potentials["11"]=1; ck(GambitFormatter.effective_en_max(rr)==145,"enmax 145")
+	ck(GambitFormatter.condition_text(c.data,rr,69,170).contains("当前上限145"),"enmax text clamp")
 	# chip
 	c.run.chips["6"]=1
 	var cm=load("res://src/scenes/components/chip_mount_popup.tscn").instantiate(); c.page_root.add_child(cm); cm.setup(c,0)
@@ -58,6 +58,37 @@ func _initialize()->void:
 	ck(c.run.gambit_rules[0].chip_id==6 and c.run.gambit_rules[1].chip_id==6,"batch chip both mounted")
 	cmb.unmount_all()
 	ck(c.run.gambit_rules[0].chip_id==0 and c.run.gambit_rules[1].chip_id==0,"batch chip unmount all")
+	# 回归：切换当前搭档为小禾后，秘纹总览与右侧行动技能必须使用小禾技能名。
+	var saved_partner: String = c.run.partner_id
+	var saved_pending: String = c.pending_partner_id
+	var saved_skills: Array[int] = []
+	for gr in c.run.gambit_rules:
+		saved_skills.append(int(gr.skill_id))
+	c.run.partner_id = "xiaohe"
+	c.pending_partner_id = "xiaohe"
+	var xiaohe_skill_order: Array[int] = [0, 1, 2, 3, 0, 1, 2, 3]
+	for i in range(c.run.gambit_rules.size()):
+		c.run.gambit_rules[i].skill_id = xiaohe_skill_order[i % xiaohe_skill_order.size()]
+	var cmx = load("res://src/scenes/components/chip_mount_popup.tscn").instantiate(); c.page_root.add_child(cmx); cmx.setup(c,0)
+	var cmx_rule_text := ""
+	for btn in cmx.find_children("*", "Button", true, false):
+		var bt := str((btn as Button).text)
+		if bt.contains("｜"):
+			cmx_rule_text += bt + "\n"
+	ck(cmx_rule_text.contains("心花连射") and cmx_rule_text.contains("企鹅出击") and cmx_rule_text.contains("星梦大回旋"), "xiaohe chip popup rule list shows partner skills")
+	var cmx_action_text := ""
+	for lbl in cmx.find_children("*", "Label", true, false):
+		var lt := str((lbl as Label).text)
+		if lt.begins_with("行动技能："):
+			cmx_action_text = lt
+	ck(cmx_action_text.contains("心花连射"), "xiaohe chip popup action skill uses partner skill")
+	var cmx_all_text := _all_text(cmx)
+	ck(not cmx_all_text.contains("疾雷落枪") and not cmx_all_text.contains("雷霆枪舞"), "xiaohe chip popup excludes laru skills")
+	cmx.queue_free()
+	c.run.partner_id = saved_partner
+	c.pending_partner_id = saved_pending
+	for i in range(c.run.gambit_rules.size()):
+		c.run.gambit_rules[i].skill_id = saved_skills[i]
 	# skill
 	c.run.unlocked_extra_skills=[18]; var sc=load("res://src/scenes/skill_config_view.tscn").instantiate(); c.page_root.add_child(sc); sc.setup(c)
 	ck(sc.equip(18),"equip extra18"); ck(not sc.equip(18),"duplicate extra18")
@@ -81,6 +112,20 @@ func _initialize()->void:
 	ck(cp.get_child_count()==1,"condition no stacking root")
 	var cat4_buttons:=_condition_button_count(cp)
 	ck(cat4_buttons==10 and cat4_buttons!=cat3_buttons+6,"condition pane replaced not stacked")
+	# 响应条件入口：第一条件存在 ResponseCategoryBtn + 切到类别 7 显示 ResponseMechanismBanner
+	var cp_first=load("res://src/scenes/components/condition_picker_popup.tscn").instantiate(); c.page_root.add_child(cp_first); cp_first.setup(c,0,false,func(a,b): pass)
+	ck(cp_first.find_child("ResponseCategoryBtn", true, false) != null, "first condition has ResponseCategoryBtn")
+	cp_first.choose_category(7)
+	ck(cp_first.selected_cat==7, "response category selected")
+	ck(cp_first.find_child("ResponseMechanismBanner", true, false) != null, "response banner present")
+	# 第二条件不存在 ResponseCategoryBtn
+	var cp_second=load("res://src/scenes/components/condition_picker_popup.tscn").instantiate(); c.page_root.add_child(cp_second); cp_second.setup(c,0,true,func(a,b): pass)
+	ck(cp_second.find_child("ResponseCategoryBtn", true, false) == null, "second condition no ResponseCategoryBtn")
+	# setup initial_cat=7 直达响应条件
+	var cp7=load("res://src/scenes/components/condition_picker_popup.tscn").instantiate(); c.page_root.add_child(cp7); cp7.setup(c,0,false,func(a,b): pass,7)
+	ck(cp7.selected_cat==7, "setup initial_cat 7 selects response")
+	# GambitEditorView 存在 QuickResponseCondBtn
+	ck(ed.find_child("QuickResponseCondBtn", true, false) != null, "gambit editor has QuickResponseCondBtn")
 	# sync prep
 	c.show_gambit_editor(); ck(c.page_root.get_child_count()>0,"editor page")
 	c.open_prep(); ck(c.page_root.get_child_count()>0,"back prep")
@@ -147,6 +192,14 @@ func _initialize()->void:
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_GAMBIT_PASS"); quit(0)
 	else: print("UI_GAMBIT_FAIL"); quit(1)
+
+func _all_text(root: Node) -> String:
+	var parts: Array[String] = []
+	for lbl in root.find_children("*", "Label", true, false):
+		parts.append(str((lbl as Label).text))
+	for btn in root.find_children("*", "Button", true, false):
+		parts.append(str((btn as Button).text))
+	return "\n".join(parts)
 
 func _has_label_text(root: Node, needle: String) -> bool:
 	if root == null:

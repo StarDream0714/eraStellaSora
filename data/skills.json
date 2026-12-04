@@ -38,17 +38,17 @@
   {
     "id": 2,
     "name": "天雷地涌",
-    "desc": "50％×4 段；能量 +60。",
+    "desc": "55％×4 段；能量 +60。",
     "kind": "sub",
     "cd": 3,
     "hits": 4,
     "hit_multipliers": [
-      50,
-      50,
-      50,
-      50
+      55,
+      55,
+      55,
+      55
     ],
-    "multiplier": 200,
+    "multiplier": 220,
     "energy_gain": 60,
     "is_attack": true,
     "ignore_def_pct": 0,
@@ -77,15 +77,15 @@
   },
   {
     "id": 13,
-    "name": "破甲斩",
-    "desc": "180％ 主要伤害；无视 60％ 防御；回复 15 能量。",
+    "name": "破甲斩击",
+    "desc": "190％伤害；无视60％防御；回复15能量。",
     "kind": "extra",
-    "cd": 5,
+    "cd": 4,
     "hits": 1,
     "hit_multipliers": [
-      180
+      190
     ],
-    "multiplier": 180,
+    "multiplier": 190,
     "energy_gain": 15,
     "is_attack": true,
     "ignore_def_pct": 60,
@@ -97,9 +97,9 @@
   {
     "id": 14,
     "name": "过载充能",
-    "desc": "回复 55 能量；自带主技能与辅技能当前 CD -1，最低 0。",
+    "desc": "回复55能量；自带主技能与辅技能当前CD-1（最低0）。",
     "kind": "extra",
-    "cd": 7,
+    "cd": 6,
     "hits": 0,
     "hit_multipliers": [],
     "multiplier": 0,
@@ -212,7 +212,7 @@
   {
     "id": 20,
     "name": "应急处置",
-    "desc": "回复30％最大HP与30能量。",
+    "desc": "回复22％最大HP与30能量。",
     "kind": "extra",
     "cd": 99,
     "hits": 0,
@@ -223,7 +223,131 @@
     "ignore_def_pct": 0,
     "element": 0,
     "effects": {
-      "heal_pct_max_hp": 30
+      "heal_pct_max_hp": 22
+    }
+  },
+  {
+    "id": 21,
+    "name": "弱点狙击",
+    "desc": "160％伤害；无视30％防御；回复15能量；若敌方弱点匹配我方属性，额外削减20韧性且本次最终伤害+35％。",
+    "kind": "extra",
+    "cd": 3,
+    "hits": 1,
+    "hit_multipliers": [
+      160
+    ],
+    "multiplier": 160,
+    "energy_gain": 15,
+    "is_attack": true,
+    "ignore_def_pct": 30,
+    "element": 0,
+    "effects": {
+      "pierce_def_pct": 30,
+      "weakness_toughness_damage": 20,
+      "weakness_final_amp_pct": 35
+    }
+  },
+  {
+    "id": 22,
+    "name": "蚀痕连刺",
+    "desc": "55％×4段（共220％）；回复20能量；命中施加2回合15％易伤。",
+    "kind": "extra",
+    "cd": 3,
+    "hits": 4,
+    "hit_multipliers": [
+      55,
+      55,
+      55,
+      55
+    ],
+    "multiplier": 220,
+    "energy_gain": 20,
+    "is_attack": true,
+    "ignore_def_pct": 0,
+    "element": 0,
+    "effects": {
+      "apply_vuln_pct": 15,
+      "apply_vuln_turns": 2
+    }
+  },
+  {
+    "id": 23,
+    "name": "律动回响",
+    "desc": "回复30能量并获得15％最大HP护盾；若当前存在领域/召唤场，将其持续回合+1（上限5）。",
+    "kind": "extra",
+    "cd": 4,
+    "hits": 0,
+    "hit_multipliers": [],
+    "multiplier": 0,
+    "energy_gain": 30,
+    "is_attack": false,
+    "ignore_def_pct": 0,
+    "element": 0,
+    "effects": {
+      "shield_pct_max_hp": 15,
+      "field_extend_turns": 1,
+      "field_extend_cap": 5
+    }
+  },
+  {
+    "id": 24,
+    "name": "炽焰烙印",
+    "desc": "140％伤害；回复15能量；对敌方施加3回合【灼烧】与2回合15％【易伤】。",
+    "kind": "extra",
+    "cd": 4,
+    "hits": 1,
+    "hit_multipliers": [
+      140
+    ],
+    "multiplier": 140,
+    "energy_gain": 15,
+    "is_attack": true,
+    "ignore_def_pct": 0,
+    "element": 0,
+    "effects": {
+      "apply_burn_turns": 3,
+      "apply_vuln_pct": 15,
+      "apply_vuln_turns": 2
+    }
+  },
+  {
+    "id": 25,
+    "name": "迅捷步法",
+    "desc": "2回合内自身速度+5、攻击+20％，并使全部其他冷却中技能CD-1。",
+    "kind": "extra",
+    "cd": 4,
+    "hits": 0,
+    "hit_multipliers": [],
+    "multiplier": 0,
+    "energy_gain": 0,
+    "is_attack": false,
+    "ignore_def_pct": 0,
+    "element": 0,
+    "effects": {
+      "self_spd_add": 5,
+      "self_atk_pct": 20,
+      "self_buff_turns": 2,
+      "cd_reduce_all_others": 1
+    }
+  },
+  {
+    "id": 26,
+    "name": "破势终结",
+    "desc": "260％伤害；回复10能量；若敌方处于失衡或持有易伤/水浸/灼烧，本次最终伤害+45％并回复6％最大HP。",
+    "kind": "extra",
+    "cd": 5,
+    "hits": 1,
+    "hit_multipliers": [
+      260
+    ],
+    "multiplier": 260,
+    "energy_gain": 10,
+    "is_attack": true,
+    "ignore_def_pct": 0,
+    "element": 0,
+    "effects": {
+      "execute_final_amp_pct": 45,
+      "execute_heal_pct_max_hp": 6
     }
   }
 ]

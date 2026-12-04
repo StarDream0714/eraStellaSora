@@ -1,6 +1,6 @@
 {
-  "source": "D:\\Galgame\\星塔旅人\\03_era\\eraStellaSora",
-  "version": "0.9.2",
+  "source": "eraStellaSora",
+  "version": "0.9.5",
   "generated_by": "tools/import_era.py",
   "source_sha256": {
     "ERB/AUDIO_STUB.ERB": "44caada0aa8179d2455915d1c1e52ad98b5e9bee68e21a54c20ee3fdb915f71e",
@@ -76,19 +76,19 @@
     "erb_functions": 580,
     "texts": 1506,
     "flags": 75,
-    "skills": 12,
+    "skills": 18,
     "potentials": 28,
-    "enemies": 24,
+    "enemies": 30,
     "events": 12,
-    "actions": 52,
+    "actions": 76,
     "csv_files": 20,
     "kojo_functions": 56,
-    "chips": 7,
+    "chips": 14,
     "commands": 3,
     "responses": 8,
     "milestones": 5,
     "employee_events": 4,
-    "tutorial_chapters": 7,
-    "tutorial_paragraphs": 57
+    "tutorial_chapters": 6,
+    "tutorial_paragraphs": 31
   }
 }

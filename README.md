@@ -1,44 +1,45 @@
 # eraStellaSora
 
-《星塔旅人》eraBasic 原作迁移到 **Godot 4.7.2 Mono** 的同人重制工程。
+基于《星塔旅人》同人世界观打造的策略爬塔 × 战术规则 × Galgame 视觉小说演出游戏，使用 **Godot 4.7.2 Mono** 与强类型 GDScript 开发。
 
-## 当前状态
+## 核心玩法与特色（v0.9.5）
 
-- 主流程：标题 → 20 层星塔 → 路线 → 战斗准备 → 战斗 → 战利品 → 白色房间 → 结局
-- 系统：战术规则、技能/潜能/秘纹、羁绊、员工事件、商店、图鉴、教程、存档
-- 数据驱动：`data/*.json`，由 `EraDataRegistry` 统一加载
-- 全业务使用强类型 GDScript；战斗/逻辑层不依赖 UI 节点或 `await`
-- 自动化测试：`tests/*.gd`（SceneTree 脚本）
+- **5 位星塔搭档**：菈露（光）、焦糖（暗）、千都世（水）、夏花（风）、小禾（地），每位搭档拥有独立技能组、核心机制、12 项专属核心潜能、立绘/表情差分、专属 BGM 与 10 章 Dialogic 2 视觉小说演出剧情。
+- **4 位同行星塔员工**：贝缇丽、波西亚、珀尔娜、维嘉尔，各自提供独特常驻潜能、三章剧情与第 3 章解锁绝技。
+- **20 层三幕星塔与多变体首领**：三幕共 9 位机制各异的首领变体，涵盖常规战、精英战、商店、营火、随机事件、白色房间「记忆馈赠」与多结局分支。
+- **六属性协同 & 战术规则系统**：光 / 暗 / 水 / 火 / 地 / 风六属性弱点削韧、破韧共鸣与魔王指令属性协同；8 槽位可视化战术规则编辑器，支持响应条件触发、14 枚秘纹与 14 个额外技能自由构筑。
+- **完整系统**：图鉴与全结局条件速查、羁绊里程碑、画廊回看、交互教程、多槽位 JSON 存档。
 
-## 运行
+## 快速游玩
 
-1. 安装 Godot 4.7.2 Mono（.NET 版）
-2. 用编辑器打开本目录，或：
+前往 [Releases](https://github.com/StarDream0714/eraStellaSora/releases) 下载对应版本的 Windows 压缩包，解压后运行 `eraStellaSora.exe` 即可游玩。
+
+## 从源码运行
+
+1. 安装 **Godot 4.7.2 Mono**（或同版本标准版）
+2. 克隆本仓库并在 Godot 中打开 `project.godot`，或通过命令行启动：
 
 ```powershell
-godot --path . 
+godot --path .
 ```
 
 主场景：`res://src/scenes/main.tscn`
 
-## 测试
+## 自动化测试
 
 ```powershell
-python tools/validate_import.py
-godot --headless --path . --script res://tests/test_battle.gd
-godot --headless --path . --script res://tests/test_ui_tower_flow.gd
+godot --headless --path . -s res://tests/test_battle.gd
+godot --headless --path . -s res://tests/test_partners_mechanics.gd
+godot --headless --path . -s res://tests/test_elements_expansion.gd
+godot --headless --path . -s res://tests/test_ui_tower_flow.gd
 ```
 
-## 目录
+## 目录结构
 
-- `src/`：核心逻辑、战斗、塔、UI
-- `data/`：技能、潜能、敌人、事件、商店等 JSON
-- `assets/`：主题与美术资源
-- `tests/`：无头自动化测试
-- `docs/`：迁移清单与设计记录
-- `addons/`：Dialogic / LimboAI 保留但禁用
-
-## 说明
-
-- 原作 eraBasic 源码仅作只读参考，不包含在本仓库中
-- 第三方插件 Dialogic / LimboAI 保持禁用；LimboAI 原生二进制不纳入版本库
+- `src/`：核心数据模型、战斗引擎、爬塔系统、UI 场景与控制器
+- `data/`：搭档、技能、潜能、秘纹、敌人、事件、商店、教程等数据表
+- `story/`：Dialogic 2 角色卡（`.dch`）、剧情时间轴（`.dtl`）与演出样式
+- `assets/`：立绘、差分、背景、图标、音频与主题资源
+- `theme_assist/`：全局 UI 主题资源
+- `addons/`：运行依赖插件（Dialogic、Sound Manager、Icons Fonts、Theme Assist）
+- `tests/`：无头自动化回归测试脚本

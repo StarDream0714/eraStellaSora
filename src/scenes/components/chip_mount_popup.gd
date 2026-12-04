@@ -41,7 +41,7 @@ func _rule_text(i: int) -> String:
 			if int(ch.id) == rule.chip_id:
 				chip_text = "%s ｜ %s" % [str(ch.name), str(ch.short_desc)]
 				break
-	return "%d. %s ｜ %s" % [i + 1, GambitFormatter.skill_label(c.data, rule.skill_id), chip_text]
+	return "%d. %s ｜ %s" % [i + 1, GambitFormatter.skill_label(c.data, rule.skill_id, c.current_partner_id()), chip_text]
 
 func _build() -> void:
 	_clear_children(self)
@@ -137,7 +137,7 @@ func _build() -> void:
 	rhead.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rv.add_child(rhead)
 	var rsub := Label.new()
-	rsub.text = "行动技能：%s" % GambitFormatter.skill_label(c.data, c.run.gambit_rules[rule_index].skill_id)
+	rsub.text = "行动技能：%s" % GambitFormatter.skill_label(c.data, c.run.gambit_rules[rule_index].skill_id, c.current_partner_id())
 	rsub.add_theme_font_size_override("font_size", 13)
 	rsub.add_theme_color_override("font_color", UITheme.MUTED)
 	rsub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

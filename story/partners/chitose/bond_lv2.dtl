@@ -1,0 +1,32 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_rain_pavilion" fade="0.6"]
+
+塔内偶遇一处似古亭般的静谧休整地，不知从何处落下的细雨轻敲青瓦，水声清泠如旧年檐下。
+千都世将三柄太刀依次置在身侧，静听片刻雨声，随后执起茶壶，为你斟上一盏温热清茶。
+join chitose (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+chitose (closed_eyes): 「风雨之声最易静心，主公连番苦战，请先饮茶小憩。」
+
+可就在你伸手接过茶盏的刹那，她垂落的目光骤然一凝——你手背虎口处，一道方才变阵时被星骸碎刃划出的浅伤正渗着淡红。
+update chitose (shock) center [animation="Shake X" length="0.3"]
+
+chitose (shock): 「主公……您受伤了？」
+
+她立刻搁下茶盏，素来端稳的眉目罕见地掠过一阵慌乱与懊恼，声音也低哑了几分。
+update chitose (worried) center [move_time="0.35"]
+
+chitose (worried): 「万分抱歉……方才那一瞬，竟是主公替妾身补了阵脚的空隙，都怪妾身修行尚浅。」
+
+她迅速取出伤药与素白绷带，小心翼翼托起你的手，生怕周身锐气再惊扰半分，指尖微凉却稳得出奇。
+药粉轻敷，绷带层层缠绕，她的动作轻柔得宛若拂过无波水面，连呼吸都放得极浅。
+maou (smile): 「只是点皮外浅伤，多亏你在前面挡下了大半攻势。」
+
+update chitose (serious) center [move_time="0.35"]
+
+chitose (serious): 「即便只是浅伤，于刀而言亦是失职。」
+
+系好最后一圈结扣后，她的指腹在绷带上停了半拍，抬眸郑重地望进你眼底。
+update chitose (soft) center [animation="Heartbeat" length="0.5"]
+
+chitose (soft): 「刀本该挡在持刀人身前……今后无论战局如何，还请主公切莫再替一把刀挡风。」
+
+leave chitose [animation="Fade Out" length="0.4"]

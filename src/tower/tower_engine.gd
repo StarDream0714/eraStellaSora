@@ -30,13 +30,18 @@ func _init(registry: EraDataRegistry, r: RandomNumberGenerator) -> void:
 	event_system = EventSystem.new(registry, rng); employee_system = EmployeeSystem.new(registry, rng); shop.tower = self
 	white_room = WhiteRoomSystem.new(registry)
 
-func start_new_run(employee_id: int = 1, run_seed: int = 1) -> RunState:
+func start_new_run(employee_id: int = 1, run_seed: int = 1, partner_id: String = "laru") -> RunState:
 	rng.seed = run_seed
-	run = RunState.create(run_seed, employee_id)
-	var p: Dictionary = data.load_table("player")
-	run.hp=int(p.get("hp",300)); run.max_hp=run.hp; run.atk=int(p.get("atk",40)); run.def=int(p.get("def",10))
+	run = RunState.create(run_seed, employee_id, partner_id)
+	var p: Dictionary = data.partner_stats(partner_id)
+	run.hp=int(p.get("hp",300)); run.max_hp=int(p.get("max_hp",run.hp)); run.atk=int(p.get("atk",40)); run.def=int(p.get("def",10))
 	run.spd=int(p.get("spd",10)); run.crit=int(p.get("crit",5)); run.critdmg=int(p.get("critdmg",150)); run.en_max=int(p.get("en_max",190))
 	run.current_floor=1; run.act=1; run.phase="ROUTE_SELECT"
+	run.act_bosses = {
+		"1": _pick_boss([105, 106, 107]),
+		"2": _pick_boss([115, 116, 117]),
+		"3": _pick_boss([130, 131, 132]),
+	}
 	employee_system.init_run(run, employee_id)
 	meta = MetaProfile.new()
 	_roll_routes()
@@ -63,9 +68,9 @@ func begin_floor() -> void:
 		current_enemy_id = [1,2,3,4,5][rng.randi_range(0,4)]; _enter_prep(); return
 	if run.current_floor in [5,12,19]:
 		run.phase = "CAMPFIRE"; return
-	if run.current_floor == 6: current_enemy_id=105; _enter_prep(); return
-	if run.current_floor == 13: current_enemy_id=115; _enter_prep(); return
-	if run.current_floor == 20: current_enemy_id=130; _enter_prep(); return
+	if run.current_floor == 6: current_enemy_id=run.get_act_boss(1); _enter_prep(); return
+	if run.current_floor == 13: current_enemy_id=run.get_act_boss(2); _enter_prep(); return
+	if run.current_floor == 20: current_enemy_id=run.get_act_boss(3); _enter_prep(); return
 	_roll_routes(); run.phase="ROUTE_SELECT"
 
 func _roll_routes() -> void:
@@ -104,8 +109,9 @@ func start_battle() -> void:
 	for g in run.gambit_rules: rules.append({"enabled":g.enabled,"cond1":g.cond1,"arg1":g.arg1,"cond2":g.cond2,"arg2":g.arg2,"skill_id":g.skill_id,"chip_id":g.chip_id})
 	var fully := meta.get_enemy_seen_count(current_enemy_id) >= _enemy_rule_count(current_enemy_id)
 	var cfg := {"enemy_id":current_enemy_id,"seed":rng.randi(),"rules":rules,"potentials":run.potentials,
+		"partner_id":run.partner_id,"player_name":data.partner_name(run.partner_id),
 		"bond_favor":run.favor,"bond_lv":run.bond_lv,"employee_ult_id":run.employee_ult_id,
-		"memory_seen_count":meta.get_enemy_seen_count(current_enemy_id),"memory_sealed":run.mem_sealed,
+		"memory_seen_count":meta.get_enemy_seen_count(current_enemy_id),"memory_sealed":not WhiteRoomSystem.is_carrying_memory_gift(run, meta),
 		"temp_dmg_bonus_pct":run.temp_dmg_bonus_pct,"temp_dmg_reduce_pct":run.temp_dmg_reduce_pct,"start_energy":run.temp_start_energy,
 		"enemy_fully_seen":fully,"command_points":2 if run.bond_lv>=5 else 1,
 		"player_hp":run.hp,"player_max_hp":run.max_hp,"player_atk":run.atk,"player_def":run.def,
@@ -195,7 +201,7 @@ func add_favor(amount: int) -> Array[String]:
 func campfire(option: int) -> Dictionary:
 	if run.phase != "CAMPFIRE": return {"ok":false,"error":"not_campfire"}
 	match option:
-		1: run.hp=mini(run.max_hp, run.hp + run.max_hp*50/100); return {"ok":true,"kind":"heal"}
+		1: run.hp=mini(run.max_hp, run.hp + run.max_hp*35/100); return {"ok":true,"kind":"heal"}
 		2: return {"ok":true,"kind":"draft","options":draft.draft_core_potentials(run)}
 		3:
 			var ev=add_favor(15); run.temp_dmg_bonus_pct += 15; return {"ok":true,"kind":"talk","events":ev}
@@ -250,3 +256,6 @@ func _coin_range(act: int, rank: int) -> Array:
 	var kind := "normal" if rank==1 else ("elite" if rank==2 else "boss")
 	var r: Array = cfg[act_key][kind]
 	return r
+
+func _pick_boss(pool: Array) -> int:
+	return int(pool[rng.randi_range(0, pool.size() - 1)])

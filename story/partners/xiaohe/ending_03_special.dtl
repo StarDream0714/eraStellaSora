@@ -1,0 +1,44 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_city_sunset" fade="0.6"]
+
+金红色的夕阳铺满街道尽头，晚风卷着烘焙坊飘来的黄油香气迎面拂过。谁也没想到，你们竟真的以首轮零败绩的奇迹姿态，一口气打穿了整座二十层星塔。
+电梯门在柔和的提示音里缓缓向两侧敞开，还没等你迈出步子，身旁的小禾已经像只轻盈的雀鸟般抢先一步溜了出去，薄荷绿的长发在暮色余晖里划出一道漂亮的弧线。
+join xiaohe (excited) center [animation="Fade In Up" length="0.4" wait="true"]
+
+xiaohe (excited): 「呀吼！太阳还在天上呢！我们竟然真的连一次弯路都没走、连一次重来都没用，就这么直接打穿塔顶啦！」
+
+电梯门即将合拢前，她迅速回过身，踩着夕阳的碎金朝你大方地伸出一只小手，紫瞳在黄昏暖光下亮得惊人。
+update xiaohe (smug) right [move_time="0.35"]
+
+xiaohe (smug): 「快点出来呀，{master_name}！这下你总该承认了吧——一次到位、绝不加班，这简直就是偷懒界的最高艺术！小禾大人和你的配合果然是天下第一！」
+
+你笑着握住她伸来的手，刚一步跨出电梯门槛，刚才还得意洋洋叉着腰的少女却忽然表情一变，鼓起脸颊理直气壮地朝你哼了一声。
+update xiaohe (pout) center [animation="Shake X" length="0.3"]
+
+xiaohe (pout): 「……不过话说回来，我们这一路冲得也太快了吧！」
+
+你愣了愣，看着她一脸认真地扳起手指细数起来，连棕色贝雷帽上的白色三叶草饰品都跟着一晃一晃。
+update xiaohe (pout) center [move_time="0.35"]
+
+xiaohe (pout): 「你想啊，因为每层都打得太顺手，咱们连半顿像样的下午茶都没来得及坐下来吃，更别说好好在营地里补个午睡了！这波算下来，小禾大人可是亏大了！」
+
+maou (happy): 「照这么说，一局通关反倒是我的错了？」
+
+update xiaohe (flustered) right [move_time="0.35"]
+
+xiaohe (flustered): 「才、才不是怪你啦！我就是觉得……明明这么难得和你两个人独处了这么久，结果光顾着放企鹅玩偶和射星骸了，实在太浪费了嘛！」
+
+夕阳把她的耳尖染得透红，她嘴上还在小声嘀咕，攥着你的手却暗暗加了点力道，像是生怕一松手你就会被别的委托叫走。
+update xiaohe (shy) center [animation="Heartbeat" length="0.5"]
+
+xiaohe (shy): 「反正我不管！既然咱们省下了那么多本来该用来重来和加班的时间，作为搭档，{master_name}必须全数赔偿给我！」
+
+她踮起脚尖凑近你半步，暮色落在她弯弯的眉眼间，那副理直气壮又满心欢喜的模样，比漫天晚霞还要耀眼。
+update xiaohe (blush_happy) center [animation="Tada" length="0.5"]
+
+xiaohe (blush_happy): 「先去街角把限量版草莓千层和热可可统统买光，再顺路扫荡一遍新上的抓娃娃机——」
+
+update xiaohe (wink) left [move_time="0.35"]
+
+xiaohe (wink): 「然后明天一整天，你都得乖乖陪小禾大人躺平吃甜点，把欠下的懒觉和约会，一分不少地统统补回来哦！走吧，{master_name}！」
+
+leave xiaohe [animation="Fade Out" length="0.4"]

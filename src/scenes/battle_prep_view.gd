@@ -46,13 +46,16 @@ func _build() -> void:
 	header.add_theme_constant_override("separation", 10)
 	lv.add_child(header)
 
-	header.add_child(_make_portrait_frame(Vector2(124, 116), "laru", "菈露", "星塔搭档"))
+	var pid: String = c.current_partner_id()
+	var pname: String = c.current_partner_name()
+	var player_elem: String = c.data.partner_element(pid)
+	header.add_child(_make_portrait_frame(Vector2(124, 116), pid, pname, "星塔搭档"))
 
 	var hv: VBoxContainer = VBoxContainer.new()
 	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hv.add_theme_constant_override("separation", 5)
 	header.add_child(hv)
-	hv.add_child(UIIcons.make_section_header("我方战备 · 菈露", "shield", UITheme.CYAN, 20))
+	hv.add_child(UIIcons.make_section_header("我方战备 · %s" % pname, "shield", UITheme.CYAN, 20))
 
 	var bar: Control = preload("res://src/scenes/components/stat_bar.tscn").instantiate()
 	bar.setup("HP", c.run.hp, c.run.max_hp, "HpBar")
@@ -69,6 +72,8 @@ func _build() -> void:
 	hv.add_child(player_pills)
 	player_pills.add_child(_make_stat_pill("攻 %d ｜ 防 %d ｜ 速 %d" % [c.run.atk, c.run.def, c.run.spd], "sword-cross", UITheme.RED))
 	player_pills.add_child(_make_stat_pill("暴击 %d％ ｜ 暴伤 %d％" % [c.run.crit, c.run.critdmg], "star-four-points", UITheme.GOLD))
+
+	hv.add_child(_make_element_synergy_row(player_elem))
 
 	var temp_row: HBoxContainer = HBoxContainer.new()
 	temp_row.add_theme_constant_override("separation", 6)
@@ -177,6 +182,7 @@ func _build() -> void:
 	enemy_pills.add_theme_constant_override("separation", 8)
 	eiv.add_child(enemy_pills)
 	enemy_pills.add_child(_make_stat_pill("攻 %d ｜ 防 %d ｜ 速 %d" % [int(e.get("atk", 0)), int(e.get("def", 0)), int(e.get("spd", 0))], "sword-cross", UITheme.RED))
+	eiv.add_child(UIIcons.make_weakness_row(c.data.enemy_weaknesses(int(e.get("id", 0))), player_elem, false))
 
 	var intel_head: HBoxContainer = HBoxContainer.new()
 	intel_head.add_theme_constant_override("separation", 8)
@@ -396,6 +402,40 @@ func _make_stat_pill(text: String, icon_name: String, color: Color) -> PanelCont
 	l.add_theme_color_override("font_color", UITheme.TEXT)
 	h.add_child(l)
 	return p
+
+func _make_element_synergy_row(player_elem: String) -> PanelContainer:
+	var es := ElementSystem.spec(player_elem)
+	var bg: Color = es["bg"]
+	var fg: Color = es["fg"]
+	var border: Color = es["border"]
+	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.tooltip_text = ElementSystem.build_element_tooltip(player_elem)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	card.add_theme_stylebox_override("panel", sb)
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 8)
+	card.add_child(h)
+	h.add_child(UIIcons.make_element_pill(player_elem, false))
+	var l := Label.new()
+	l.text = "破韧共鸣 · %s ｜ 协同 · %s" % [str(es["break_name"]), str(es["cmd_short"])]
+	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_color_override("font_color", fg)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(l)
+	return card
 
 func _add_temp(parent: Container, text: String, is_visible: bool, color: Color) -> void:
 	if not is_visible:

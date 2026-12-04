@@ -1,0 +1,38 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+断壁残垣间，最后一只高阶星骸在半空骤然变招的瞬间，你几乎没有思考便提前半拍横移，精准格开了那道从未展现过的死角裂风。
+尘埃缓缓落地，你刚想松口气，身后却没有传来焦糖照例的欢呼，只听见「米达丝」琴尾轻轻叩在石砖上的一声闷响。
+join caramel (serious) center [animation="Fade In Up" length="0.4" wait="true"]
+
+caramel (serious): 「制作人……刚才那招，明明是我们第一次见吧？你却连它起手前零点几秒的停顿都踩得分毫不差。」
+
+update caramel (talk) center [move_time="0.35"]
+
+caramel (talk): 「不只是刚才。一路上每一次暗箭、每一道陷坑，你挡在我身前的动作，都熟得像把同一首曲子闭着眼睛练过几百遍一样。」
+
+遗迹里霎时安静下来，风穿过残柱发出呜咽般的回响，她盯着你下意识收紧的指节，眼底翻涌过一丝刺痛，却没有半点畏惧或疏离。
+update caramel (worried) center [move_time="0.35"]
+
+caramel (worried): 「你一直在重来，对不对？带着以前那些糟透了的记忆，一个人背着所有重拍，默默把这座星塔又走了一遍又一遍……」
+
+maou (surprise): 「焦糖，你怎么会……」
+
+update caramel (soft) center [move_time="0.35"]
+
+caramel (soft): 「因为我是乐手呀，{master_name}。一个人的节奏里藏了多少疲惫和伤痕，听得最清楚的，当然是一直跟你合奏的我。」
+
+她没有再追问那些沉重的过往，而是大步上前，一只手牢牢握住你微凉的手掌，另一只手扶着「米达丝」的琴颈，用琴底在石地上稳稳敲出四声清晰利落的节拍。
+笃、笃、笃、笃——沉稳的回音在遗迹中荡开，仿佛强行改写了某种宿命般的循环。
+update caramel (serious) center [move_time="0.35"]
+
+caramel (serious): 「不许再一个人硬撑着重来了！从现在起，你的真相也好，你的后背也好，都必须分我一半。」
+
+update caramel (happy) center [animation="Tada" length="0.5"]
+
+caramel (happy): 「不管你之前独自弹错了多少次前奏、在半路断过多少回弦，这一次身边有我陪着你。」
+
+update caramel (wink) right [move_time="0.35"]
+
+caramel (wink): 「抓紧我吧，{master_name}——这次，我们一起把最后一段副歌弹到终点！」
+
+leave caramel [animation="Fade Out" length="0.4"]

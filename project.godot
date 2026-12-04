@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="eraStellaSora"
-config/version="0.9.2"
+config/version="0.9.5"
 run/main_scene="res://src/scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
@@ -31,20 +31,44 @@ gdscript/warnings/narrowing_conversion=0
 [dialogic]
 
 layout/default_style="res://story/styles/stella_vn_style.tres"
-layout/style_list=PackedStringArray("res://story/styles/stella_vn_style.tres")
+layout/style_list=["res://story/styles/stella_vn_style.tres"]
 layout/style_directory={
 "": "res://story/styles/stella_vn_style.tres",
 "StellaVN": "res://story/styles/stella_vn_style.tres"
 }
 directories/dch_directory={
 "betty": "res://story/characters/betty.dch",
+"caramel": "res://story/characters/caramel.dch",
+"chitose": "res://story/characters/chitose.dch",
 "laru": "res://story/characters/laru.dch",
 "maou": "res://story/characters/maou.dch",
+"natsuka": "res://story/characters/natsuka.dch",
 "perna": "res://story/characters/perna.dch",
 "portia": "res://story/characters/portia.dch",
-"vega": "res://story/characters/vega.dch"
+"vega": "res://story/characters/vega.dch",
+"xiaohe": "res://story/characters/xiaohe.dch"
 }
 directories/dtl_directory={
+"caramel/bond_lv1": "res://story/partners/caramel/bond_lv1.dtl",
+"caramel/bond_lv2": "res://story/partners/caramel/bond_lv2.dtl",
+"caramel/bond_lv3": "res://story/partners/caramel/bond_lv3.dtl",
+"caramel/bond_lv4": "res://story/partners/caramel/bond_lv4.dtl",
+"caramel/bond_lv5": "res://story/partners/caramel/bond_lv5.dtl",
+"caramel/ending_01_normal": "res://story/partners/caramel/ending_01_normal.dtl",
+"caramel/ending_02_true": "res://story/partners/caramel/ending_02_true.dtl",
+"caramel/ending_03_special": "res://story/partners/caramel/ending_03_special.dtl",
+"caramel/intro": "res://story/partners/caramel/intro.dtl",
+"caramel/truth_deja_vu": "res://story/partners/caramel/truth_deja_vu.dtl",
+"chitose/bond_lv1": "res://story/partners/chitose/bond_lv1.dtl",
+"chitose/bond_lv2": "res://story/partners/chitose/bond_lv2.dtl",
+"chitose/bond_lv3": "res://story/partners/chitose/bond_lv3.dtl",
+"chitose/bond_lv4": "res://story/partners/chitose/bond_lv4.dtl",
+"chitose/bond_lv5": "res://story/partners/chitose/bond_lv5.dtl",
+"chitose/ending_01_normal": "res://story/partners/chitose/ending_01_normal.dtl",
+"chitose/ending_02_true": "res://story/partners/chitose/ending_02_true.dtl",
+"chitose/ending_03_special": "res://story/partners/chitose/ending_03_special.dtl",
+"chitose/intro": "res://story/partners/chitose/intro.dtl",
+"chitose/truth_deja_vu": "res://story/partners/chitose/truth_deja_vu.dtl",
 "common/opening": "res://story/common/opening.dtl",
 "employees/betty_ch1": "res://story/common/employees/betty_ch1.dtl",
 "employees/betty_ch2": "res://story/common/employees/betty_ch2.dtl",
@@ -67,7 +91,27 @@ directories/dtl_directory={
 "laru/ending_02_true": "res://story/partners/laru/ending_02_true.dtl",
 "laru/ending_03_special": "res://story/partners/laru/ending_03_special.dtl",
 "laru/intro": "res://story/partners/laru/intro.dtl",
-"laru/truth_deja_vu": "res://story/partners/laru/truth_deja_vu.dtl"
+"laru/truth_deja_vu": "res://story/partners/laru/truth_deja_vu.dtl",
+"natsuka/bond_lv1": "res://story/partners/natsuka/bond_lv1.dtl",
+"natsuka/bond_lv2": "res://story/partners/natsuka/bond_lv2.dtl",
+"natsuka/bond_lv3": "res://story/partners/natsuka/bond_lv3.dtl",
+"natsuka/bond_lv4": "res://story/partners/natsuka/bond_lv4.dtl",
+"natsuka/bond_lv5": "res://story/partners/natsuka/bond_lv5.dtl",
+"natsuka/ending_01_normal": "res://story/partners/natsuka/ending_01_normal.dtl",
+"natsuka/ending_02_true": "res://story/partners/natsuka/ending_02_true.dtl",
+"natsuka/ending_03_special": "res://story/partners/natsuka/ending_03_special.dtl",
+"natsuka/intro": "res://story/partners/natsuka/intro.dtl",
+"natsuka/truth_deja_vu": "res://story/partners/natsuka/truth_deja_vu.dtl",
+"xiaohe/bond_lv1": "res://story/partners/xiaohe/bond_lv1.dtl",
+"xiaohe/bond_lv2": "res://story/partners/xiaohe/bond_lv2.dtl",
+"xiaohe/bond_lv3": "res://story/partners/xiaohe/bond_lv3.dtl",
+"xiaohe/bond_lv4": "res://story/partners/xiaohe/bond_lv4.dtl",
+"xiaohe/bond_lv5": "res://story/partners/xiaohe/bond_lv5.dtl",
+"xiaohe/ending_01_normal": "res://story/partners/xiaohe/ending_01_normal.dtl",
+"xiaohe/ending_02_true": "res://story/partners/xiaohe/ending_02_true.dtl",
+"xiaohe/ending_03_special": "res://story/partners/xiaohe/ending_03_special.dtl",
+"xiaohe/intro": "res://story/partners/xiaohe/intro.dtl",
+"xiaohe/truth_deja_vu": "res://story/partners/xiaohe/truth_deja_vu.dtl"
 }
 variables={
 "bond_banner": "",
@@ -81,6 +125,22 @@ text/letter_speed=0.025
 text/autoadvance_fixed_delay=1.6
 text/initial_text_reveal_skippable=true
 history/simple_history_enabled=true
+glossary/default_case_sensitive=true
+text/text_reveal_skip_delay=0.1
+text/advance_delay=0.1
+text/autoadvance_per_character_delay=0.1
+text/autoadvance_ignored_characters_enabled=true
+animations/join_default_length=0.5
+animations/join_default_wait=true
+animations/leave_default_length=0.5
+animations/leave_default_wait=true
+animations/cross_fade_default_length=0.5
+choices/autofocus_first=true
+choices/delay=0.2
+choices/reveal_delay=0
+choices/reveal_by_input=false
+save/autosave_delay=60.0
+save/encryption_on_exports_only=true
 
 [display]
 
@@ -95,7 +155,7 @@ project/assembly_name="eraStellaSora"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/copy_all_errors/plugin.cfg", "res://addons/gdUnit4/plugin.cfg", "res://addons/theme_assist/plugin.cfg", "res://addons/sound_manager/plugin.cfg", "res://addons/anima/plugin.cfg", "res://addons/icons-fonts/plugin.cfg", "res://addons/rakugo-nodes/plugin.cfg", "res://addons/dialogic/plugin.cfg")
+enabled=PackedStringArray("res://addons/theme_assist/plugin.cfg", "res://addons/sound_manager/plugin.cfg", "res://addons/icons-fonts/plugin.cfg", "res://addons/dialogic/plugin.cfg")
 
 [gui]
 

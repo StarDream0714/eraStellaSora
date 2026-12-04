@@ -17,6 +17,7 @@ const TABLES := {
 	"events": "res://data/events.json",
 	"encounters": "res://data/encounters.json",
 	"player": "res://data/player.json",
+	"partners": "res://data/partners.json",
 	"csv_index": "res://data/csv_index.json",
 	"tutorial": "res://data/tutorial.json",
 	# 仅参考：不参与玩法数值
@@ -95,6 +96,9 @@ func encounters() -> Dictionary:
 func player() -> Dictionary:
 	return load_table("player") as Dictionary
 
+func partners() -> Array:
+	return load_table("partners") as Array
+
 func functions() -> Array:
 	return load_table("functions") as Array
 
@@ -132,6 +136,77 @@ func response_by_cond(cond_id: int) -> Dictionary:
 			return r as Dictionary
 	return {}
 
+## 返回全部搭档 id，顺序与 data/partners.json 一致。
+func partner_ids() -> Array[String]:
+	var out: Array[String] = []
+	for p in partners():
+		var pid := str((p as Dictionary).get("id", ""))
+		if pid != "":
+			out.append(pid)
+	return out
+
+## 按 id 查找搭档；找不到时回退到 "laru"。
+func partner_by_id(partner_id: String) -> Dictionary:
+	for p in partners():
+		if str((p as Dictionary).get("id", "")) == partner_id:
+			return p as Dictionary
+	if partner_id != "laru":
+		return partner_by_id("laru")
+	return {}
+
+func partner_name(partner_id: String) -> String:
+	return str(partner_by_id(partner_id).get("name", ""))
+
+func partner_stats(partner_id: String) -> Dictionary:
+	return partner_by_id(partner_id).get("stats", {}) as Dictionary
+
+## 返回经 ElementSystem.normalize 规范化后的搭档属性（兼容旧「雷」→「光」）。
+func partner_element(partner_id: String) -> String:
+	return ElementSystem.normalize(str(partner_by_id(partner_id).get("element", "光")))
+
+## 返回某敌人 eid 的弱点属性数组（无弱点时为空数组）。
+func enemy_weaknesses(eid: int) -> Array[String]:
+	var out: Array[String] = []
+	for w in (enemy_by_id(eid).get("weaknesses", []) as Array):
+		out.append(str(w))
+	return out
+
+## 该搭档 4 个默认技能 0..3 + skills() 中 id >= 13 的共享额外技能，按 id 排序。
+func skills_for_partner(partner_id: String) -> Array:
+	var out: Array = []
+	var p := partner_by_id(partner_id)
+	for s in (p.get("skills", []) as Array):
+		out.append(s)
+	for s in skills():
+		if int((s as Dictionary).get("id", -1)) >= 13:
+			out.append(s)
+	out.sort_custom(func(a, b) -> bool: return int(a.get("id", -1)) < int(b.get("id", -1)))
+	return out
+
+func skill_for_partner(partner_id: String, sid: int) -> Dictionary:
+	for s in skills_for_partner(partner_id):
+		if int((s as Dictionary).get("id", -1)) == sid:
+			return s as Dictionary
+	return {}
+
+## 该搭档 12 个核心潜能 0..11 + potentials() 中 id >= 12 的通用/员工潜能，按 id 排序。
+func potentials_for_partner(partner_id: String) -> Array:
+	var out: Array = []
+	var p := partner_by_id(partner_id)
+	for pot in (p.get("core_potentials", []) as Array):
+		out.append(pot)
+	for pot in potentials():
+		if int((pot as Dictionary).get("id", -1)) >= 12:
+			out.append(pot)
+	out.sort_custom(func(a, b) -> bool: return int(a.get("id", -1)) < int(b.get("id", -1)))
+	return out
+
+func potential_for_partner(partner_id: String, pid: int) -> Dictionary:
+	for p in potentials_for_partner(partner_id):
+		if int((p as Dictionary).get("id", -1)) == pid:
+			return p as Dictionary
+	return {}
+
 ## 返回不一致项；空数组表示通过。
 func validate_counts() -> Array[String]:
 	var errors: Array[String] = []
@@ -167,8 +242,10 @@ func validate_counts() -> Array[String]:
 		errors.append("economy.shop.refresh missing")
 	if float((economy().get("act_coin_drops", {}) as Dictionary).get("multiplier", 0)) != 2.0:
 		errors.append("economy.act_coin_drops.multiplier should be 2")
-	if skills().size() != 12:
-		errors.append("skills must be 12, got %d" % skills().size())
+	if skills().size() != 18:
+		errors.append("skills must be 18, got %d" % skills().size())
 	if actions().size() < 52:
 		errors.append("actions must cover at least 52, got %d" % actions().size())
+	if partners().size() != 5:
+		errors.append("partners must be 5, got %d" % partners().size())
 	return errors

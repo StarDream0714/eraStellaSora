@@ -1,0 +1,51 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_camp_warm" fade="0.6"]
+
+二十层终局前夜，营地中央的星光灯静静燃着暖黄微光，驱散了高塔深处经年不散的清寒。
+千都世难得解下外侧佩刀，将三柄太刀依次稳妥搁在身侧，卸去惯常守夜时的紧绷戒备，安静地挨着你坐下。
+黑紫长发在暖灯下垂落肩头，映着一抹柔温的光泽，她合眸静坐片刻，再睁眼时眼底已无半分锋芒。
+join chitose (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+chitose (closed_eyes): 「明日一战，便是决定归途的终局了。」
+
+update chitose (soft) center [move_time="0.35"]
+
+chitose (soft): 「自离开故乡寻找持刀人起，妾身便一直告诫自己——身为刀剑，应当清冷无欲，不该生出私心，更不该妄生眷恋。」
+
+她缓缓垂首，看着自己曾无数次紧握刀柄、也无数次生怕锐气伤人的双手。
+update chitose (worried) center [move_time="0.35"]
+
+chitose (worried): 「因为一旦动了私心，便会害怕钝化，害怕被遗落，害怕有朝一日不再被主公需要。」
+
+暖风掠过灯罩，营火轻轻一跳，她抬起眸，紫色瞳仁里映着火光，也清清楚楚只映着你一人。
+update chitose (tender) center [animation="Heartbeat" length="0.5"]
+
+chitose (tender): 「可与主公并肩行至此处，妾身方才真正明白过来。」
+
+update chitose (soft) center [move_time="0.35"]
+
+chitose (soft): 「原来比起斩破万敌、比起修成所谓人刀合一的境界，更令妾身心动的——是收刀回首之时，有人愿唤妾身的名字，也有人在灯下等妾身归来。」
+
+夜色悄然静了一拍，她耳根渐渐泛起一层薄红，端正坐着的身姿却未曾退缩半分。
+update chitose (shy) right [move_time="0.35"]
+
+chitose (shy): 「此刻妾身不再只是立誓效忠的佩刀，而是作为一个怀揣私心的人，向您剖明肺腑。」
+
+update chitose (tender) center [move_time="0.35"]
+
+chitose (tender): 「主公……{master_name}，妾身倾慕于您。」
+
+声音不高，却如澄澈溪水直直落进心底，克制、古雅，又带着孤注一掷的笃定。
+maou (smile): 「我也喜欢你，千都世。无论塔内还是塔外，我都想一直把你留在身边。」
+
+她睫羽轻颤，像是听见了世间最珍重的回响，缓缓抬手，将微凉素净的掌心轻轻贴上你的手掌。
+刹那间，两掌相合之处绽开一圈清澈如水华的誓约光纹，柔和星辉顺着指节缓缓流转，温润而不带一丝寒锋。
+update chitose (blush_happy) center [animation="Tada" length="0.5"]
+
+chitose (blush_happy): 「您瞧……连妾身周身最难驯服的锐气，都在主公掌心化作静水了。」
+
+她静静凝视着逐渐隐入肌肤的微光，又将目光转回你脸上，唇角扬起一抹前所未有的温婉笑意。
+update chitose (happy) center [animation="Bounce" length="0.45"]
+
+chitose (happy): 「今夜得此誓约，妾身已再无半分迷惘。待明日拔剑破晓，便由妾身护送主公归家。」
+
+leave chitose [animation="Fade Out" length="0.4"]

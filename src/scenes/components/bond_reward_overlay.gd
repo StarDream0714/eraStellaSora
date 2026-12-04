@@ -62,7 +62,7 @@ func _build() -> void:
 
 	var sub := Label.new()
 	sub.name = "BondRewardSubtitle"
-	sub.text = "与 菈露 的羁绊更加深厚了"
+	sub.text = "与 %s 的羁绊更加深厚了" % _partner_name()
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 15)
 	sub.add_theme_color_override("font_color", UITheme.CYAN)
@@ -182,14 +182,15 @@ func _build_reward_row(reward: Dictionary) -> Control:
 
 func _build_skill_reward(reward: Dictionary) -> Control:
 	var sid := int(reward.get("id", 0))
-	var info := _skill_info(sid)
+	var pid := _partner_id()
+	var info := _skill_info(sid, pid)
 	var skill_name := str(info.get("name", reward.get("name", "")))
 	var desc := _fullwidth(str(info.get("desc", "")))
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 9)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(UIIcons.make_skill_badge(sid, 34))
+	row.add_child(UIIcons.make_skill_badge(sid, 34, pid))
 
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -275,13 +276,22 @@ func _simple_reward_line(text: String, color: Color) -> Control:
 	return row
 
 
-func _skill_info(sid: int) -> Dictionary:
+func _partner_id() -> String:
+	if ctrl == null:
+		return ""
+	return ctrl.current_partner_id()
+
+
+func _partner_name() -> String:
+	if ctrl == null:
+		return ""
+	return ctrl.current_partner_name()
+
+
+func _skill_info(sid: int, pid: String) -> Dictionary:
 	if ctrl == null or ctrl.data == null:
 		return {}
-	for entry in ctrl.data.skills():
-		if entry is Dictionary and int((entry as Dictionary).get("id", -1)) == sid:
-			return entry as Dictionary
-	return {}
+	return ctrl.data.skill_for_partner(pid, sid)
 
 
 func _chip_info(cid: int) -> Dictionary:

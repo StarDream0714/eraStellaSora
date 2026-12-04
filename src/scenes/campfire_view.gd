@@ -14,15 +14,15 @@ func _build() -> void:
 	hh.add_child(UIIcons.make_section_header("营火休整", "fire", UITheme.GOLD, 28))
 	hh.add_child(UIIcons.make_pill("%dF · 星塔营地" % c.run.current_floor, "star-four-points", UITheme.AZURE_SOFT, UITheme.CYAN))
 	var head_spacer:=Control.new(); head_spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL; hh.add_child(head_spacer)
-	hh.add_child(UIIcons.make_pill("菈露 HP %d/%d" % [c.run.hp,c.run.max_hp], "heart", UITheme.RED_SOFT, UITheme.RED))
+	hh.add_child(UIIcons.make_pill("%s HP %d/%d" % [c.current_partner_name(), c.run.hp,c.run.max_hp], "heart", UITheme.RED_SOFT, UITheme.RED))
 	hh.add_child(UIIcons.make_pill("好感 %d" % c.run.favor, "account-heart", UITheme.GOLD_SOFT, UITheme.GOLD))
 	var subtitle:=Label.new(); subtitle.text="火光把星塔的寒气挡在营地之外。选择今晚的休整方式，为下一段旅程积攒力量。"; subtitle.add_theme_font_size_override("font_size",14); subtitle.add_theme_color_override("font_color",UITheme.MUTED); v.add_child(subtitle)
 	var row:=HBoxContainer.new(); row.name="CampfireChoices"; row.add_theme_constant_override("separation",14); row.size_flags_vertical=Control.SIZE_EXPAND_FILL; v.add_child(row)
 
 	var heal_cv:=_make_card(row, "heart", UITheme.GREEN, UITheme.GREEN_SOFT, "休息回复", "在温暖的营火旁包扎伤口，让星光慢慢补满旅途的消耗。")
 	var heal_pills:=HBoxContainer.new(); heal_pills.add_theme_constant_override("separation",6); heal_cv.add_child(heal_pills)
-	heal_pills.add_child(UIIcons.make_pill("回复 50％ 最大HP", "heart", UITheme.GREEN_SOFT, UITheme.GREEN))
-	heal_pills.add_child(UIIcons.make_pill("%d → %d HP" % [c.run.hp,mini(c.run.max_hp,c.run.hp+c.run.max_hp*50/100)], "heart-pulse", UITheme.RED_SOFT, UITheme.RED))
+	heal_pills.add_child(UIIcons.make_pill("回复 35％ 最大HP", "heart", UITheme.GREEN_SOFT, UITheme.GREEN))
+	heal_pills.add_child(UIIcons.make_pill("%d → %d HP" % [c.run.hp,mini(c.run.max_hp,c.run.hp+c.run.max_hp*35/100)], "heart-pulse", UITheme.RED_SOFT, UITheme.RED))
 	var heal_desc:=Label.new(); heal_desc.text="休整后生命值会立即恢复，适合在首领战前稳住状态。"; heal_desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; heal_desc.size_flags_vertical=Control.SIZE_EXPAND_FILL; heal_desc.add_theme_font_size_override("font_size",13); heal_desc.add_theme_color_override("font_color",UITheme.MUTED); heal_cv.add_child(heal_desc)
 	var heal_btn:=Button.new(); heal_btn.text="选择休息"; heal_btn.custom_minimum_size=Vector2(0,46); heal_btn.theme_type_variation="AccentButton"; heal_btn.pressed.connect(func(): c.campfire_action(1)); heal_cv.add_child(heal_btn)
 
@@ -34,7 +34,7 @@ func _build() -> void:
 	var core_btn:=Button.new(); core_btn.text="研习核心潜能"; core_btn.custom_minimum_size=Vector2(0,40); core_btn.theme_type_variation="AccentButton"; core_btn.pressed.connect(func(): c.campfire_action(2,"core")); draft_cv.add_child(core_btn)
 	var chip_btn:=Button.new(); chip_btn.text="研习常规秘纹"; chip_btn.custom_minimum_size=Vector2(0,40); chip_btn.theme_type_variation="SecondaryButton"; chip_btn.pressed.connect(func(): c.campfire_action(2,"chip")); draft_cv.add_child(chip_btn)
 
-	var talk_cv:=_make_card(row, "star-four-points", UITheme.CYAN, UITheme.AZURE_SOFT, "营火夜谈", "与同行者围火夜谈，让彼此的心意成为下一次挥枪的底气。")
+	var talk_cv:=_make_card(row, "star-four-points", UITheme.CYAN, UITheme.AZURE_SOFT, "营火夜谈", "与同行者围火夜谈，让彼此的心意成为下一次出手的底气。")
 	var talk_pills:=HBoxContainer.new(); talk_pills.add_theme_constant_override("separation",6); talk_cv.add_child(talk_pills)
 	talk_pills.add_child(UIIcons.make_pill("好感 +15", "account-heart", UITheme.GOLD_SOFT, UITheme.GOLD))
 	talk_pills.add_child(UIIcons.make_pill("下场终伤 +15％", "sword-cross", UITheme.AZURE_SOFT, UITheme.CYAN))

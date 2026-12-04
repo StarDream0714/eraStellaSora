@@ -11,7 +11,7 @@ func _initialize() -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 7
 	var run := RunState.create(7, 1)
 	ck(run.current_floor==1 and run.act==1, "run init floor")
-	ck(run.hp==500 and run.max_hp==500 and run.atk==40 and run.def==10 and run.spd==10 and run.en_max==190, "run init stats")
+	ck(run.hp==410 and run.max_hp==410 and run.atk==47 and run.def==11 and run.spd==11 and run.en_max==185, "run init stats")
 	ck(run.gambit_rules.size()==8, "run 8 rules")
 	ck(run.gambit_rules[0].enabled and not run.gambit_rules[4].enabled, "default enabled")
 	run.potentials["3"]=1; run.chips["1"]=2; run.coins=999; run.favor=60; run.recalc_bond()
@@ -85,7 +85,7 @@ func _initialize() -> void:
 	ck(bool(sess.buy_item(4)["ok"]) and sdrun.favor==31 and sdrun.bond_lv==1, "gift favor/bond")
 	sdrun.potentials["25"]=1; shop.refresh_discount(); ck(shop.discount_pct==85, "poxia 85")
 	sdrun.employee_ult_id=2; shop.refresh_discount(); ck(shop.discount_pct==75, "poxia 75")
-	var sp1:=sess.buy_spirit(0); ck(bool(sp1["ok"]) and sdrun.max_hp==530, "spirit hp")
+	var sp1:=sess.buy_spirit(0); ck(bool(sp1["ok"]) and sdrun.max_hp==440, "spirit hp")
 	var p1:=int(sp1["price"]); var sp2:=sess.buy_spirit(0); ck(p1 == 56 and int(sp2["price"]) == 75, "spirit price step")
 	ck(not bool(sess.buy_spirit(0)["ok"]), "spirit limit2")
 	var before_sp:=int(sdrun.spirit_buy_counts["0"]); ck(bool(sess.reset_stock()["ok"]) and int(sdrun.spirit_buy_counts["0"])==before_sp, "reset keeps counts")
@@ -108,9 +108,17 @@ func _initialize() -> void:
 	var ev=tower.add_favor(60); ck(tower.run.bond_lv>=3 and tower.run.unlocked_extra_skills.has(16) and tower.run.unlocked_extra_skills.has(17), "bond unlock skills")
 	tower.add_favor(40); ck(int(tower.run.chips.get("2",0))>=1, "lv5 chip")
 	# 6F boss favor
-	tower.run.current_floor=6; tower.run.phase="BATTLE_PREP"; tower.current_enemy_id=105; tower.meta=MetaProfile.new(); tower.run.hp=300; tower.run.favor=0; tower.run.bond_lv=0
+	tower.run.current_floor=6; tower.run.phase="BATTLE_PREP"; tower.current_enemy_id=tower.run.get_act_boss(1); tower.meta=MetaProfile.new(); tower.run.hp=300; tower.run.favor=0; tower.run.bond_lv=0
 	tower.start_battle(); tower.battle_engine.state.enemy_hp=1; tower.submit_battle(0)
 	ck(tower.run.favor==10, "6F boss favor10")
+	# 6F/13F/20F 首领判定按抽选变体池
+	var boss_pools := {1:[105,106,107],2:[115,116,117],3:[130,131,132]}
+	for act in [1,2,3]:
+		ck((boss_pools[act] as Array).has(tower.run.get_act_boss(act)), "act %d boss in variant pool" % act)
+	tower.run.act_bosses={"1":106,"2":117,"3":132}
+	tower.run.current_floor=6; tower.run.phase="ROUTE_SELECT"; tower.begin_floor(); ck(tower.current_enemy_id==106, "6F uses act1 variant")
+	tower.run.current_floor=13; tower.run.phase="ROUTE_SELECT"; tower.begin_floor(); ck(tower.current_enemy_id==117, "13F uses act2 variant")
+	tower.run.current_floor=20; tower.run.phase="ROUTE_SELECT"; tower.begin_floor(); ck(tower.current_enemy_id==132, "20F uses act3 variant")
 	# defeat/retry
 	tower.run.current_floor=7; tower.run.hp=300; tower.run.phase="BATTLE_PREP"; tower.current_enemy_id=21
 	tower.start_battle(); tower.pre_battle_hp=250; tower.run.hp=250; tower.battle_engine.state.player_hp=1; tower.battle_engine.state.phase="DEFEAT"; tower._finish_battle()
@@ -118,7 +126,7 @@ func _initialize() -> void:
 	tower.retry_battle(); ck(tower.run.phase=="BATTLE_PREP" and tower.run.hp==250, "retry hp")
 	tower.abandon_run(); ck(tower.run.phase=="RUN_FAILED", "abandon")
 	ck(tower.act_for_floor(7)==2 and tower.act_for_floor(14)==3, "acts")
-	ck(reg.potentials().size()==28 and reg.enemies().size()==24, "data registry")
+	ck(reg.potentials().size()==28 and reg.enemies().size()==30, "data registry")
 	# cleanup
 	var da := DirAccess.open("user://")
 	# best effort recursive delete

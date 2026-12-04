@@ -21,10 +21,10 @@ func _initialize() -> void:
 	var pots: Array = reg.load_table("potentials")
 	var enemies: Array = reg.load_table("enemies")
 	var acts: Array = reg.load_table("actions")
-	ck(skills.size() == 12, "skills 12")
+	ck(skills.size() == 18, "skills 18")
 	ck(pots.size() == 28, "potentials 28")
-	ck(enemies.size() == 24, "enemies 24")
-	ck(acts.size() == 52, "actions 52")
+	ck(enemies.size() == 30, "enemies 30")
+	ck(acts.size() == 76, "actions 76")
 	var A := {}
 	for a in acts: A[int(a.id)] = a
 	ck(A[30].hits == 3 and A[30].hit_multipliers.size() == 3 and int(A[30].hit_multipliers[0]) == 55, "action30 3-hit")
@@ -113,7 +113,7 @@ func _initialize() -> void:
 	ck(ord.size() > 0 and str(ord[0].type) == "ENEMY_ACTION", "enemy speed first")
 	var sd = Eng.new(); sd.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
 	sd.state.player_crit = 0; sd.state.enemy_def = 0; sd.state.staggered = true
-	ck(sd._damage_player(100, 0) == 60, "stagger +50 percent")
+	ck(sd._damage_player(100, 0) == 70, "stagger +50 percent on new atk panel")
 	var e14 = Eng.new(); e14.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
 	e14.state.player_cd[1] = 3; e14.state.player_cd[2] = 2; e14.state.player_energy = 0
 	e14._execute_player_skill(14, e14._skill_spec(14), e14.rules[0])
@@ -134,7 +134,7 @@ func _initialize() -> void:
 	var e20 = Eng.new(); e20.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
 	e20.state.player_hp = 100; e20.state.player_max_hp = 300; e20.state.player_energy = 0
 	e20._execute_player_skill(20, e20._skill_spec(20), e20.rules[0])
-	ck(e20.state.player_hp == 190 and e20.state.player_energy == 30, "skill20 heal/energy once")
+	ck(e20.state.player_hp == 166 and e20.state.player_energy == 30, "skill20 heal/energy once")
 	var edg = Eng.new(); edg.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
 	edg.state.dodge_ready = true; edg._default_action = 3; edg._enemy_rule_defs = []
 	edg._enemy_act()

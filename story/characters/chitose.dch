@@ -1,0 +1,112 @@
+{
+"@path": "res://addons/dialogic/Resources/character.gd",
+"@subpath": NodePath(""),
+&"_translation_id": "",
+&"color": Color(0.15, 0.45, 0.78, 1),
+&"custom_info": {},
+&"default_portrait": "normal",
+&"description": "",
+&"display_name": "千都世",
+&"mirror": false,
+&"nicknames": [],
+&"offset": Vector2(0, 14),
+&"portraits": {
+"normal": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/normal.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"closed_eyes": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/closed_eyes.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"talk": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/talk.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"soft": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/soft.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"worried": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/worried.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"dazed": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/dazed.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"shock": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/shock.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"happy": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/happy.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"pout": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/pout.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"shy": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/shy.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"angry": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/angry.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"flustered": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/flustered.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"blush_happy": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/blush_happy.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"tender": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/tender.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"serious": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/serious.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"laugh": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/chitose/laugh.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+}
+},
+&"scale": 0.95
+}

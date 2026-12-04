@@ -11,6 +11,9 @@ func setup(ctrl: GameController, ri: int, cb: Callable = Callable()) -> void:
 	on_pick = cb
 	_build()
 
+func _pid() -> String:
+	return c.current_partner_id() if c != null else "laru"
+
 func _clear_children(node: Node) -> void:
 	for x in node.get_children():
 		node.remove_child(x)
@@ -27,7 +30,7 @@ func available_skill_ids() -> Array[int]:
 	return ids
 
 func _skill_data(sid: int) -> Dictionary:
-	for sk in c.data.skills():
+	for sk in c.data.skills_for_partner(_pid()):
 		if int(sk.get("id", -1)) == sid:
 			return sk
 	return {}
@@ -55,7 +58,7 @@ func _build() -> void:
 	var header_spacer := Control.new()
 	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(header_spacer)
-	header.add_child(UIIcons.make_pill("当前：%s" % GambitFormatter.skill_label(c.data, current_sid), "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD))
+	header.add_child(UIIcons.make_pill("当前：%s" % GambitFormatter.skill_label(c.data, current_sid, _pid()), "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD))
 
 	var hint := Label.new()
 	hint.text = "点击技能即可装配到当前规则；标志（普）（主）（辅）（绝）（额外）代表技能类型。"
@@ -90,7 +93,7 @@ func _build() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
 		row.add_child(h)
-		h.add_child(UIIcons.make_skill_badge(sid, 48))
+		h.add_child(UIIcons.make_skill_badge(sid, 48, _pid()))
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_theme_constant_override("separation", 3)
@@ -99,7 +102,7 @@ func _build() -> void:
 		name_row.add_theme_constant_override("separation", 6)
 		info.add_child(name_row)
 		var nl := Label.new()
-		nl.text = GambitFormatter.skill_label(c.data, sid)
+		nl.text = GambitFormatter.skill_label(c.data, sid, _pid())
 		nl.add_theme_font_size_override("font_size", 16)
 		nl.add_theme_color_override("font_color", UITheme.GOLD)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -1,0 +1,35 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+最后一道翠色风刃切开残余的烟尘，围攻的星骸轰然崩解，细碎的花瓣与温润风息仍在残破的石壁间缓缓盘旋。
+join natsuka (worried) center [animation="Fade In Up" length="0.4" wait="true"]
+
+夏花将「风华」长杖轻轻收拢于身侧，平日那副波澜不惊的从容却在此刻卸下了几分，快步走到你面前。
+natsuka (worried): 「{master_name}，刚才左侧那道突袭太险了……让我看看，袖子有没有划破，肩膀呢？」
+
+戴着白色蕾丝手套的指尖微微发凉，她轻握住你的手腕，红眸顺着你的衣襟和双臂仔细检查了一遍，确认你没有像上次那样逞强藏伤。
+她这才极轻地呼出一口气，眉宇间紧绷的线条一点点松开，唇角重新浮出淡淡的笑意。
+update natsuka (closed_eyes) center [move_time="0.35"]
+
+natsuka (closed_eyes): 「太好了……还好这一次，你真的听话退到风障里了。」
+
+update natsuka (soft) left [move_time="0.35"]
+
+natsuka (soft): 「以前总觉得，站到最前面挡住所有风浪，才算尽到讨伐队队长的本分。可在刚才被星骸合围的一瞬间，帮你补位的那阵风，其实是顺着你的判断吹过去的。」
+
+她抬起眼望向你，长发垂落蓝色披风肩头，神情褪去玩笑，只剩下毫无保留的澄澈与认真。
+update natsuka (serious) center [move_time="0.35"]
+
+natsuka (serious): 「从今往后，别再只当被我护在身后的那个人了。」
+
+update natsuka (tender) center [animation="Heartbeat" length="0.5"]
+
+natsuka (tender): 「不只是我照看你——这一回，我也愿意把自己的后背，放心地交给你，{master_name}。」
+
+maou (smile): 「随时奉陪。你只管往前开路，身后绝不会出岔子。」
+
+夏花眼波微漾，轻轻反握住你的手腕，像是在风停之后的遗迹里，郑重落下一枚只属于两人的锚点。
+update natsuka (happy) center [animation="Bounce" length="0.45"]
+
+natsuka (happy): 「嗯，一言为定。有你在身后，再乱的风势，我都敢迎着走进去。」
+
+leave natsuka [animation="Fade Out" length="0.4"]

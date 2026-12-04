@@ -44,14 +44,14 @@ func _initialize() -> void:
 	var k = _eng({"bond_favor":100}); ck(k.state.command_points == 2, "lv5 command2")
 	# employee 24 command heal / response heal / #23 half
 	var l = _eng({"potentials":{24:1}, "bond_favor":0, "rules":[{"cond1":20,"skill_id":0}]})
-	l.state.player_hp = 100; l._apply_command(1); ck(l.state.player_hp == 225, "24 command heal25")
+	l.state.player_hp = 100; l._apply_command(1); ck(l.state.player_hp == 157, "24 command heal14")
 	var l2 = _eng({"potentials":{24:1}, "rules":[{"cond1":20,"skill_id":0}]})
-	l2.state.player_hp=100; l2.state.player_energy=20; l2._try_response(0); ck(l2.state.player_hp == 175, "24 first response heal15")
+	l2.state.player_hp=100; l2.state.player_energy=20; l2._try_response(0); ck(l2.state.player_hp == 136, "24 first response heal9")
 	var l3 = _eng({"potentials":{24:1,23:1}, "rules":[{"cond1":20,"skill_id":0}]})
-	l3.state.player_hp=100; l3.state.player_energy=20; l3._try_response(0); ck(l3.state.player_hp < 175, "24 heal half with 23")
+	l3.state.player_hp=100; l3.state.player_energy=20; l3._try_response(0); ck(l3.state.player_hp < 136, "24 heal half with 23")
 	# ult1 shield + payload
-	var m = _eng({"employee_ult_id":1}); ck(m.state.player_shield == 100, "ult1 shield20")
-	var m2 = _eng({"employee_ult_id":1}); m2.state.enemy_hp=1; m2._finish("VICTORY"); ck(int(m2.state.battle_end_payload.get("post_battle_heal_pct",0))==20, "ult1 payload")
+	var m = _eng({"employee_ult_id":1}); ck(m.state.player_shield == 82, "ult1 shield20")
+	var m2 = _eng({"employee_ult_id":1}); m2.state.enemy_hp=1; m2._finish("VICTORY"); ck(int(m2.state.battle_end_payload.get("post_battle_heal_pct",0))==12, "ult1 payload")
 	# 25 response
 	var p25 = _eng({"potentials":{25:1}, "rules":[{"cond1":20,"skill_id":0}]})
 	p25.state.player_energy=20; p25._try_response(0); ck(p25.state.bonus_coins==35, "25 coins")
@@ -60,7 +60,7 @@ func _initialize() -> void:
 	var p26 = _eng({"potentials":{26:1}})
 	p26.state.player_hp=100; p26.state.player_energy=0; p26.apply_turn_start_modifiers(); ck(p26.state.player_hp==95 and p26.state.player_energy==15, "26 turn cost/gain")
 	var p26b = _eng({"potentials":{26:1,19:1}}); p26b.state.player_hp=60; p26b.state.player_max_hp=300; p26b.state.player_shield=0; p26b.state.command_points=0; p26b.apply_turn_start_modifiers(); ck(p26b.state.player_shield==30, "26 self triggers 19")
-	var p26c = _eng({"employee_ult_id":3}); p26c.state.enemy_hp=1; p26c._finish("VICTORY"); ck(int(p26c.state.battle_end_payload.get("post_battle_heal_pct",0))==15, "ult3 payload")
+	var p26c = _eng({"employee_ult_id":3}); p26c.state.enemy_hp=1; p26c._finish("VICTORY"); ck(int(p26c.state.battle_end_payload.get("post_battle_heal_pct",0))==10, "ult3 payload")
 	# 27 fully seen command / enemy rule energy / ult atk reduce
 	var p27 = _eng({"potentials":{27:1}, "enemy_fully_seen":true}); ck(p27.state.command_points==2, "27 seen +1")
 	var p27b = _eng({"potentials":{27:1}}); ck(p27b.state.command_points==1, "27 unseen no +1")

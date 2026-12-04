@@ -1,0 +1,35 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_flavio_street" fade="0.6"]
+
+这层休整区奇异地映着弗拉维奥长街傍晚的暖黄暮色，连路边那张微旧的木长椅都与记忆里分毫不差。
+焦糖晃着长靴坐在长椅一端，长耳朵舒展地垂在发间，神气活现地从演出服口袋里摸出一小袋裹着糖纸的焦糖润喉糖。
+join caramel (happy) center [animation="Fade In Up" length="0.4" wait="true"]
+
+caramel (happy): 「锵锵——我在弗拉维奥老街巷口攒下的压箱底宝贝！每次演出唱哑了嗓子，含一颗焦糖味的就能满血复活~」
+
+update caramel (smug) center [animation="Bounce" length="0.45"]
+
+caramel (smug): 「分你一颗，{master_name}！平时连演出费都不够吃可丽饼，我可很少这么大方……」
+
+你伸手去接糖果的瞬间，袖口微滑，露出了方才在乱石阵里替她格开碎石时手背擦破的那道红痕。
+焦糖的话音戛然而止，脸上那副大咧咧的得意瞬间褪得一干二净，红眸紧锁着你泛红渗血的皮肤。
+update caramel (shock) center [animation="Shake X" length="0.3"]
+
+caramel (shock): 「等等……你手背怎么破成这样了？！刚刚那块碎石砸下来的时候，你明明说没事的！」
+
+maou (normal): 「只是擦破点皮，不碍事。」
+
+update caramel (worried) center [move_time="0.35"]
+
+caramel (worried): 「什么叫不碍事啊，笨蛋制作人……万一进灰发炎怎么办！」
+
+她一改平日风风火火的架势，低头从琴包夹层翻出医药小袋，动作轻得像在拨弄最脆弱的琴弦，小心替你拭净伤口，再贴上一枚印着音符与星芒的创可贴。
+update caramel (tender) right [animation="Heartbeat" length="0.5"]
+
+caramel (tender): 「……好了。这可是我留着应急用的，贴上它，伤口就得乖乖听节拍愈合。」
+
+她轻轻按平创可贴的边角，垂下的长耳朵蹭过肩头，旋即把手里那整袋还没拆封多少的焦糖润喉糖全塞进了你掌心。
+update caramel (shy) center [move_time="0.35"]
+
+caramel (shy): 「整袋都归你了！吃甜的能止痛……以后再有碎石飞过来，不许自己硬扛，听见没有？」
+
+leave caramel [animation="Fade Out" length="0.4"]

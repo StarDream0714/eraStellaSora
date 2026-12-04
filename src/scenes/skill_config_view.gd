@@ -7,13 +7,16 @@ func setup(ctrl: GameController) -> void:
 	c = ctrl
 	_build()
 
+func _pid() -> String:
+	return c.current_partner_id() if c != null else "laru"
+
 func _clear_children(node: Node) -> void:
 	for x in node.get_children():
 		node.remove_child(x)
 		x.queue_free()
 
 func _skill_data(sid: int) -> Dictionary:
-	for sk in c.data.skills():
+	for sk in c.data.skills_for_partner(_pid()):
 		if int(sk.id) == sid:
 			return sk
 	return {}
@@ -112,13 +115,13 @@ func _build() -> void:
 		cv.add_child(body)
 		var sk := _skill_data(sid)
 		if sid > 0:
-			body.add_child(UIIcons.make_skill_badge(sid, 48))
+			body.add_child(UIIcons.make_skill_badge(sid, 48, _pid()))
 			var info := VBoxContainer.new()
 			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			info.add_theme_constant_override("separation", 2)
 			body.add_child(info)
 			var nl := Label.new()
-			nl.text = str(sk.get("name", GambitFormatter.skill_name(c.data, sid)))
+			nl.text = str(sk.get("name", GambitFormatter.skill_name(c.data, sid, _pid())))
 			nl.add_theme_font_size_override("font_size", 16)
 			nl.add_theme_color_override("font_color", UITheme.GOLD)
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -152,11 +155,11 @@ func _build() -> void:
 	var pool_head := HBoxContainer.new()
 	pool_head.add_theme_constant_override("separation", 8)
 	v.add_child(pool_head)
-	pool_head.add_child(UIIcons.make_section_header("已习得额外技能池", "star-four-points", UITheme.GOLD, 18))
+	pool_head.add_child(UIIcons.make_section_header("额外技能池（含未习得）", "star-four-points", UITheme.GOLD, 18))
 	var pool_spacer := Control.new()
 	pool_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pool_head.add_child(pool_spacer)
-	pool_head.add_child(UIIcons.make_pill("点击「装配」放入首个空栏位", "information", UITheme.AZURE_SOFT, UITheme.CYAN))
+	pool_head.add_child(UIIcons.make_pill("已习得技能可装配 · 未习得仅作预览", "information", UITheme.AZURE_SOFT, UITheme.CYAN))
 
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -165,9 +168,9 @@ func _build() -> void:
 	v.add_child(sc)
 	var grid: GridContainer = null
 	var shown := 0
-	for sk in c.data.skills():
+	for sk in c.data.skills_for_partner(_pid()):
 		var id := int(sk.id)
-		if not _unlocked(id):
+		if id < 13 or not _has_skill_data(id):
 			continue
 		if grid == null:
 			grid = GridContainer.new()
@@ -188,7 +191,7 @@ func _build() -> void:
 		var top := HBoxContainer.new()
 		top.add_theme_constant_override("separation", 8)
 		cv.add_child(top)
-		top.add_child(UIIcons.make_skill_badge(id, 48))
+		top.add_child(UIIcons.make_skill_badge(id, 48, _pid()))
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_theme_constant_override("separation", 2)
@@ -201,6 +204,9 @@ func _build() -> void:
 		info.add_child(nl)
 		var cd := int(sk.get("cd", 0))
 		info.add_child(UIIcons.make_pill("冷却 %d 回合" % cd if cd > 0 else "无冷却", "timer-outline", UITheme.AZURE_SOFT, UITheme.CYAN))
+		var unlocked := _unlocked(id)
+		var equipped := c.run.equipped_extra_skills.has(id)
+		info.add_child(UIIcons.make_pill("已装配" if equipped else ("已习得" if unlocked else "未习得"), "check-circle" if equipped else ("lock-open" if unlocked else "lock"), UITheme.GREEN_SOFT if equipped else (UITheme.AZURE_SOFT if unlocked else UITheme.SUB), UITheme.GREEN if equipped else (UITheme.CYAN if unlocked else UITheme.MUTED)))
 		var d := Label.new()
 		d.text = str(sk.desc).replace("%", "％")
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -208,13 +214,12 @@ func _build() -> void:
 		d.add_theme_color_override("font_color", UITheme.TEXT)
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cv.add_child(d)
-		var equipped := c.run.equipped_extra_skills.has(id)
 		var b := Button.new()
-		b.text = "已装配" if equipped else "装配"
+		b.text = "已装配" if equipped else ("装配" if unlocked else "未习得")
 		b.custom_minimum_size = Vector2(100, 36)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.theme_type_variation = "SecondaryButton" if equipped else "AccentButton"
-		b.disabled = equipped
+		b.theme_type_variation = "SecondaryButton" if (equipped or not unlocked) else "AccentButton"
+		b.disabled = equipped or not unlocked
 		b.pressed.connect(func() -> void: equip(id))
 		cv.add_child(b)
 	if shown == 0:
@@ -245,7 +250,7 @@ func _make_empty_pool_card() -> PanelContainer:
 
 func _unlocked_count() -> int:
 	var n := 0
-	for sk in c.data.skills():
+	for sk in c.data.skills_for_partner(_pid()):
 		var id := int(sk.id)
 		if _unlocked(id):
 			n += 1
@@ -293,10 +298,22 @@ func _make_icon_frame(tex: Texture2D, outer_size: int, inner_size: int) -> Panel
 	center.add_child(tr)
 	return frame
 
+func _has_skill_data(id: int) -> bool:
+	for sk in c.data.skills():
+		if int((sk as Dictionary).get("id", -1)) == id:
+			return true
+	return false
+
 func _unlocked(id: int) -> bool:
-	return c.run.unlocked_extra_skills.has(id) if id >= 13 and id <= 20 else false
+	if id < 13 or not _has_skill_data(id):
+		return false
+	return c.run.unlocked_extra_skills.has(id) or c.run.equipped_extra_skills.has(id)
 
 func equip(id: int) -> bool:
+	if not _unlocked(id):
+		error_text = "技能尚未习得，无法装配"
+		_build()
+		return false
 	for i in range(4):
 		if int(c.run.equipped_extra_skills[i]) == id:
 			error_text = "技能已位于栏位 %d" % (i + 1)

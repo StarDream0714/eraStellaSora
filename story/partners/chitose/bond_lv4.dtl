@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+残破石壁间水雾尚未散尽，最后一道偷袭的星骸在凌厉水斩下化作细碎微尘，消弭于尘埃之中。
+千都世反手还刀入鞘的瞬间，竟顾不得平复略显急促的呼吸，疾步上前稳稳扶住你的肩臂，细细打量你周身。
+join chitose (worried) center [animation="Fade In Up" length="0.4" wait="true"]
+
+chitose (worried): 「主公，方才那道暗袭来势极刁钻……您可曾伤及筋骨？衣袖下可有血迹？」
+
+平日里古井无波的紫瞳此刻微微收紧，那份毫不掩饰的急切，比方才连斩数敌时更令她气息微乱。
+待确认你安然无恙、连护腕都未曾破损，她才长长舒出一口微凉的浊气，紧绷的肩线缓缓松落。
+update chitose (soft) center [move_time="0.35"]
+
+chitose (soft): 「……幸好。真是万幸。」
+
+她并未立刻收回扶在你臂上的手，指尖隔着衣料停了片刻，垂眸再抬眼时，神色已沉淀出前所未有的郑重。
+update chitose (serious) center [move_time="0.35"]
+
+chitose (serious): 「从前妾身总以无心之刀自居，以为只需锋芒足够、斩绝来敌便算尽职。」
+
+update chitose (tender) center [animation="Heartbeat" length="0.5"]
+
+chitose (tender): 「可方才险象环生之际，妾身才恍然惊觉——真正令妾身畏惧的并非刃折锋断，而是没能护您周全。」
+
+maou (serious): 「你的后背也交给我吧，千都世。我们从不是单方面守护的关系。」
+
+千都世微微一怔，紫瞳在水澜微光里漾开一层温润涟漪，随即郑重颔首，声线清越如金石相击。
+update chitose (soft) center [move_time="0.35"]
+
+chitose (soft): 「遵命。往后妾身不仅愿以身化刃护您周全，亦愿将自己的后背与性命，全然托付于主公。」
+
+leave chitose [animation="Fade Out" length="0.4"]

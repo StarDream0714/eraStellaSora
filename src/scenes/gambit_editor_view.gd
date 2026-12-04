@@ -23,13 +23,15 @@ func _clear_children(node: Node) -> void:
 		x.queue_free()
 
 func _skill_desc(sid: int) -> String:
-	for sk in c.data.skills():
+	var pid: String = c.current_partner_id()
+	for sk in c.data.skills_for_partner(pid):
 		if int(sk.id) == sid:
 			return str(sk.desc).replace("%", "％")
 	return ""
 
 func _skill_cd(sid: int) -> int:
-	for sk in c.data.skills():
+	var pid: String = c.current_partner_id()
+	for sk in c.data.skills_for_partner(pid):
 		if int(sk.id) == sid:
 			return int(sk.get("cd", 0))
 	return 0
@@ -57,6 +59,8 @@ func _build() -> void:
 	m.add_child(v)
 
 	var r: GambitRule = c.run.gambit_rules[selected]
+	var pid: String = c.current_partner_id()
+	var partner: Dictionary = c.data.partner_by_id(pid)
 
 	# ── Bright celestial header ────────────────────────────────
 	var head_card := PanelContainer.new()
@@ -87,7 +91,7 @@ func _build() -> void:
 			c.open_prep())
 	head.add_child(back)
 	var subtitle := Label.new()
-	subtitle.text = "按编号从上到下判定；第一条命中的规则生效。调整顺序或条件，让菈露的雷枪在最佳时机绽放。"
+	subtitle.text = str(partner.get("gambit_subtitle", "按编号从上到下判定；第一条命中的规则生效。"))
 	subtitle.add_theme_font_size_override("font_size", 13)
 	subtitle.add_theme_color_override("font_color", UITheme.MUTED)
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -145,7 +149,10 @@ func _build() -> void:
 		b.custom_minimum_size = Vector2(0, 44)
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.theme_type_variation = "PrimaryButton" if idx == selected else "SecondaryButton"
-		b.add_theme_color_override("font_color", UITheme.YELLOW if GambitEvaluator.is_response(rule.cond1) else (UITheme.TEXT if rule.enabled else UITheme.DISABLED))
+		if GambitEvaluator.is_response(rule.cond1):
+			b.add_theme_color_override("font_color", Color("#FFF3C4") if idx == selected else UITheme.YELLOW)
+		else:
+			b.add_theme_color_override("font_color", UITheme.TEXT if rule.enabled else UITheme.DISABLED)
 		b.pressed.connect(func() -> void: select_rule(idx))
 		row.add_child(b)
 		var cf := GambitEvaluator.check_conflict(rule.cond1, rule.arg1, rule.cond2, rule.arg2)
@@ -254,7 +261,7 @@ func _build() -> void:
 	var ih := HBoxContainer.new()
 	ih.add_theme_constant_override("separation", 10)
 	info_body.add_child(ih)
-	ih.add_child(UIIcons.make_skill_badge(r.skill_id, 48))
+	ih.add_child(UIIcons.make_skill_badge(r.skill_id, 48, pid))
 	var iv := VBoxContainer.new()
 	iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	iv.add_theme_constant_override("separation", 4)
@@ -263,7 +270,7 @@ func _build() -> void:
 	name_row.add_theme_constant_override("separation", 6)
 	iv.add_child(name_row)
 	var skill_name := Label.new()
-	skill_name.text = GambitFormatter.skill_label(c.data, r.skill_id)
+	skill_name.text = GambitFormatter.skill_label(c.data, r.skill_id, pid)
 	skill_name.add_theme_font_size_override("font_size", 18)
 	skill_name.add_theme_color_override("font_color", UITheme.GOLD)
 	skill_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -314,19 +321,31 @@ func _build() -> void:
 		var variation := str(a[3])
 		var icon_color: Color = UITheme.CYAN if variation == "AccentButton" else (Color("#6C5CE7") if variation == "VioletButton" else UITheme.GOLD)
 		row.add_child(UIIcons.make_icon(str(a[1]), 16, icon_color))
-		var b := Button.new()
-		b.text = str(a[0])
-		b.custom_minimum_size = Vector2(0, 36)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.theme_type_variation = variation
-		b.pressed.connect(a[2])
-		row.add_child(b)
+		if str(a[0]) == "设定第一条件":
+			var first_btn := Button.new()
+			first_btn.text = "设定第一条件"
+			first_btn.custom_minimum_size = Vector2(0, 36)
+			first_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			first_btn.theme_type_variation = variation
+			first_btn.tooltip_text = "设定第一判定条件（含常规条件与响应条件）"
+			first_btn.pressed.connect(a[2])
+			row.add_child(first_btn)
+			row.add_child(_make_quick_response_btn())
+		else:
+			var b := Button.new()
+			b.text = str(a[0])
+			b.custom_minimum_size = Vector2(0, 36)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.theme_type_variation = variation
+			b.pressed.connect(a[2])
+			row.add_child(b)
 
 	UIMotion.enter_page(self)
 
 func _owned_core_potentials_for_skill(sid: int) -> Array[Dictionary]:
 	var owned: Array[Dictionary] = []
-	for p in c.data.potentials():
+	var partner_id: String = c.current_partner_id()
+	for p in c.data.potentials_for_partner(partner_id):
 		if str(p.get("category", "")) != "core":
 			continue
 		if int(p.get("mutex_group", -1)) != sid:
@@ -398,6 +417,35 @@ func _notice_box(text: String, icon_name: String, bg: Color, fg: Color) -> Panel
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(l)
 	return p
+
+func _amber_style(bg: Color, border: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	return sb
+
+func _make_quick_response_btn() -> Button:
+	var b := Button.new()
+	b.name = "QuickResponseCondBtn"
+	b.text = "⚡ 响应条件"
+	b.custom_minimum_size = Vector2(126, 36)
+	b.tooltip_text = "一键打开【[7] 响应条件】，将当前规则设为插队反制响应规则。"
+	b.add_theme_stylebox_override("normal", _amber_style(Color("#FFF0E5"), Color("#EA580C")))
+	b.add_theme_stylebox_override("hover", _amber_style(Color("#FFE0CA"), Color("#EA580C")))
+	b.add_theme_stylebox_override("pressed", _amber_style(Color("#FFE0CA"), Color("#EA580C")))
+	b.add_theme_stylebox_override("focus", _amber_style(Color("#FFF0E5"), Color("#EA580C")))
+	b.add_theme_color_override("font_color", Color("#9A3412"))
+	b.add_theme_color_override("font_hover_color", Color("#9A3412"))
+	b.add_theme_color_override("font_pressed_color", Color("#9A3412"))
+	b.add_theme_color_override("font_focus_color", Color("#9A3412"))
+	b.pressed.connect(func() -> void: c.show_condition_picker(selected, false, 7))
+	return b
 
 func _make_icon_frame(tex: Texture2D, outer_size: int, inner_size: int) -> PanelContainer:
 	var frame := PanelContainer.new()

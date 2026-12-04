@@ -1,5 +1,7 @@
 extends Control
 
+const PARTNER_IDS := ["laru", "caramel", "chitose", "natsuka", "xiaohe"]
+
 const CompendiumViewScript := preload("res://src/scenes/components/compendium_view.gd")
 
 var c: GameController
@@ -9,27 +11,19 @@ var enemy_filter: int = 0
 var list_scroll: ScrollContainer = null
 var enemy_buttons: Dictionary = {}
 var detail_box: VBoxContainer = null
+var selected_partner: String = "laru"
 
 func setup(ctrl: GameController) -> void:
 	c = ctrl
+	selected_partner = c.current_partner_id() if c != null else "laru"
+	if selected_partner == "":
+		selected_partner = "laru"
 	_build()
 
 func open_ending(eid: String) -> void:
 	var ending_key: String = str({"wind_at_summit": "ending_01_normal", "place_to_return": "ending_02_true", "star_track": "ending_03_special"}.get(eid, ""))
 	if ending_key != "":
-		DialogicStoryBridge.play_partner_timeline("laru", ending_key, c._dialogic_ctx())
-
-func _on_try_dialogic_prototype() -> void:
-	if c == null:
-		return
-	DialogicStoryBridge.play_partner_timeline(
-		"laru",
-		"bond_lv1",
-		{
-			"master_name": str(c.pending_master_name),
-			"bond_banner": "【羁绊 LV1 解锁】默契补拍（能量不足时强行响应，每场 1 次）；习得额外技能「声东击西」",
-		}
-	)
+		DialogicStoryBridge.play_partner_timeline(selected_partner, ending_key, c._dialogic_ctx(selected_partner))
 
 func _state_cn(s: String) -> String:
 	match s:
@@ -108,7 +102,8 @@ func _build() -> void:
 	var full := c.tower.meta.get_fully_seen_enemy_count(c.data.enemies())
 	var total := c.data.enemies().size()
 	header.add_child(UIIcons.make_pill("完全记录 %d / %d" % [full, total], "book-open-variant", UITheme.GREEN_SOFT, UITheme.GREEN))
-	header.add_child(UIIcons.make_pill("结局 %d / 3" % c.tower.meta.endings_unlocked.size(), "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD))
+	var ending_count := c.meta.get_partner_endings(selected_partner).size() if c.meta != null else c.tower.meta.endings_unlocked.size()
+	header.add_child(UIIcons.make_pill("结局 %d / 3" % ending_count, "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD))
 	var subtitle := Label.new()
 	subtitle.text = "白色房间收藏着每一次旅途留下的星光：敌人、潜能、技能、秘纹全图鉴，以及羁绊回想、员工档案与结局收录。"
 	subtitle.add_theme_font_size_override("font_size", 13)
@@ -254,29 +249,30 @@ func _build() -> void:
 	scroll.add_child(cv)
 
 	if tab == 4:
+		card_v.add_child(_make_partner_switch_bar())
 		var bond_header := HBoxContainer.new()
 		bond_header.add_theme_constant_override("separation", 10)
 		card_v.add_child(bond_header)
 		bond_header.add_child(UIIcons.make_section_header("羁绊回想", "heart", UITheme.GOLD, 18))
-		var bond_spacer := Control.new()
-		bond_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bond_header.add_child(bond_spacer)
-		var proto_btn := Button.new()
-		proto_btn.text = "★ 试看 Dialogic 演出（LV1）"
-		proto_btn.custom_minimum_size = Vector2(260, 36)
-		proto_btn.theme_type_variation = "PrimaryButton"
-		proto_btn.pressed.connect(_on_try_dialogic_prototype)
-		bond_header.add_child(proto_btn)
+		card_v.add_child(_make_hint_card("好感提升途径：营火夜谈、星塔商店购买精美礼物（250 币，好感 +12）、击败首领及部分随机事件。达标后自动触发对应羁绊剧情与加成，并按搭档分别收录。", "information", UITheme.GOLD_SOFT, UITheme.GOLD))
 		card_v.add_child(scroll)
+		var bond_meta := [
+			{"cond": "当前搭档好感达到 20（羁绊 LV1）时自动触发。", "mech": "习得额外技能《声东击西》；解锁「默契补拍」（能量不足时强行响应，每场 1 次，LV4 前与羁绊守护共享次数）。"},
+			{"cond": "当前搭档好感达到 40（羁绊 LV2）时自动触发。", "mech": "解锁「战前默契」（每场战斗开战时初始能量 +20）。"},
+			{"cond": "当前搭档好感达到 60（羁绊 LV3）时自动触发。", "mech": "习得额外技能《分散注意》；解锁「羁绊守护」（受致命伤当回合锁 1 HP，每场 1 次，LV4 前与默契补拍共享次数）。"},
+			{"cond": "当前搭档好感达到 80（羁绊 LV4）时自动触发。", "mech": "「默契补拍」与「羁绊守护」拆分，每场战斗各自独立触发 1 次。"},
+			{"cond": "当前搭档好感达到 100（羁绊 LV5）时自动触发。", "mech": "获得专属秘纹《星光的印记》，基础魔王指令由 1 升至 2；同时是结局 2、结局 3 与「既视感的彼端」的好感前置。"},
+		]
 		for lv in range(1, 6):
 			var lv_idx: int = int(lv)
-			var unlocked := c.tower.meta.bond_lv_max_seen >= lv_idx
-			cv.add_child(_make_collection_row("羁绊 LV%d 章节" % lv_idx, "heart", "已解锁" if unlocked else "尚未解锁", unlocked, func() -> void: DialogicStoryBridge.play_partner_timeline("laru", "bond_lv%d" % lv_idx, c._dialogic_ctx())))
-		var truth_unlocked: bool = c.tower.meta.truth_event_seen
+			var unlocked := c.meta.get_partner_bond_max(selected_partner) >= lv_idx
+			var info: Dictionary = bond_meta[lv_idx - 1]
+			cv.add_child(_make_collection_row("羁绊 LV%d 章节" % lv_idx, "heart", "已解锁" if unlocked else "尚未解锁", unlocked, func() -> void: DialogicStoryBridge.play_partner_timeline(selected_partner, "bond_lv%d" % lv_idx, c._dialogic_ctx(selected_partner)), "", str(info.cond), str(info.mech)))
+		var truth_unlocked: bool = c.meta.has_partner_truth_seen(selected_partner)
 		var truth_cb := Callable()
 		if truth_unlocked:
-			truth_cb = func() -> void: DialogicStoryBridge.play_partner_timeline("laru", "truth_deja_vu", c._dialogic_ctx())
-		cv.add_child(_make_collection_row("★ 既视感的彼端", "star-four-points", "已解锁" if truth_unlocked else "尚未解锁", truth_unlocked, truth_cb))
+			truth_cb = func() -> void: DialogicStoryBridge.play_partner_timeline(selected_partner, "truth_deja_vu", c._dialogic_ctx(selected_partner))
+		cv.add_child(_make_collection_row("★ 既视感的彼端", "star-four-points", "已解锁" if truth_unlocked else "尚未解锁", truth_unlocked, truth_cb, "", "第 2 次及以上尝试（已进入过白色房间）＋ 携带【记忆馈赠】出发 ＋ 当前搭档好感达到 100 触发 LV5 时紧接自动触发。", "每位搭档独立收录一次；若在白色房间选择【封存记忆馈赠】出发，则本局满好感不会触发本事件。"))
 	elif tab == 5:
 		card_v.add_child(UIIcons.make_section_header("员工档案", "account-group", UITheme.GOLD, 18))
 		card_v.add_child(scroll)
@@ -299,16 +295,83 @@ func _build() -> void:
 					cb = func() -> void: DialogicStoryBridge.play_employee_timeline(ceid, cch, c._dialogic_ctx())
 				cv.add_child(_make_collection_row(row_title, "account", "已解锁" if seen else "尚未解锁", seen, cb, "emp%d" % eid))
 	else:
+		card_v.add_child(_make_partner_switch_bar())
 		card_v.add_child(UIIcons.make_section_header("结局收录", "star-four-points", UITheme.GOLD, 18))
+		card_v.add_child(_make_hint_card("击败 20F 最终首领后按优先级结算：结局 3（特殊结局） ＞ 结局 2（真结局） ＞ 结局 1（普通结局）。【记忆馈赠】指白色房间提供的初始辉光币与已解析敌人规则加伤/减伤。", "star-four-points", UITheme.AZURE_SOFT, UITheme.CYAN))
 		card_v.add_child(scroll)
-		for e in [["star_track", "未曾坠落的星轨"], ["place_to_return", "一起回去的地方"], ["wind_at_summit", "塔顶的风"]]:
-			var eid := str(e[0])
-			var unlocked := c.tower.meta.endings_unlocked.has(eid)
-			cv.add_child(_make_collection_row(str(e[1]) if unlocked else "？？？", "star-four-points", "已收录" if unlocked else "尚未解锁", unlocked, func() -> void: open_ending(eid)))
+		var ending_rows := [
+			{"id": "star_track", "name": "未曾坠落的星轨", "sub": "特殊结局（结局 3）", "cond": "未携带【记忆馈赠】（首次探索，或在白色房间选择【封存记忆馈赠】出发）＋ 好感达到 100 ＋ 本局零战败重试通关 20F（与尝试次数无关）。", "mech": "最高优先级结局。不依赖白色房间增减伤与出发赠币，以纯粹一命满好感攻略星塔达成；战斗中战败后使用「重试」将记为曾战败重试，无法进入本结局。"},
+			{"id": "place_to_return", "name": "一起回去的地方", "sub": "真结局（结局 2）", "cond": "好感达到 100 通关 20F，且未满足结局 3 条件（例如携带了【记忆馈赠】，或本局曾战败重试）。", "mech": "次优先级结局。任意尝试次数均可触发，携带【记忆馈赠】或使用战败重试调整战术通关时，只要满好感即可达成。"},
+			{"id": "wind_at_summit", "name": "塔顶的风", "sub": "普通结局（结局 1）", "cond": "好感低于 100 通关 20F（无论是否携带【记忆馈赠】、是否战败重试或第几次尝试）。", "mech": "基础通关结局。通关后同样记录敌人档案并进入白色房间，开启后续尝试与【记忆馈赠】机制。"},
+		]
+		for er in ending_rows:
+			var eid := str(er.id)
+			var unlocked := c.meta.get_partner_endings(selected_partner).has(eid)
+			var row_title := ("%s · %s" % [str(er.name), str(er.sub)]) if unlocked else ("？？？ · %s" % str(er.sub))
+			cv.add_child(_make_collection_row(row_title, "star-four-points", "已收录" if unlocked else "尚未解锁", unlocked, func() -> void: open_ending(eid), "", str(er.cond), str(er.mech)))
 
 	UIMotion.enter_page(self)
 
-func _make_collection_row(label_text: String, icon_name: String, status: String, unlocked: bool, cb: Callable, portrait_key: String = "") -> PanelContainer:
+func _partner_name(partner_id: String) -> String:
+	return c.data.partner_name(partner_id) if c != null else partner_id
+
+func _switch_partner(partner_id: String) -> void:
+	if partner_id == selected_partner:
+		return
+	selected_partner = partner_id
+	_build()
+
+func _make_partner_switch_bar() -> HBoxContainer:
+	var bar := HBoxContainer.new()
+	bar.name = "PartnerSwitcher"
+	bar.add_theme_constant_override("separation", 6)
+	var caption := Label.new()
+	caption.text = "搭档"
+	caption.add_theme_font_size_override("font_size", 13)
+	caption.add_theme_color_override("font_color", UITheme.MUTED)
+	bar.add_child(caption)
+	for raw_pid in PARTNER_IDS:
+		var partner_id := str(raw_pid)
+		var b := Button.new()
+		b.text = _partner_name(partner_id)
+		b.icon = UIIcons.partner_avatar_texture(partner_id)
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.custom_minimum_size = Vector2(0, 32)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.theme_type_variation = "PrimaryButton" if partner_id == selected_partner else "SecondaryButton"
+		b.tooltip_text = "查看 %s 的羁绊与结局" % _partner_name(partner_id)
+		var captured_pid := partner_id
+		b.pressed.connect(func() -> void: _switch_partner(captured_pid))
+		bar.add_child(b)
+	return bar
+
+func _make_hint_card(text: String, icon_name: String, bg: Color, fg: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = Color(fg.r, fg.g, fg.b, 0.35)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	p.add_theme_stylebox_override("panel", sb)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	p.add_child(h)
+	h.add_child(UIIcons.make_icon(icon_name, 15, fg))
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_color_override("font_color", fg)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	return p
+
+func _make_collection_row(label_text: String, icon_name: String, status: String, unlocked: bool, cb: Callable, portrait_key: String = "", condition_text: String = "", mechanism_text: String = "") -> PanelContainer:
 	var p := PanelContainer.new()
 	p.theme_type_variation = "SubPanel"
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -326,17 +389,41 @@ func _make_collection_row(label_text: String, icon_name: String, status: String,
 		h.add_child(thumb)
 	else:
 		h.add_child(UIIcons.make_icon(icon_name, 20, UITheme.GOLD if unlocked else UITheme.DISABLED))
+	var mid := VBoxContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.add_theme_constant_override("separation", 3)
+	h.add_child(mid)
 	var l := Label.new()
 	l.text = label_text
 	l.add_theme_font_size_override("font_size", 15)
-	l.add_theme_color_override("font_color", UITheme.TEXT if unlocked else UITheme.DISABLED)
+	l.add_theme_color_override("font_color", UITheme.TEXT if unlocked else UITheme.MUTED)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(l)
-	h.add_child(UIIcons.make_pill(status, "lock-open" if unlocked else "lock", UITheme.GREEN_SOFT if unlocked else UITheme.SUB, UITheme.GREEN if unlocked else UITheme.MUTED))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mid.add_child(l)
+	if condition_text != "":
+		var cond := Label.new()
+		cond.text = "触发条件：" + condition_text
+		cond.add_theme_font_size_override("font_size", 12)
+		cond.add_theme_color_override("font_color", UITheme.CYAN)
+		cond.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cond.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mid.add_child(cond)
+	if mechanism_text != "":
+		var mech := Label.new()
+		mech.text = "机制说明：" + mechanism_text
+		mech.add_theme_font_size_override("font_size", 12)
+		mech.add_theme_color_override("font_color", UITheme.MUTED)
+		mech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mid.add_child(mech)
+	var status_pill := UIIcons.make_pill(status, "lock-open" if unlocked else "lock", UITheme.GREEN_SOFT if unlocked else UITheme.SUB, UITheme.GREEN if unlocked else UITheme.MUTED)
+	status_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(status_pill)
 	var b := Button.new()
 	b.text = "查看"
 	b.custom_minimum_size = Vector2(88, 34)
 	b.theme_type_variation = "SecondaryButton"
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.disabled = not unlocked or not cb.is_valid()
 	if cb.is_valid():
 		b.pressed.connect(cb)
@@ -398,6 +485,7 @@ func _render_detail() -> void:
 	es.add_theme_font_size_override("font_size", 14)
 	es.add_theme_color_override("font_color", UITheme.TEXT)
 	hinfo.add_child(es)
+	hinfo.add_child(UIIcons.make_weakness_row(cur.get("weaknesses", []), c.data.partner_element(selected_partner), false))
 	var def_id := int(cur.default_action_id)
 	var dan := GambitFormatter.enemy_action_name(c.data, def_id)
 	var ddesc := GambitFormatter.enemy_action_summary(c.data, def_id)
@@ -451,7 +539,7 @@ func _render_detail() -> void:
 
 	if bool(cur.completed):
 		var memory_label := Label.new()
-		memory_label.text = "记忆加成：终伤 +%d％ / 受伤 -%d％" % [int(cur.seen_count) * 5, int(cur.seen_count) * 5]
+		memory_label.text = "记忆馈赠（携带时生效）：终伤 +%d％ / 受伤 -%d％" % [int(cur.seen_count) * 5, int(cur.seen_count) * 5]
 		memory_label.add_theme_color_override("font_color", UITheme.CYAN)
 		memory_label.add_theme_font_size_override("font_size", 13)
 		memory_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

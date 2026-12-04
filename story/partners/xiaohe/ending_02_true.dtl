@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_troupe_room" fade="0.6"]
+
+推开那扇熟悉的木门，午后暖洋洋的阳光穿过白色纱帘洒满木地板，窗边挂着的捕梦网在微风里轻轻旋转，空气里飘着淡淡的晒被子香气与甜点余味。
+从走出星塔出口的那一刻起，小禾就一直紧紧牵着你的手，一路走过城外林荫、穿过旅团驻地，直到踏进这间属于她的温暖小屋，手指依然没有半点松开的意思。
+join xiaohe (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+xiaohe (closed_eyes): 「唔啊——阳光的味道！软垫的味道！还有被窝的味道！还是这里最棒了呀！」
+
+她满足地眯起紫瞳，空着的另一只手高高举起，舒舒服服地伸了个大大的懒腰，棕色贝雷帽差点滑下去，被她手疾眼快地一把扶稳。
+update xiaohe (happy) center [animation="Bounce" length="0.45"]
+
+窗台上摆着整齐的布娃娃们，鲨鲨咬咬伯爵早已稳稳坐回了软垫正中央，而它身旁空着的那块最晒太阳的位置，正好够放下一只穿着迷你斗篷的 Q 版小布偶。
+xiaohe (happy): 「嘿嘿，你看，伙伴们全都在等咱们回来呢。刚才路过院子的时候冬香还想拉我汇报战况，被我一句『功臣要休假』光速糊弄过去啦！」
+
+她转过身，把你拉到晒得暖烘烘的窗边坐下，两只手捧着你的手轻轻晃了晃，眼里满是失而复得般的雀跃与安稳。
+update xiaohe (laugh) center [animation="Tada" length="0.5"]
+
+xiaohe (laugh): 「说好了哦，{master_name}！从今天起，第一步是先把欠下的懒觉连补三天，谁敲门都不开！」
+
+maou (smile): 「三天过后呢？枫姐可不会放过赖床的人。」
+
+update xiaohe (blush_happy) right [move_time="0.35"]
+
+xiaohe (blush_happy): 「三天过后，我就亲自给你量尺寸，把你那只 Q 版小布偶的新娃衣全套缝完！冬天的小围巾、夏天的小草帽，一件都不能少~」
+
+温暖的日光照在两人交握的手背上，小禾轻轻靠上你的肩头，把薄荷绿的发丝蹭进你的颈窝，声音轻快又绵软。
+update xiaohe (tender) center [animation="Heartbeat" length="0.5"]
+
+xiaohe (tender): 「以后每一天都要这样黏在一起吃点心、晒太阳、慢慢虚度光阴……只要你在身边，这里就是小禾最想一直待下去的地方。」
+
+leave xiaohe [animation="Fade Out" length="0.4"]

@@ -1,0 +1,32 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_corridor" fade="0.6"]
+
+刚走出那段闷热多尘的狭长通道，浑浊的空气终于散去几分，你下意识拍了拍肩头的灰土。
+指尖还没落下，一缕温顺的清风便先一步绕过肩颈，轻柔地将你衣襟与袖口沾染的浮尘拂得干干净净。
+join natsuka (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+natsuka (soft): 「别乱拍，灰扬起来反而呛人。站稳一会儿就好。」
+
+她指尖轻旋「风华」杖身，控风的力道拿捏得恰到好处，连发丝都只微微晃动，随后从腰间棕色小包里摸出一个纸包与一只小水囊递到你面前。
+update natsuka (happy) center [animation="Bounce" length="0.45"]
+
+natsuka (happy): 「给，薄荷花草糖和润口饮。刚过完干涩的回廊，含一颗嗓子会舒服些。」
+
+你接过带着微凉水汽的水囊，视线却落在她微蹙的眉梢——她自己额角正渗着一层细汗，蓝色披风的滚边也沾着几道未及清理的灰痕。
+maou (talk): 「你自己连汗都没擦，倒先忙着照顾我？」
+
+夏花抬手抹袖的动作顿了一下，红色眼眸微微睁大，随即有些不好意思地偏开视线，轻笑着拨了拨耳边碎发。
+update natsuka (flustered) right [move_time="0.35"]
+
+natsuka (flustered): 「啊……被你发现了？真是不好意思，大概是在花令旅团里操心后勤和筹备习惯了。」
+
+update natsuka (laugh) center [animation="Tada" length="0.5"]
+
+natsuka (laugh): 「平时冬香忙着打理团务，小禾又总爱丢三落四，出门前多备些补给、顺手照看大家，不知不觉就成了本能。」
+
+你没多说什么，只把拧开的水囊递回她手边，又抽出帕子替她拂去披风角上的尘灰。
+夏花微微一怔，接过水囊时指尖轻轻碰过你的手背，原本强撑着的紧绷神色松缓下来，唇边浮起一丝柔和的笑意。
+update natsuka (tender) left [move_time="0.35"]
+
+natsuka (tender): 「……谢谢你，{master_name}。偶尔被你这样反过来照看，好像也不错呢。」
+
+leave natsuka [animation="Fade Out" length="0.4"]

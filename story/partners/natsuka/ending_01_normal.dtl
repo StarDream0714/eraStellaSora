@@ -1,0 +1,25 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+随着二十层最终强敌在翠色龙卷与漫天花影中彻底瓦解，肆虐大厅的风暴一点点平息，最终化作一缕穿过穹顶的柔和微风。
+大厅尽头那扇沉寂已久的电梯大门发出轻鸣，缓缓向两侧滑开，明亮而真实的天光倾泻进来，在石砖上拉出一道清晰的分界线。
+join natsuka (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+夏花将「风华」轻轻倚在肩侧，长发被塔外涌入的清风吹拂，蓝披风衣角微微扬起。
+natsuka (soft): 「呼……终于走完这二十层了呢。看来这一回，我们的运气和默契都站在风头上了。」
+
+你走到她身旁，与她并肩停在明暗交界的门廊前，感受着久违的暖意落在肩头。
+maou (smile): 「回去吧。」
+
+夏花闻言侧过头，逆着门外澄澈的天光轻轻颔首，红眸在光影里透出格外柔和的色泽。
+update natsuka (soft) left [move_time="0.35"]
+
+update natsuka (tender) center [animation="Heartbeat" length="0.5"]
+
+natsuka (tender): 「嗯，回去吧，{master_name}。」
+
+她没有急着说出更多的话，只是指尖无意识拂过腰间装着手帐的小包，唇角浮起一抹温柔又藏着私密心事的笑意。
+update natsuka (happy) center [animation="Bounce" length="0.45"]
+
+natsuka (happy): 「等走出这扇门，有好些没来得及说的话……我们就趁着风好，慢慢聊吧。」
+
+leave natsuka [animation="Fade Out" length="0.4"]

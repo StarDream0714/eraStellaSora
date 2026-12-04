@@ -1,0 +1,35 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+冰凉的石砖硌着后背，你睁开眼，头顶是直插云雾的穹顶与流转的星纹——这里分明是星塔大厅，而来时的退路已彻底封死。
+身旁传来一声闷响，金发少女猛地坐起身，长耳朵警惕地竖起，第一反应是伸手护住背后那把深色琴身的贝斯「米达丝」。
+join caramel (shock) center [animation="Fade In Up" length="0.4" wait="true"]
+
+caramel (shock): 「呜哇——这是哪儿？！等等，米达丝没磕到吧……还好还好，琴弦一根都没断！」
+
+她拍拍紫黑演出服上的灰，望向大厅深处若隐若现的二十层光阶，瞳孔里的错愕只停了一瞬，便被熟悉的狂热取代。
+update caramel (excited) center [move_time="0.35"]
+
+caramel (excited): 「原来是星塔内部啊！既然退路没了，出口肯定就在二十层塔顶——嘿嘿，刚好省了进场门票钱！」
+
+update caramel (smug) right [move_time="0.35"]
+
+caramel (smug): 「{master_name}，别板着脸啦！就把这场突袭当成秘密专场 Live，你可是我的制作人，总不能临阵脱逃吧？」
+
+maou (talk): 「我只是在想，普通的演出应该不会把观众锁在塔里。」
+
+update caramel (laugh) center [animation="Bounce" length="0.4"]
+
+caramel (laugh): 「哈哈哈，那正好说明今天的听众跑不掉啦！放心，有我在，保准把路炸开！」
+
+话音未落，大厅阴影里骤然响起骨节摩擦的嘶鸣，数道扭曲的星骸破开薄雾，裹挟着寒风朝你们扑来。
+焦糖的长耳朵微微一动，笑容瞬间收锋，手腕一翻将「米达丝」横抱在身前，脚边的恶魔音响随之亮起暗紫色的狰狞光纹。
+update caramel (serious) center [animation="Shake X" length="0.35"]
+
+caramel (serious): 「啧，暖场嘉宾来得可真快——制作人，站我身后，捂好耳朵可不算礼貌哦！」
+
+粗犷的拨片狠狠划过低音弦，厚重的音波自恶魔音响轰然炸裂，连空气都为之一震。
+update caramel (wink) center [animation="Tada" length="0.5"]
+
+caramel (wink): 「第一首歌，送给这些不懂规矩的家伙——开演了，{master_name}！」
+
+leave caramel [animation="Fade Out" length="0.4"]

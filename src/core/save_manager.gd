@@ -77,7 +77,7 @@ func apply_preset(idx: int, run: RunState, meta: MetaProfile) -> Array[String]:
 		var g: GambitRule = run.gambit_rules[i]
 		g.enabled=bool(src.get("enabled",true)); g.cond1=int(src.get("cond1",0)); g.arg1=int(src.get("arg1",0))
 		g.cond2=int(src.get("cond2",0)); g.arg2=int(src.get("arg2",0)); g.skill_id=int(src.get("skill_id",0))
-		if g.skill_id >= 13 and g.skill_id <= 20 and not run.unlocked_extra_skills.has(g.skill_id):
+		if g.skill_id >= 13 and not run.unlocked_extra_skills.has(g.skill_id):
 			warnings.append("skill_%d_downgraded" % g.skill_id); g.skill_id = 0
 		var cid := int(src.get("chip_id",0))
 		if cid > 0:

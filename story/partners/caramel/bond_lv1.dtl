@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_corridor" fade="0.6"]
+
+星骸化作光屑散尽，狭长的星塔回廊重新归于寂静，只有石壁缝隙里渗出的微风拂过耳畔。
+焦糖靠在柱子边坐下，将恶魔音响的音量旋钮拧到最低；原本足以震碎石板的躁动褪去，化作一串温润绵长的贝斯低音，顺着地面轻轻漫开。
+join caramel (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+caramel (closed_eyes): 「呼……把失真关掉之后，米达丝也能弹出很安静的调子吧？别一直绷着神经啦，跟着低音喘口气。」
+
+你依言放松肩膀，低沉的共鸣像温水般抚平了方才厮杀留下的耳鸣与紧绷。
+焦糖原本正低头擦拭琴颈，余光一扫，却忽然停住动作，金色长发跟着歪头的动作滑落肩侧。
+update caramel (talk) center [move_time="0.35"]
+
+caramel (talk): 「喂，制作人，你的肩头和手指上全是星尘啊……刚才挡在前面的时候，都没顾上抖一抖吗？」
+
+她干脆利落地起身凑过来，一边豪爽地替你拍掉肩上的碎屑，一边从背包侧袋摸出一壶清水塞进你手里，指尖不经意擦过你的手背。
+update caramel (pout) left [move_time="0.35"]
+
+caramel (pout): 「喝两口润润嗓子吧！事先声明，我可不是在瞎操心，只是……咳，只是怕灰尘呛坏了你的状态！」
+
+maou (smile): 「看来当你的专属制作人，福利还不错。」
+
+她的长耳朵闻言轻轻一颤，耳尖染上几分不自在的薄红，立刻抱着胳膊偏过头去。
+update caramel (flustered) right [animation="Shake X" length="0.3"]
+
+caramel (flustered): 「哪、哪有什么福利！要是专属制作人的耳朵听不清我的低音线，那我辛苦调的音岂不是白费了！」
+
+update caramel (smug) center [move_time="0.35"]
+
+caramel (smug): 「行了，歇够就走吧，{master_name}——下一层的回响，可还等着咱们去验收呢。」
+
+leave caramel [animation="Fade Out" length="0.4"]

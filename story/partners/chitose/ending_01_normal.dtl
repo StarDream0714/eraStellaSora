@@ -1,0 +1,23 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+二十层最终强敌的庞大身躯轰然瓦解，漫天盘旋的水华与冷冽刀光如潮退去，只余一片澄澈寂静。
+大厅尽头，那扇通往塔外的电梯门在微光中缓缓开启，久违的清风自门外拂入，轻轻扬起她黑紫相间的长发。
+join chitose (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+千都世垂眸拭去刃上最后一滴残水，将三柄太刀依次纳鞘，神色复归波澜不惊的沉静。
+chitose (closed_eyes): 「前路星骸已尽，二十层试炼，至此落幕。」
+
+她步履无声地行至你身侧，与你并肩立于明暗交界的门槛之前——身后是险阻重重的孤塔，前方是触手可及的人间微光。
+maou (smile): 「回去吧。」
+
+听见这两个字，千都世长睫微动，缓缓回眸朝你浅浅颔首。
+update chitose (soft) center [move_time="0.35"]
+
+chitose (soft): 「遵命，主公。」
+
+塔外逆光柔和地披落在她肩头，那张素来清冷端庄的容颜上，唇角浮起一抹如初雪融水般极淡、却意味深长的柔笑。
+update chitose (tender) center [animation="Heartbeat" length="0.5"]
+
+chitose (tender): 「无论归处何方，只要主公步履所向，妾身便一直随行。」
+
+leave chitose [animation="Fade Out" length="0.4"]

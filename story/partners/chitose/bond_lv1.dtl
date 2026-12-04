@@ -1,0 +1,27 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_corridor" fade="0.6"]
+
+穿过幽深湿冷的星塔回廊，细密星雾黏附在衣袖与发梢，寒意顺着肩头悄然渗入。
+千都世收刃归鞘，行至背风处时却忽然停步，目光沉静地落在你微湿的衣襟上。
+join chitose (worried) center [animation="Fade In Up" length="0.4" wait="true"]
+
+chitose (worried): 「回廊阴寒，雾气已浸湿了主公的肩头。」
+
+未等你开口，她抬手轻划半弧，一缕澄澈水幕拂过你身侧，将衣料间凝结的冰冷星露无声敛尽。
+紧接着，她从随身行囊中取出一块叠得方正的干帕与尚带余温的水囊，双手奉到你眼前。
+update chitose (talk) center [move_time="0.35"]
+
+chitose (talk): 「请主公先拭去寒气、饮些温水，莫要叫塔内湿冷伤了根本。」
+
+maou (smile): 「多谢你，千都世。倒是你自己，袖口也沾了不少水雾。」
+
+update chitose (normal) left [move_time="0.35"]
+
+chitose (normal): 「刀剑本就生于寒水之间，些许湿气无碍；反倒是刀鞘沾露，不可久留。」
+
+她在阶旁正襟跪坐，取出素布，顺着黑金刀鞘的纹路一寸寸细心擦拭，神情专注而虔诚。
+update chitose (soft) center [animation="Heartbeat" length="0.5"]
+
+chitose (soft): 「护佑主公周全与起居，本就是佩刀的本分，主公不必挂怀。」
+
+她嘴上仍守着一板一眼的礼数，可抬眼望见你握着温水囊的模样时，那双紫瞳里的清冷却悄然化开，柔得像一池静水。
+leave chitose [animation="Fade Out" length="0.4"]

@@ -1,0 +1,23 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+随着最后一声清脆的弩弦震响，盘踞在二十层塔顶的最终强敌在漫天碎光中轰然瓦解，化作万千流萤般的星尘缓缓飘散。
+漫长厮杀后的喧嚣骤然平息。大厅尽头，那扇象征着归途的电梯门在柔和的乳白色光晕中缓缓向两侧滑开，久违的、带着尘世温度的风迎面拂了进来。
+join xiaohe (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+小禾轻轻吐出一口气，把已经微微发烫的手弩「心花」收进腰间，又低头替怀里的鲨鲨咬咬伯爵理了理有些歪斜的紫色小领结。
+xiaohe (closed_eyes): 「呼……终于结束了呢。二十层什么的，果然还是太消耗精力了，小禾大人现在只想立刻找张软床躺平。」
+
+你们并肩立在星塔阴影与出口天光的交界处，身后的苍白石壁在光雾里渐渐模糊，前方则是无比真实的晴空。
+maou (smile): 「回去吧。」
+
+听见这两个字，小禾微微怔了一下，随即轻轻颔首。微风吹起她薄荷绿的长发与鹅黄色的披风一角，发梢在逆光里镀上一层柔软的银边。
+update xiaohe (soft) left [move_time="0.35"]
+
+xiaohe (soft): 「嗯，回去吧，{master_name}。」
+
+她逆着出口倾泻而来的天光转过身，眉眼弯起一抹既慵懒又藏着绵长心事的温柔笑意，仿佛刚才那场漫长的旅途，只是他们往后无数次同行里一个微不足道的起点。
+update xiaohe (tender) center [animation="Heartbeat" length="0.5"]
+
+xiaohe (tender): 「这次可辛苦你一直陪着我啦……回去之后，记得有空来找我抓娃娃、捍卫生活哦。」
+
+leave xiaohe [animation="Fade Out" length="0.4"]

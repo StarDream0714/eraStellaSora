@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+断壁残垣之间风声骤歇，方才那支自死角突袭的星骸已被斩作虚无，而你竟比剑光更早半步侧身，挡下了原本直奔千都世盲区而去的冷芒。
+千都世收势回身，紫瞳久久停留在你身上，并未如常将刀归鞘，眉宇间沉淀出一份洞悉一切的沉静。
+join chitose (normal) center [animation="Fade In Up" length="0.4" wait="true"]
+
+chitose (normal): 「主公，方才那一记暗袭毫无征兆，可您的步法却早在敌影现身之前，便已踏在了唯一生门之上。」
+
+update chitose (serious) center [move_time="0.35"]
+
+chitose (serious): 「剑士常年听风辨刃，最擅见微知著。一路行来，您一次次先敌而动的决断，绝非寻常临机应变所能解释。」
+
+她向前迈出半步，目光落进你眼底，声音骤然放轻，却藏着令人心口微震的温柔。
+update chitose (worried) center [move_time="0.35"]
+
+chitose (worried): 「更何况……您方才挡在妾身身前时，那双眼眸里，分明藏着早已见过无数次生离的悲悯与孤勇。」
+
+你微凉的指尖微微一顿，那些独自带着轮回记忆重来一次又一次的隐秘，竟已被身旁这名敏锐的剑客静静看穿。
+maou (surprise): 「千都世，你竟然早就察觉了……」
+
+她没有追问你在过往轮回中咽下过多少伤痛，只是将刀鞘轻点石地，发出一声清脆笃定的轻响。
+update chitose (serious) center [move_time="0.35"]
+
+chitose (serious): 「过往您独自走过多少遍风雪与死局，妾身无从追回，亦不忍揭您旧疤。」
+
+下一刻，她反手稳稳握住你微凉的手掌，水润而坚定的力道自掌心传来。
+update chitose (tender) center [animation="Heartbeat" length="0.5"]
+
+chitose (tender): 「但从今往后，主公不必再孤身逆流而行——这轮回的真相与前路霜雪，由妾身与您共担。」
+
+leave chitose [animation="Fade Out" length="0.4"]

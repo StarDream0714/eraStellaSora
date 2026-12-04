@@ -1,0 +1,40 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+激战刚刚平息，遗迹穹顶落下几缕细灰。你正准备查看下一段阶梯的入口，身后却传来「风华」杖尾轻叩石面的清脆声响。
+join natsuka (normal) center [animation="Fade In Up" length="0.4" wait="true"]
+
+夏花站在几步之外，没有急着整理行装，而是安静地望着你，红色眼眸里透出平日勘察战局时才有的敏锐。
+natsuka (normal): 「{master_name}，可以停一下吗？有件事，我想确认很久了。」
+
+她缓步走到你身前，声音放得很轻，既没有质问，也没有半分锋芒。
+update natsuka (talk) left [move_time="0.35"]
+
+natsuka (talk): 「刚才那只潜伏在石柱阴影里的星骸，连我的风都还没触到它的气息，你却先一步拉着我偏开了半步。」
+
+update natsuka (serious) center [move_time="0.35"]
+
+natsuka (serious): 「这已经不是第一次了。哪一处踏板会塌、哪一道暗流会变向、甚至连我习惯往哪边闪避——你的每一次判断，都精准得像是早已演练过无数次。」
+
+空气骤然安静了一瞬，你下意识收紧指节，掌心一片微凉。
+夏花没有追逼，也没有戳破那些藏在疲惫眼底的伤痛，只是轻轻伸出双手，将你微凉的手一并裹进掌心。
+update natsuka (soft) right [move_time="0.35"]
+
+natsuka (soft): 「别露出那种表情呀。我不是在怀疑你，只是……看你独自背着这些沉甸甸的记忆往前走，我实在没办法假装没看见。」
+
+她微微仰头，唇边弯起一抹温柔却不容退让的弧度，红眸牢牢锁住你的视线。
+update natsuka (tender) center [animation="Heartbeat" length="0.5"]
+
+natsuka (tender): 「如果你是带着走过许多次的记忆回到这里，才把每一次凶险都提前挡下来——那这一路，你一定很辛苦吧？」
+
+maou (surprise): 「……连这个，都被你的风察觉到了吗？」
+
+update natsuka (happy) center [animation="Tada" length="0.5"]
+
+natsuka (happy): 「呵呵，别小看花令旅团的侦查队长哦。风能告诉我很多事，而你的眼神，比风还要诚实。」
+
+她收紧指尖，传递过来坚定而温热的力道。
+update natsuka (serious) center [animation="Shake X" length="0.3"]
+
+natsuka (serious): 「听好了，{master_name}。再周密的计划也不该由一个人承担。把你的真相和后背，分我一半吧——这一次，我们一起改写结局。」
+
+leave natsuka [animation="Fade Out" length="0.4"]

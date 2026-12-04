@@ -1,0 +1,37 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_camp_day" fade="0.6"]
+
+午后的营地沐浴在暖融融的风里，夏花靠在木箱旁翻开一本磨损却整洁的皮面手帐，笔尖在纸页上沙沙落墨。
+join natsuka (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+natsuka (soft): 「趁着风势平稳，我把这几层的星骸习性和路线都记下来。等回去后整理进《旅人手册》，冬香她们接委托时也能省不少力。」
+
+手帐前头密密麻麻记着花令旅团的琐事、菲莱周边的花期变化与各地风向观测，每一页都写着她替别人思虑周全的痕迹。
+就在她合上笔帽的瞬间，一阵调皮的穿堂风掠过营地，哗啦一下将手帐吹翻到了夹着干花书签的最后一页。
+update natsuka (shock) center [animation="Shake X" length="0.35"]
+
+你的视线不经意落上去——那上面没有委托，也没有防务，只有工整列着的一行行小字：「菲莱城东山坡的风车原野」「雨后开满白花的林间小屋」「不用巡逻的午后，只和{master_name}一起去看看」。
+
+natsuka (shock): 「诶——！等、等等，那一页不能看！」
+
+她慌忙伸手按住书页，黑蓝发丝间露出的耳尖迅速染上一层薄红，平时总能从容控场的风系魔法使难得手足无措起来。
+update natsuka (flustered) right [move_time="0.35"]
+
+natsuka (flustered): 「那、那个只是随手写的备忘！平时总在记旅团和星塔的事，偶尔……偶尔也想留一页只写给自己嘛……」
+
+maou (smile): 「原来夏花的私心愿望清单里，第一排写的都是和我一起去的地方？」
+
+被你看穿心思，夏花抿着唇愣了半拍，双颊微红地别开视线，很快又像是下定决心般转回头来，眼底重新漾起狡黠而明亮的笑意。
+update natsuka (smug) center [animation="Bounce" length="0.45"]
+
+natsuka (smug): 「哼，既然被你偷看到了，那就没法当作秘密藏起来了呢。」
+
+她合上手帐放进怀里，朝你大方地伸出小指，红眸在午后阳光里弯成好看的月牙。
+update natsuka (wink) left [move_time="0.35"]
+
+natsuka (wink): 「来，拉钩。等我们打通二十层走出这座星塔，清单上的风车原野和花海，你必须一处不落地陪我去。」
+
+update natsuka (blush_happy) center [animation="Heartbeat" length="0.5"]
+
+natsuka (blush_happy): 「说好了哦，{master_name}——这一次，可绝对不准爽约。」
+
+leave natsuka [animation="Fade Out" length="0.4"]

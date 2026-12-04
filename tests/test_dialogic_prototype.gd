@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Dialogic 2 演出原型回归测试。
-## 验证：autoload 挂载、6 角色 + 表情差分/背景资源有效、样式/背景/立绘入场、
+## 验证：autoload 挂载、10 角色 + 表情差分/18 张实景背景有效、样式/背景/立绘入场、
 ## 历史回看关闭零递归、魔王半身像联动（性别/表情/名字牌/边距）、横线/双标签已移除。
 
 var failures: Array[String] = []
@@ -13,14 +13,18 @@ var intro_maou_info := {}
 
 const EXPR_SETS := {
 	"laru": ["normal", "closed_eyes", "talk", "smug", "soft", "happy", "serious", "worried", "dazed", "shock", "grin", "pout", "wink", "blush_happy", "angry", "excited", "shy", "flustered", "laugh", "tender"],
+	"caramel": ["angry", "blush_happy", "closed_eyes", "excited", "flustered", "happy", "laugh", "normal", "pout", "serious", "shock", "shy", "smug", "soft", "talk", "tender", "wink", "worried"],
+	"chitose": ["angry", "blush_happy", "closed_eyes", "dazed", "flustered", "happy", "laugh", "normal", "pout", "serious", "shock", "shy", "soft", "talk", "tender", "worried"],
+	"natsuka": ["angry", "blush_happy", "closed_eyes", "dazed", "excited", "flustered", "happy", "laugh", "normal", "pout", "serious", "shadow", "shock", "shy", "smug", "soft", "talk", "tender", "wink", "worried"],
+	"xiaohe": ["angry", "blush_happy", "closed_eyes", "dazed", "excited", "flustered", "grin", "happy", "laugh", "normal", "pout", "sad", "serious", "shock", "shy", "smug", "soft", "talk", "tender", "wink", "worried"],
 	"betty": ["normal", "closed_eyes", "talk", "wink", "annoyed", "soft", "flustered", "angry", "serious", "glare"],
 	"portia": ["normal", "closed_eyes", "talk", "smile", "surprise"],
 	"perna": ["normal", "closed_eyes", "happy", "surprise", "serious", "tease", "bright", "playful", "soft", "dark"],
 	"vega": ["normal", "closed_eyes", "smile", "wink", "serious", "happy", "awkward", "soft", "somber"],
 }
 const MAOU_EXPRS := ["normal", "closed_eyes", "smile", "surprise", "happy", "serious", "shy", "talk"]
-const BG_NAMES := ["bg_tower_hall", "bg_tower_corridor", "bg_convenience_bench", "bg_camp_day", "bg_tower_ruin", "bg_camp_warm", "bg_rest_shop", "bg_tower_store", "bg_tea_room", "bg_city_sunset"]
-const EXPECTED_NAMES := {"laru": "菈露", "betty": "贝缇丽", "portia": "波西亚", "perna": "珀尔娜", "vega": "维嘉尔", "maou": "{master_name}"}
+const BG_NAMES := ["bg_arcade_hall", "bg_camp_day", "bg_camp_warm", "bg_city_sunset", "bg_convenience_bench", "bg_flavio_street", "bg_forest_day", "bg_music_stage", "bg_philae_water", "bg_rain_pavilion", "bg_rest_shop", "bg_snow_court", "bg_tea_room", "bg_tower_corridor", "bg_tower_hall", "bg_tower_ruin", "bg_tower_store", "bg_troupe_room"]
+const EXPECTED_NAMES := {"laru": "菈露", "caramel": "焦糖", "chitose": "千都世", "natsuka": "夏花", "xiaohe": "小禾", "betty": "贝缇丽", "portia": "波西亚", "perna": "珀尔娜", "vega": "维嘉尔", "maou": "{master_name}"}
 
 
 func ck(ok: bool, msg: String) -> void:
@@ -41,7 +45,7 @@ func _check_static() -> void:
 	var dlg = root.get_node_or_null("Dialogic")
 	ck(dlg != null, "Dialogic autoload mounted")
 
-	# 6 角色 dch 加载 + 表情差分贴图路径有效
+	# 10 角色 dch 加载 + 表情差分贴图路径有效
 	for char_id in EXPR_SETS:
 		var dch = load("res://story/characters/%s.dch" % char_id)
 		ck(dch != null and dch is DialogicCharacter, "%s.dch loads as DialogicCharacter" % char_id)
@@ -50,7 +54,7 @@ func _check_static() -> void:
 			ck(dch.portraits.size() == EXPR_SETS[char_id].size(), "%s has %d portrait slots" % [char_id, EXPR_SETS[char_id].size()])
 			for expr in EXPR_SETS[char_id]:
 				var p := "res://assets/portraits/expressions/%s/%s.png" % [char_id, expr]
-				ck(ResourceLoader.exists(p), "expression %s/%s.png exists" % [char_id, expr])
+				ck(ResourceLoader.exists(p) or FileAccess.file_exists(p), "expression %s/%s.png exists" % [char_id, expr])
 
 	# maou 单独校验（空立绘表）
 	var maou = load("res://story/characters/maou.dch")
@@ -65,11 +69,16 @@ func _check_static() -> void:
 			var p := "res://assets/portraits/maou_%s/%s.png" % [g, expr]
 			ck(ResourceLoader.exists(p), "maou_%s/%s.png exists" % [g, expr])
 
-	# 10 张实景背景加载有效
+	# 18 张实景背景加载有效
 	for bg in BG_NAMES:
 		var p := "res://assets/backgrounds/%s.png" % bg
-		ck(ResourceLoader.exists(p), "background %s.png exists" % bg)
-		var t := load(p)
+		ck(ResourceLoader.exists(p) or FileAccess.file_exists(p), "background %s.png exists" % bg)
+		var t = load(p) if ResourceLoader.exists(p) else null
+		if t == null and FileAccess.file_exists(p):
+			var bytes := FileAccess.get_file_as_bytes(p)
+			var img := Image.new()
+			if img.load_png_from_buffer(bytes) == OK:
+				t = ImageTexture.create_from_image(img)
 		ck(t is Texture2D, "background %s.png loads as texture" % bg)
 
 	var style = load("res://story/styles/stella_vn_style.tres")
@@ -78,6 +87,15 @@ func _check_static() -> void:
 	ck(tl != null and tl is DialogicTimeline, "bond_lv1.dtl loads as DialogicTimeline")
 	var intro_tl = load("res://story/partners/laru/intro.dtl")
 	ck(intro_tl != null and intro_tl is DialogicTimeline, "laru/intro.dtl loads as DialogicTimeline")
+	# 5 位搭档 × 10 条键 = 50 个 .dtl 均可加载；4 位新搭档 40 条原始文本零 菈露/laru。
+	for pid in ["laru", "caramel", "chitose", "natsuka", "xiaohe"]:
+		for key in ["intro", "bond_lv1", "bond_lv2", "bond_lv3", "bond_lv4", "bond_lv5", "truth_deja_vu", "ending_01_normal", "ending_02_true", "ending_03_special"]:
+			var dtl_path := "res://story/partners/%s/%s.dtl" % [pid, key]
+			var ntl = load(dtl_path)
+			ck(ntl != null and ntl is DialogicTimeline, "%s/%s.dtl loads as DialogicTimeline" % [pid, key])
+			if pid != "laru":
+				var raw := FileAccess.get_file_as_string(dtl_path)
+				ck(not raw.contains("菈露") and not raw.contains("laru"), "%s/%s.dtl has zero 菈露/laru residue" % [pid, key])
 
 	var ia = ProjectSettings.get_setting("input/dialogic_default_action", null)
 	var ia_ok := false
@@ -86,7 +104,7 @@ func _check_static() -> void:
 	ck(ia_ok, "dialogic_default_action has >=4 events")
 
 	var dch_dir = ProjectSettings.get_setting("dialogic/directories/dch_directory", {})
-	for id in ["laru", "maou", "betty", "portia", "perna", "vega"]:
+	for id in ["laru", "caramel", "chitose", "natsuka", "xiaohe", "maou", "betty", "portia", "perna", "vega"]:
 		ck(dch_dir.has(id), "dch_directory registers %s" % id)
 
 	var vars = ProjectSettings.get_setting("dialogic/variables", {})
@@ -176,6 +194,30 @@ func _run() -> void:
 	ck(has_name, "{master_name} replaced with custom 星辰魔王 in history")
 
 	ck(str(d.VAR.get_variable("scene_location", "")) == "", "scene_location reset after end")
+
+	# 新搭档实机回放（auto_skip 驱动）：caramel/intro 与 xiaohe/bond_lv1。
+	ck(d.Inputs.auto_skip.enabled, "new partner playback uses auto_skip")
+	for pair in [["caramel", "intro", "bg_tower_hall"], ["xiaohe", "bond_lv1", "bg_tower_corridor"]]:
+		var np_pid := str(pair[0])
+		var np_key := str(pair[1])
+		var np_bg := str(pair[2])
+		var np_bg_before := bg_args.size()
+		var np_joined_before := joined.size()
+		var np_done: Array = [false]
+		DialogicStoryBridge.play_partner_timeline(
+			np_pid,
+			np_key,
+			{"master_name": "星辰魔王", "master_gender": "female", "partner_name": EXPECTED_NAMES.get(np_pid, "")},
+			func() -> void: np_done[0] = true
+		)
+		var np_start := Time.get_ticks_msec()
+		while not np_done[0] and Time.get_ticks_msec() - np_start < 30000:
+			await create_timer(0.05).timeout
+		ck(np_done[0], "%s/%s timeline fully ended -> on_done fired" % [np_pid, np_key])
+		var np_joined: Array = joined.slice(np_joined_before)
+		ck(np_joined.has(np_pid), "%s/%s joined %s" % [np_pid, np_key, np_pid])
+		var np_bgs: Array = bg_args.slice(np_bg_before)
+		ck(np_bgs.has(np_bg), "%s/%s background = %s" % [np_pid, np_key, np_bg])
 
 	await _test_dynamic()
 

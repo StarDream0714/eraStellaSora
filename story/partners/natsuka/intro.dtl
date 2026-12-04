@@ -1,0 +1,41 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+微凉的石砖气息漫入鼻腔，你刚撑起身子，一缕柔和的风便拂过眉梢，将残留的晕眩一扫而空。
+不远处，黑蓝长发随气流轻扬，夏花正站在大厅立柱旁收拢指尖的风丝，蓝色披风下摆还带着方才巡查留下的微尘。
+join natsuka (dazed) center [animation="Fade In Up" length="0.4" wait="true"]
+
+[wait time="0.3"]
+
+update natsuka (soft) center [move_time="0.35"]
+
+natsuka (soft): 「醒了？别急着起身，先缓一口气，{master_name}。」
+
+她回过身来，红色眼眸沉静而清明，顺手将「风华」长杖轻点地面，杖头白色风车随之转过半圈。
+update natsuka (normal) center [move_time="0.35"]
+
+natsuka (normal): 「刚才我借风探过四周——来时的石门已经彻底封死，整座大厅只有向上盘旋的阶梯还在流通气流。」
+
+update natsuka (talk) right [move_time="0.35"]
+
+natsuka (talk): 「按星塔的构造来看，退路是没指望了。想回到原来的地方，只能一层层打上去，直到二十层塔顶。」
+
+她条理分明地将局势拆解开，没有半分慌乱，反倒朝你递出一只戴着白色蕾丝手套的手，唇角带起笃定的弧度。
+update natsuka (happy) center [animation="Tada" length="0.5"]
+
+natsuka (happy): 「虽然卷进这种麻烦事让人头疼，但既然同行的是你，倒也不算太坏的开局。」
+
+maou (smile): 「风向都交给你判断了，前路就一起走吧。」
+
+update natsuka (wink) right [move_time="0.35"]
+
+natsuka (wink): 「呵呵，这才是我的好搭档。那就——」
+
+话音未落，大厅深处的灰雾陡然翻涌，数道扭曲的星骸拖着碎石嘶鸣扑出，腥冷的狂风瞬间压向两人。
+update natsuka (shadow) center [animation="Shake X" length="0.4"]
+
+夏花神色一凛，蓝披风顺势扬起，长杖「风华」横于身前，杖头风车骤然加速，卷起层层叠叠的翠色风环。
+update natsuka (serious) center [animation="Shake X" length="0.35"]
+
+natsuka (serious): 「风势变了。待在我身后，{master_name}——第一阵，先由我替你清开道路！」
+
+leave natsuka [animation="Fade Out" length="0.4"]

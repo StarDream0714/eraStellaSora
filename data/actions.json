@@ -1333,5 +1333,630 @@
       "reflect_pct": 0,
       "reflect_turns": 0
     }
+  },
+  {
+    "id": 68,
+    "name": "重钳连夹",
+    "category": "extended",
+    "hits": 2,
+    "hit_multipliers": [
+      60,
+      60
+    ],
+    "multiplier": 120,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 69,
+    "name": "钳碎护甲",
+    "category": "extended",
+    "hits": 1,
+    "hit_multipliers": [
+      125
+    ],
+    "multiplier": 125,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": true,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 70,
+    "name": "重壳反震",
+    "category": "extended",
+    "hits": 0,
+    "hit_multipliers": [],
+    "multiplier": 0,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 35,
+    "reflect_pct": 20,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 35,
+      "reduce_turns": 2,
+      "reflect_pct": 20,
+      "reflect_turns": 2
+    }
+  },
+  {
+    "id": 71,
+    "name": "巨鳌压顶",
+    "category": "extended",
+    "hits": 1,
+    "hit_multipliers": [
+      155
+    ],
+    "multiplier": 155,
+    "ignore_def_pct": 30,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 72,
+    "name": "余烬飞溅",
+    "category": "extended",
+    "hits": 2,
+    "hit_multipliers": [
+      55,
+      55
+    ],
+    "multiplier": 110,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 73,
+    "name": "炉心抽燃",
+    "category": "extended",
+    "hits": 1,
+    "hit_multipliers": [
+      105
+    ],
+    "multiplier": 105,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 25,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 74,
+    "name": "炽炉加压",
+    "category": "extended",
+    "hits": 0,
+    "hit_multipliers": [],
+    "multiplier": 0,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 30,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 30,
+      "attack_turns": 2,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 75,
+    "name": "炭火连爆",
+    "category": "extended",
+    "hits": 3,
+    "hit_multipliers": [
+      55,
+      55,
+      55
+    ],
+    "multiplier": 165,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 76,
+    "name": "霜杖双敲",
+    "category": "extended",
+    "hits": 2,
+    "hit_multipliers": [
+      65,
+      65
+    ],
+    "multiplier": 130,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 77,
+    "name": "极寒冻结",
+    "category": "extended",
+    "hits": 1,
+    "hit_multipliers": [
+      115
+    ],
+    "multiplier": 115,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 45,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 78,
+    "name": "王座冰晶",
+    "category": "extended",
+    "hits": 0,
+    "hit_multipliers": [],
+    "multiplier": 0,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.1,
+    "buff_attack_pct": 0,
+    "reduce_pct": 35,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 35,
+      "reduce_turns": 2,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 79,
+    "name": "凛冬贯刺",
+    "category": "extended",
+    "hits": 1,
+    "hit_multipliers": [
+      165
+    ],
+    "multiplier": 165,
+    "ignore_def_pct": 0,
+    "ignore_shield": true,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 80,
+    "name": "战轮疾冲",
+    "category": "extended",
+    "hits": 2,
+    "hit_multipliers": [
+      70,
+      70
+    ],
+    "multiplier": 140,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 81,
+    "name": "碾压终炮",
+    "category": "extended",
+    "hits": 1,
+    "hit_multipliers": [
+      190
+    ],
+    "multiplier": 190,
+    "ignore_def_pct": 40,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 82,
+    "name": "疯狂齐射",
+    "category": "extended",
+    "hits": 3,
+    "hit_multipliers": [
+      60,
+      60,
+      60
+    ],
+    "multiplier": 180,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 83,
+    "name": "过载涡轮",
+    "category": "extended",
+    "hits": 0,
+    "hit_multipliers": [],
+    "multiplier": 0,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 35,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 35,
+      "attack_turns": 2,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 84,
+    "name": "深渊触击",
+    "category": "extended",
+    "hits": 2,
+    "hit_multipliers": [
+      70,
+      70
+    ],
+    "multiplier": 140,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 85,
+    "name": "海渊吞噬",
+    "category": "extended",
+    "hits": 1,
+    "hit_multipliers": [
+      185
+    ],
+    "multiplier": 185,
+    "ignore_def_pct": 0,
+    "ignore_shield": true,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.06,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 86,
+    "name": "潮汐抽离",
+    "category": "extended",
+    "hits": 1,
+    "hit_multipliers": [
+      135
+    ],
+    "multiplier": 135,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 50,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 87,
+    "name": "深海再生",
+    "category": "extended",
+    "hits": 0,
+    "hit_multipliers": [],
+    "multiplier": 0,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.1,
+    "buff_attack_pct": 0,
+    "reduce_pct": 30,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 30,
+      "reduce_turns": 2,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 88,
+    "name": "冰风双舞",
+    "category": "extended",
+    "hits": 3,
+    "hit_multipliers": [
+      50,
+      50,
+      50
+    ],
+    "multiplier": 150,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 89,
+    "name": "终幕华尔兹",
+    "category": "extended",
+    "hits": 3,
+    "hit_multipliers": [
+      70,
+      70,
+      70
+    ],
+    "multiplier": 210,
+    "ignore_def_pct": 35,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
+  },
+  {
+    "id": 90,
+    "name": "霜幕共舞",
+    "category": "extended",
+    "hits": 0,
+    "hit_multipliers": [],
+    "multiplier": 0,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": false,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 35,
+    "reflect_pct": 20,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 35,
+      "reduce_turns": 2,
+      "reflect_pct": 20,
+      "reflect_turns": 2
+    }
+  },
+  {
+    "id": 91,
+    "name": "齿轮碎幕",
+    "category": "extended",
+    "hits": 1,
+    "hit_multipliers": [
+      155
+    ],
+    "multiplier": 155,
+    "ignore_def_pct": 0,
+    "ignore_shield": false,
+    "break_shield": true,
+    "drain_energy": 0,
+    "heal_pct": 0.0,
+    "buff_attack_pct": 0,
+    "reduce_pct": 0,
+    "reflect_pct": 0,
+    "buffs": {
+      "attack_pct": 0,
+      "attack_turns": 0,
+      "reduce_pct": 0,
+      "reduce_turns": 0,
+      "reflect_pct": 0,
+      "reflect_turns": 0
+    }
   }
 ]

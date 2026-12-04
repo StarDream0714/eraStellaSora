@@ -1,0 +1,37 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+冰凉的石砖硌着后背，你睁开眼，看见陌生的苍白穹顶与远处向上盘旋的无尽阶梯。身旁传来一声绵长的哈欠，小禾正裹在宽大的黄色披风里，怀中紧紧搂着戴紫色小领结的黑色企鹅玩偶「鲨鲨咬咬伯爵」，薄荷绿的长发乱糟糟地垂在肩头。
+join xiaohe (dazed) center [animation="Fade In Up" length="0.4" wait="true"]
+
+[wait time="0.3"]
+
+xiaohe (dazed): 「唔啊……{master_name}？我明明记得自己刚在房间里数完娃娃，怎么一睁眼就被窝没了、零食也没了……」
+
+你撑起身子望向身后，原本该是入口的方向只剩一面密不透风的星辉石壁，半点退路也没有。
+update xiaohe (sad) center [move_time="0.35"]
+
+xiaohe (sad): 「呜呜，退路完全堵死了呀。这地方地板又冷又硬，连张能让人滚来滚去的软垫都没有，简直是在破坏我的幸福生活嘛……」
+
+她抱着鲨鲨咬咬伯爵蔫了不到三秒，棕色贝雷帽下的紫瞳忽然转了转，很快掠过一丝熟悉而敏锐的光。
+update xiaohe (smug) center [animation="Bounce" length="0.45"]
+
+xiaohe (smug): 「哼哼，既然回不去，那小禾大人就宣布最优偷懒策略——与其在这里干坐着挨冻，不如一口气打通这二十层，早点找到出口，早点回被窝里虚掷时光！」
+
+maou (smile): 「把爬塔说得像赶着下班一样，不愧是花令旅团的前任团长。」
+
+update xiaohe (wink) right [move_time="0.35"]
+
+xiaohe (wink): 「少拿旧头衔打趣我啦，现在的团长可是冬香哦~不过真论起找捷径和保命的本事，小禾大人可从来没退步过。」
+
+话音刚落，大厅阴影里骤然响起尖锐的刮擦声，数具泛着冷光的星骸从石柱后窜出，直扑你们面门。
+update xiaohe (serious) center [animation="Shake X" length="0.35"]
+
+刚才还满脸倦意的小禾瞬间收起散漫，足尖轻点向侧后方滑步，先将鲨鲨咬咬伯爵稳稳塞进披风内侧护好，反手便抬起保养得纤尘不染的手弩「心花」。
+xiaohe (serious): 「{master_name}，退半步，别挡着射界！先让这群不长眼的家伙尝尝我特制的机关吧——」
+
+她腕间一抖，一只藏在腰包里的延时企鹅玩偶划着精准的弧线落在星骸脚边，紧接着弩弦轻震，「心花」连发数箭封死退路，紫瞳在火光亮起前冷冽而专注。
+update xiaohe (grin) center [animation="Tada" length="0.5"]
+
+xiaohe (grin): 「三、二、一——嘭！走吧，{master_name}，咱们把塔顶那扇回家的门踹开！」
+
+leave xiaohe [animation="Fade Out" length="0.4"]

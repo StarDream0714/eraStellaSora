@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_flavio_street" fade="0.6"]
+
+刺目却温暖的日光扑面而来，驱散了星塔内终年不散的寒意与星尘，再睁开眼时，熟悉的风声与喧闹已回到耳畔——你们回到了沐浴在阳光下的弗拉维奥街头。
+街道两旁的招牌在微风里轻晃，空气中隐约飘来街角甜点店刚出炉的可丽饼香气，一切鲜活得令人恍若隔世。
+join caramel (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+焦糖微微眯起红眸，仰起脸贪婪地感受着落在发丝与长耳朵上的久违天光，背上的「米达丝」镀了一层灿烂金边。
+caramel (closed_eyes): 「哇……是真的太阳，是真的风……我们真的从二十层里活着杀出来啦！」
+
+哪怕已经稳稳踏在安全的石板路上，她紧牵着你的那只手却丝毫没有松开的意思，反而十指扣得更紧了些，掌心传来的温度踏实而滚烫。
+update caramel (blush_happy) center [move_time="0.35"]
+
+caramel (blush_happy): 「嘿嘿，别看我呀，牵着就不准松开了——谁知道一撒手，制作人会不会又跑到哪座怪塔里去？」
+
+maou (happy): 「不会了。以后去哪儿，都先跟我的主唱兼贝斯手报备。」
+
+焦糖噗嗤一声笑出来，金色长发在阳光下晃出耀眼的光斑，她轻快地拉着你往前迈了两步，又转过身倒退着面向你，眼眸弯成两道月牙。
+update caramel (happy) center [animation="Bounce" length="0.45"]
+
+caramel (happy): 「这可是你说的！说好了哦，{master_name}——以后不光要坐满我每一场演出的头排席，平时没演出的时候，也得陪我只剩两个人在街上慢慢闲逛！」
+
+update caramel (excited) center [animation="Tada" length="0.5"]
+
+caramel (excited): 「要把弗拉维奥所有我想登上的舞台、所有以前穷得吃不起的甜点店，一家不落地全都走遍！」
+
+阳光把你们交叠的影子拉得很长很长，顺着熙攘却温柔的长街一路向前延伸。
+update caramel (tender) center [animation="Heartbeat" length="0.5"]
+
+caramel (tender): 「有你在的地方，才是我想一起回去的地方呢。走吧，制作人——第一站，先去吃可丽饼！」
+
+leave caramel [animation="Fade Out" length="0.4"]

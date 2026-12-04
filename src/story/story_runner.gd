@@ -47,6 +47,54 @@ const PARTNER_TIMELINES := {
 		"ending_02_true": "res://story/partners/laru/ending_02_true.dtl",
 		"ending_03_special": "res://story/partners/laru/ending_03_special.dtl",
 	},
+	"caramel": {
+		"intro": "res://story/partners/caramel/intro.dtl",
+		"bond_lv1": "res://story/partners/caramel/bond_lv1.dtl",
+		"bond_lv2": "res://story/partners/caramel/bond_lv2.dtl",
+		"bond_lv3": "res://story/partners/caramel/bond_lv3.dtl",
+		"bond_lv4": "res://story/partners/caramel/bond_lv4.dtl",
+		"bond_lv5": "res://story/partners/caramel/bond_lv5.dtl",
+		"truth_deja_vu": "res://story/partners/caramel/truth_deja_vu.dtl",
+		"ending_01_normal": "res://story/partners/caramel/ending_01_normal.dtl",
+		"ending_02_true": "res://story/partners/caramel/ending_02_true.dtl",
+		"ending_03_special": "res://story/partners/caramel/ending_03_special.dtl",
+	},
+	"chitose": {
+		"intro": "res://story/partners/chitose/intro.dtl",
+		"bond_lv1": "res://story/partners/chitose/bond_lv1.dtl",
+		"bond_lv2": "res://story/partners/chitose/bond_lv2.dtl",
+		"bond_lv3": "res://story/partners/chitose/bond_lv3.dtl",
+		"bond_lv4": "res://story/partners/chitose/bond_lv4.dtl",
+		"bond_lv5": "res://story/partners/chitose/bond_lv5.dtl",
+		"truth_deja_vu": "res://story/partners/chitose/truth_deja_vu.dtl",
+		"ending_01_normal": "res://story/partners/chitose/ending_01_normal.dtl",
+		"ending_02_true": "res://story/partners/chitose/ending_02_true.dtl",
+		"ending_03_special": "res://story/partners/chitose/ending_03_special.dtl",
+	},
+	"natsuka": {
+		"intro": "res://story/partners/natsuka/intro.dtl",
+		"bond_lv1": "res://story/partners/natsuka/bond_lv1.dtl",
+		"bond_lv2": "res://story/partners/natsuka/bond_lv2.dtl",
+		"bond_lv3": "res://story/partners/natsuka/bond_lv3.dtl",
+		"bond_lv4": "res://story/partners/natsuka/bond_lv4.dtl",
+		"bond_lv5": "res://story/partners/natsuka/bond_lv5.dtl",
+		"truth_deja_vu": "res://story/partners/natsuka/truth_deja_vu.dtl",
+		"ending_01_normal": "res://story/partners/natsuka/ending_01_normal.dtl",
+		"ending_02_true": "res://story/partners/natsuka/ending_02_true.dtl",
+		"ending_03_special": "res://story/partners/natsuka/ending_03_special.dtl",
+	},
+	"xiaohe": {
+		"intro": "res://story/partners/xiaohe/intro.dtl",
+		"bond_lv1": "res://story/partners/xiaohe/bond_lv1.dtl",
+		"bond_lv2": "res://story/partners/xiaohe/bond_lv2.dtl",
+		"bond_lv3": "res://story/partners/xiaohe/bond_lv3.dtl",
+		"bond_lv4": "res://story/partners/xiaohe/bond_lv4.dtl",
+		"bond_lv5": "res://story/partners/xiaohe/bond_lv5.dtl",
+		"truth_deja_vu": "res://story/partners/xiaohe/truth_deja_vu.dtl",
+		"ending_01_normal": "res://story/partners/xiaohe/ending_01_normal.dtl",
+		"ending_02_true": "res://story/partners/xiaohe/ending_02_true.dtl",
+		"ending_03_special": "res://story/partners/xiaohe/ending_03_special.dtl",
+	},
 }
 
 
@@ -71,7 +119,7 @@ func get_partner_timeline(partner_id: String, key: String) -> String:
 	return str(p.get(key, ""))
 
 
-## 列出全部 23 个 .dtl 时间轴路径。
+## 列出全部 63 个 .dtl 时间轴路径。
 func list_all_timelines() -> Array[String]:
 	var out: Array[String] = []
 	for k in COMMON_TIMELINES:

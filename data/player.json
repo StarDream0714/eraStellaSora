@@ -1,11 +1,11 @@
 {
   "id": 1,
   "name": "菈露",
-  "hp": 500,
-  "atk": 40,
-  "def": 10,
-  "spd": 10,
-  "crit": 5,
-  "critdmg": 150,
-  "en_max": 190
+  "hp": 410,
+  "atk": 47,
+  "def": 11,
+  "spd": 11,
+  "crit": 12,
+  "critdmg": 160,
+  "en_max": 185
 }

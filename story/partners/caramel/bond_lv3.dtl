@@ -1,0 +1,32 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_camp_day" fade="0.6"]
+
+午后的营地沐浴在难得安宁的日光里，恶魔音响静静搁在草坡边，米达丝的琴弦在风中泛着微弱的金属光泽。
+焦糖左右张望了一圈，拉着你的袖口在营地木箱旁坐下，神神秘秘地从背包最深处抽出一本边角磨毛的旧曲谱本。
+join caramel (wink) center [animation="Fade In Up" length="0.4" wait="true"]
+
+caramel (wink): 「嘘——这本东西我连在弗拉维奥都没给别人看过哦。今天破例向制作人公开绝密档案！」
+
+泛黄的纸页上密密麻麻写满凌厉奔放的重金属低音谱，可往后翻了几页，字迹却悄然变得细密轻柔，夹着几张反复涂改过的未完成歌词。
+字里行间没有嘶吼与锋芒，写的是聚光灯下的星海、不再畏惧人群欢呼的歌姬，以及想让所有人都听见贝斯心声的炽热梦想。
+update caramel (soft) center [move_time="0.35"]
+
+caramel (soft): 「……是不是觉得很不像平时的我？其实我一直想有一天，能站在真正闪耀的大舞台上，不光用贝斯震慑星骸，也能把心底的风景唱给所有人听。」
+
+你继续翻到最新一页，却见乐谱右下角用彩笔郑重圈出了一块小小的位置，旁边歪歪扭扭写着一行字——「{master_name} 专属：头排VIP席」。
+maou (smile): 「原来我的座位早就预留好了。」
+
+焦糖像是被踩了尾巴般猛地合上本子，长耳朵直直竖起，连耳尖到脖颈都迅速烧起一片绯红。
+update caramel (flustered) center [animation="Shake X" length="0.35"]
+
+caramel (flustered): 「哇啊——你、你怎么翻得那么快！那一页还没写完呢，不许笑话我！」
+
+她抱紧曲谱本别开视线，可不过两秒，又深吸一口气转回身来，强撑着酷酷的架势竖起大拇指，红眸在午后阳光下亮得惊人。
+update caramel (shy) right [move_time="0.35"]
+
+caramel (shy): 「咳……反正被你看见了，我也就不藏着掖着了。只有你能听懂我旋律背后的故事嘛。」
+
+update caramel (blush_happy) center [animation="Tada" length="0.5"]
+
+caramel (blush_happy): 「说好了哦，{master_name}——等咱们打穿二十层走出星塔，我的第一场真正专场，头排VIP席你必须坐满全场，谁来都不换！」
+
+leave caramel [animation="Fade Out" length="0.4"]

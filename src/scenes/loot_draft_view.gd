@@ -66,13 +66,13 @@ func _build_art(cv: VBoxContainer, id: int) -> void:
 			art_row.add_child(_make_art_frame(UIIcons.chip_texture(id), Vector2(300,175)))
 		"core", "general":
 			var icon_row:=HBoxContainer.new(); icon_row.alignment=BoxContainer.ALIGNMENT_CENTER; cv.add_child(icon_row)
-			icon_row.add_child(UIIcons.make_potential_badge(_raw_kind()=="core", 96))
+			icon_row.add_child(UIIcons.make_potential_badge(_raw_kind()=="core", 96, "", _pid(), id))
 		"extra":
 			var icon_row:=HBoxContainer.new(); icon_row.alignment=BoxContainer.ALIGNMENT_CENTER; cv.add_child(icon_row)
 			icon_row.add_child(UIIcons.make_skill_badge(id, 84))
 		_:
 			var icon_row:=HBoxContainer.new(); icon_row.alignment=BoxContainer.ALIGNMENT_CENTER; cv.add_child(icon_row)
-			icon_row.add_child(UIIcons.make_potential_badge(false, 96))
+			icon_row.add_child(UIIcons.make_potential_badge(false, 96, "", _pid(), id))
 
 func _make_art_frame(tex: Texture2D, sz: Vector2) -> PanelContainer:
 	var frame:=PanelContainer.new()
@@ -157,6 +157,9 @@ func _refresh_error_text(error: String) -> String:
 func _raw_kind() -> String:
 	return c.loot_kind()
 
+func _pid() -> String:
+	return c.current_partner_id() if c != null else "laru"
+
 func _set_ignore(n:Node)->void:
 	if n is Control: (n as Control).mouse_filter=Control.MOUSE_FILTER_IGNORE
 	for child in n.get_children(): _set_ignore(child)
@@ -167,7 +170,7 @@ func _kind()->String:
 func _title(id:int)->String:
 	match _raw_kind():
 		"core", "general":
-			for p in c.data.potentials():
+			for p in c.data.potentials_for_partner(_pid()):
 				if int(p.id)==id: return str(p.name)
 		"chip":
 			for ch in c.data.load_table("chips"):
@@ -180,7 +183,7 @@ func _title(id:int)->String:
 func _desc(id:int)->String:
 	match _raw_kind():
 		"core", "general":
-			for p in c.data.potentials():
+			for p in c.data.potentials_for_partner(_pid()):
 				if int(p.id)==id: return str(p.desc)
 		"chip":
 			for ch in c.data.load_table("chips"):

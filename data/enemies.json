@@ -3,9 +3,9 @@
     "id": 1,
     "name": "树树鼠战士",
     "level": 3,
-    "hp": 264,
-    "atk": 36,
-    "def": 7,
+    "hp": 312,
+    "atk": 42,
+    "def": 8,
     "spd": 9,
     "tier": 1,
     "tier_name": "normal",
@@ -28,15 +28,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_1.png"
+    "image": "res://assets/monsters/enemy_1.png",
+    "weaknesses": [
+      "火",
+      "风"
+    ]
   },
   {
     "id": 2,
     "name": "树树鼠投手",
     "level": 3,
-    "hp": 288,
-    "atk": 40,
-    "def": 8,
+    "hp": 340,
+    "atk": 47,
+    "def": 9,
     "spd": 10,
     "tier": 1,
     "tier_name": "normal",
@@ -59,15 +63,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_2.png"
+    "image": "res://assets/monsters/enemy_2.png",
+    "weaknesses": [
+      "风",
+      "暗"
+    ]
   },
   {
     "id": 3,
     "name": "狂暴鼠战士",
     "level": 3,
-    "hp": 312,
-    "atk": 32,
-    "def": 9,
+    "hp": 368,
+    "atk": 38,
+    "def": 10,
     "spd": 8,
     "tier": 1,
     "tier_name": "normal",
@@ -90,15 +98,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_3.png"
+    "image": "res://assets/monsters/enemy_3.png",
+    "weaknesses": [
+      "水",
+      "光"
+    ]
   },
   {
     "id": 4,
     "name": "剑盾先锋",
     "level": 3,
-    "hp": 336,
-    "atk": 36,
-    "def": 6,
+    "hp": 396,
+    "atk": 42,
+    "def": 7,
     "spd": 9,
     "tier": 1,
     "tier_name": "normal",
@@ -121,15 +133,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_4.png"
+    "image": "res://assets/monsters/enemy_4.png",
+    "weaknesses": [
+      "光",
+      "地"
+    ]
   },
   {
     "id": 5,
     "name": "狂暴鼠投手",
     "level": 3,
-    "hp": 240,
-    "atk": 40,
-    "def": 7,
+    "hp": 283,
+    "atk": 47,
+    "def": 8,
     "spd": 10,
     "tier": 1,
     "tier_name": "normal",
@@ -152,15 +168,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_5.png"
+    "image": "res://assets/monsters/enemy_5.png",
+    "weaknesses": [
+      "暗",
+      "火"
+    ]
   },
   {
     "id": 21,
     "name": "狂风青枭",
     "level": 5,
-    "hp": 484,
-    "atk": 52,
-    "def": 14,
+    "hp": 571,
+    "atk": 61,
+    "def": 16,
     "spd": 11,
     "tier": 1,
     "tier_name": "normal",
@@ -183,15 +203,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_21.png"
+    "image": "res://assets/monsters/enemy_21.png",
+    "weaknesses": [
+      "地",
+      "光"
+    ]
   },
   {
     "id": 22,
     "name": "吠啸枭",
     "level": 5,
-    "hp": 518,
-    "atk": 57,
-    "def": 16,
+    "hp": 611,
+    "atk": 67,
+    "def": 18,
     "spd": 12,
     "tier": 1,
     "tier_name": "normal",
@@ -214,15 +238,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_22.png"
+    "image": "res://assets/monsters/enemy_22.png",
+    "weaknesses": [
+      "暗",
+      "光"
+    ]
   },
   {
     "id": 23,
     "name": "獠牙追随者",
     "level": 5,
-    "hp": 552,
-    "atk": 62,
-    "def": 18,
+    "hp": 651,
+    "atk": 73,
+    "def": 21,
     "spd": 13,
     "tier": 1,
     "tier_name": "normal",
@@ -245,15 +273,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_23.png"
+    "image": "res://assets/monsters/enemy_23.png",
+    "weaknesses": [
+      "火",
+      "地"
+    ]
   },
   {
     "id": 24,
     "name": "虹翼",
     "level": 5,
-    "hp": 586,
-    "atk": 52,
-    "def": 12,
+    "hp": 691,
+    "atk": 61,
+    "def": 14,
     "spd": 11,
     "tier": 1,
     "tier_name": "normal",
@@ -276,15 +308,19 @@
       }
     ],
     "default_action_id": 45,
-    "image": "res://assets/monsters/enemy_24.png"
+    "image": "res://assets/monsters/enemy_24.png",
+    "weaknesses": [
+      "风",
+      "暗"
+    ]
   },
   {
     "id": 25,
     "name": "飞旋霹雳爪",
     "level": 5,
-    "hp": 450,
-    "atk": 57,
-    "def": 14,
+    "hp": 531,
+    "atk": 67,
+    "def": 16,
     "spd": 12,
     "tier": 1,
     "tier_name": "normal",
@@ -307,15 +343,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_25.png"
+    "image": "res://assets/monsters/enemy_25.png",
+    "weaknesses": [
+      "水",
+      "风"
+    ]
   },
   {
     "id": 41,
     "name": "寄生之庭",
     "level": 7,
-    "hp": 766,
-    "atk": 84,
-    "def": 20,
+    "hp": 904,
+    "atk": 99,
+    "def": 23,
     "spd": 16,
     "tier": 1,
     "tier_name": "normal",
@@ -338,15 +378,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_41.png"
+    "image": "res://assets/monsters/enemy_41.png",
+    "weaknesses": [
+      "火",
+      "光"
+    ]
   },
   {
     "id": 42,
     "name": "静默之抗礼",
     "level": 7,
-    "hp": 812,
-    "atk": 74,
-    "def": 22,
+    "hp": 958,
+    "atk": 87,
+    "def": 25,
     "spd": 14,
     "tier": 1,
     "tier_name": "normal",
@@ -369,15 +413,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_42.png"
+    "image": "res://assets/monsters/enemy_42.png",
+    "weaknesses": [
+      "暗",
+      "地"
+    ]
   },
   {
     "id": 43,
     "name": "荆棘之抗礼",
     "level": 7,
-    "hp": 858,
-    "atk": 79,
-    "def": 24,
+    "hp": 1012,
+    "atk": 93,
+    "def": 28,
     "spd": 15,
     "tier": 1,
     "tier_name": "normal",
@@ -400,15 +448,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_43.png"
+    "image": "res://assets/monsters/enemy_43.png",
+    "weaknesses": [
+      "火",
+      "风"
+    ]
   },
   {
     "id": 44,
     "name": "污染风茄",
     "level": 7,
-    "hp": 904,
-    "atk": 84,
-    "def": 18,
+    "hp": 1067,
+    "atk": 99,
+    "def": 21,
     "spd": 16,
     "tier": 1,
     "tier_name": "normal",
@@ -431,15 +483,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_44.png"
+    "image": "res://assets/monsters/enemy_44.png",
+    "weaknesses": [
+      "光",
+      "风"
+    ]
   },
   {
     "id": 45,
     "name": "侵蚀风铃",
     "level": 7,
-    "hp": 720,
-    "atk": 74,
-    "def": 20,
+    "hp": 850,
+    "atk": 87,
+    "def": 23,
     "spd": 14,
     "tier": 1,
     "tier_name": "normal",
@@ -462,15 +518,19 @@
       }
     ],
     "default_action_id": 0,
-    "image": "res://assets/monsters/enemy_45.png"
+    "image": "res://assets/monsters/enemy_45.png",
+    "weaknesses": [
+      "暗",
+      "水"
+    ]
   },
   {
     "id": 101,
     "name": "树树鼠堡垒",
     "level": 4,
-    "hp": 600,
-    "atk": 54,
-    "def": 14,
+    "hp": 708,
+    "atk": 64,
+    "def": 16,
     "spd": 11,
     "tier": 2,
     "tier_name": "elite",
@@ -493,15 +553,19 @@
       }
     ],
     "default_action_id": 23,
-    "image": "res://assets/monsters/enemy_101.png"
+    "image": "res://assets/monsters/enemy_101.png",
+    "weaknesses": [
+      "地",
+      "火"
+    ]
   },
   {
     "id": 104,
     "name": "伐木蟹C8",
     "level": 4,
-    "hp": 600,
-    "atk": 54,
-    "def": 14,
+    "hp": 708,
+    "atk": 64,
+    "def": 16,
     "spd": 10,
     "tier": 2,
     "tier_name": "elite",
@@ -524,15 +588,19 @@
       }
     ],
     "default_action_id": 23,
-    "image": "res://assets/monsters/enemy_104.png"
+    "image": "res://assets/monsters/enemy_104.png",
+    "weaknesses": [
+      "光",
+      "水"
+    ]
   },
   {
     "id": 105,
     "name": "猛进之灵",
     "level": 3,
-    "hp": 1100,
-    "atk": 58,
-    "def": 14,
+    "hp": 1188,
+    "atk": 63,
+    "def": 15,
     "spd": 12,
     "tier": 3,
     "tier_name": "boss",
@@ -562,15 +630,19 @@
       }
     ],
     "default_action_id": 66,
-    "image": "res://assets/monsters/enemy_105.png"
+    "image": "res://assets/monsters/enemy_105.png",
+    "weaknesses": [
+      "光",
+      "风"
+    ]
   },
   {
     "id": 111,
     "name": "暴烈长尾蝎",
     "level": 6,
-    "hp": 950,
-    "atk": 68,
-    "def": 18,
+    "hp": 1121,
+    "atk": 80,
+    "def": 21,
     "spd": 14,
     "tier": 2,
     "tier_name": "elite",
@@ -593,15 +665,19 @@
       }
     ],
     "default_action_id": 23,
-    "image": "res://assets/monsters/enemy_111.png"
+    "image": "res://assets/monsters/enemy_111.png",
+    "weaknesses": [
+      "水",
+      "风"
+    ]
   },
   {
     "id": 113,
     "name": "炎渊龙",
     "level": 6,
-    "hp": 1070,
-    "atk": 78,
-    "def": 22,
+    "hp": 1263,
+    "atk": 92,
+    "def": 25,
     "spd": 14,
     "tier": 2,
     "tier_name": "elite",
@@ -624,15 +700,19 @@
       }
     ],
     "default_action_id": 23,
-    "image": "res://assets/monsters/enemy_113.png"
+    "image": "res://assets/monsters/enemy_113.png",
+    "weaknesses": [
+      "水",
+      "地"
+    ]
   },
   {
     "id": 115,
     "name": "流风美人",
     "level": 5,
-    "hp": 2100,
-    "atk": 82,
-    "def": 22,
+    "hp": 1785,
+    "atk": 70,
+    "def": 20,
     "spd": 15,
     "tier": 3,
     "tier_name": "boss",
@@ -662,15 +742,19 @@
       }
     ],
     "default_action_id": 52,
-    "image": "res://assets/monsters/enemy_115.png"
+    "image": "res://assets/monsters/enemy_115.png",
+    "weaknesses": [
+      "火",
+      "暗"
+    ]
   },
   {
     "id": 121,
     "name": "苍穹之抗礼",
     "level": 8,
-    "hp": 1540,
-    "atk": 97,
-    "def": 27,
+    "hp": 1817,
+    "atk": 114,
+    "def": 31,
     "spd": 17,
     "tier": 2,
     "tier_name": "elite",
@@ -693,15 +777,19 @@
       }
     ],
     "default_action_id": 23,
-    "image": "res://assets/monsters/enemy_121.png"
+    "image": "res://assets/monsters/enemy_121.png",
+    "weaknesses": [
+      "地",
+      "暗"
+    ]
   },
   {
     "id": 124,
     "name": "魔侍巨像",
     "level": 8,
-    "hp": 1540,
-    "atk": 97,
-    "def": 27,
+    "hp": 1817,
+    "atk": 114,
+    "def": 31,
     "spd": 16,
     "tier": 2,
     "tier_name": "elite",
@@ -724,15 +812,19 @@
       }
     ],
     "default_action_id": 23,
-    "image": "res://assets/monsters/enemy_124.png"
+    "image": "res://assets/monsters/enemy_124.png",
+    "weaknesses": [
+      "光",
+      "水"
+    ]
   },
   {
     "id": 130,
     "name": "翠煌之刃",
     "level": 11,
-    "hp": 3600,
-    "atk": 110,
-    "def": 30,
+    "hp": 3024,
+    "atk": 92,
+    "def": 27,
     "spd": 18,
     "tier": 3,
     "tier_name": "boss",
@@ -762,6 +854,262 @@
       }
     ],
     "default_action_id": 67,
-    "image": "res://assets/monsters/enemy_130.png"
+    "image": "res://assets/monsters/enemy_130.png",
+    "weaknesses": [
+      "暗",
+      "火"
+    ]
+  },
+  {
+    "id": 106,
+    "name": "暴躁的重足蟹",
+    "level": 4,
+    "hp": 1274,
+    "atk": 58,
+    "def": 19,
+    "spd": 10,
+    "tier": 3,
+    "tier_name": "boss",
+    "rank": 3,
+    "danger": 1,
+    "weaknesses": [
+      "光",
+      "地"
+    ],
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 69
+      },
+      {
+        "slot": 1,
+        "cond_type": 3,
+        "cond_arg": 65,
+        "cd": 3,
+        "action_id": 70
+      },
+      {
+        "slot": 2,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 71
+      }
+    ],
+    "default_action_id": 68,
+    "image": "res://assets/monsters/enemy_106.png"
+  },
+  {
+    "id": 107,
+    "name": "暖炉之谵妄",
+    "level": 4,
+    "hp": 1145,
+    "atk": 65,
+    "def": 13,
+    "spd": 12,
+    "tier": 3,
+    "tier_name": "boss",
+    "rank": 3,
+    "danger": 1,
+    "weaknesses": [
+      "水",
+      "暗"
+    ],
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 8,
+        "cond_arg": 70,
+        "cd": 3,
+        "action_id": 73
+      },
+      {
+        "slot": 1,
+        "cond_type": 3,
+        "cond_arg": 70,
+        "cd": 3,
+        "action_id": 74
+      },
+      {
+        "slot": 2,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 75
+      }
+    ],
+    "default_action_id": 72,
+    "image": "res://assets/monsters/enemy_107.png"
+  },
+  {
+    "id": 116,
+    "name": "冻冻王三世",
+    "level": 6,
+    "hp": 1887,
+    "atk": 65,
+    "def": 23,
+    "spd": 13,
+    "tier": 3,
+    "tier_name": "boss",
+    "rank": 3,
+    "danger": 2,
+    "weaknesses": [
+      "火",
+      "光"
+    ],
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 8,
+        "cond_arg": 70,
+        "cd": 3,
+        "action_id": 77
+      },
+      {
+        "slot": 1,
+        "cond_type": 3,
+        "cond_arg": 60,
+        "cd": 4,
+        "action_id": 78
+      },
+      {
+        "slot": 2,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 79
+      }
+    ],
+    "default_action_id": 76,
+    "image": "res://assets/monsters/enemy_116.png"
+  },
+  {
+    "id": 117,
+    "name": "赛尔西亚·疯狂战车",
+    "level": 6,
+    "hp": 1717,
+    "atk": 73,
+    "def": 18,
+    "spd": 17,
+    "tier": 3,
+    "tier_name": "boss",
+    "rank": 3,
+    "danger": 2,
+    "weaknesses": [
+      "地",
+      "水"
+    ],
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 0,
+        "cond_arg": 45,
+        "cd": 2,
+        "action_id": 81
+      },
+      {
+        "slot": 1,
+        "cond_type": 2,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 82
+      },
+      {
+        "slot": 2,
+        "cond_type": 3,
+        "cond_arg": 50,
+        "cd": 4,
+        "action_id": 83
+      }
+    ],
+    "default_action_id": 80,
+    "image": "res://assets/monsters/enemy_117.png"
+  },
+  {
+    "id": 131,
+    "name": "渊海主宰",
+    "level": 11,
+    "hp": 3024,
+    "atk": 84,
+    "def": 25,
+    "spd": 17,
+    "tier": 3,
+    "tier_name": "boss",
+    "rank": 3,
+    "danger": 4,
+    "weaknesses": [
+      "光",
+      "风"
+    ],
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 85
+      },
+      {
+        "slot": 1,
+        "cond_type": 7,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 86
+      },
+      {
+        "slot": 2,
+        "cond_type": 5,
+        "cond_arg": 55,
+        "cd": 4,
+        "action_id": 87
+      }
+    ],
+    "default_action_id": 84,
+    "image": "res://assets/monsters/enemy_131.png"
+  },
+  {
+    "id": 132,
+    "name": "崇高傀儡·科佩里乌斯与奥林匹娅",
+    "level": 11,
+    "hp": 2940,
+    "atk": 94,
+    "def": 29,
+    "spd": 19,
+    "tier": 3,
+    "tier_name": "boss",
+    "rank": 3,
+    "danger": 4,
+    "weaknesses": [
+      "水",
+      "地"
+    ],
+    "rules": [
+      {
+        "slot": 0,
+        "cond_type": 9,
+        "cond_arg": 0,
+        "cd": 2,
+        "action_id": 89
+      },
+      {
+        "slot": 1,
+        "cond_type": 5,
+        "cond_arg": 60,
+        "cd": 3,
+        "action_id": 90
+      },
+      {
+        "slot": 2,
+        "cond_type": 1,
+        "cond_arg": 0,
+        "cd": 3,
+        "action_id": 91
+      }
+    ],
+    "default_action_id": 88,
+    "image": "res://assets/monsters/enemy_132.png"
   }
 ]

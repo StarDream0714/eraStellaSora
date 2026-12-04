@@ -1,0 +1,51 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_camp_warm" fade="0.6"]
+
+二十层门前的最后一个夜晚，营地里燃着柔和的星光灯，将暖金色的微光洒在青灰色的石地上。
+join natsuka (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+夏花把法杖「风华」轻靠在一旁的行囊边，摘下略带战尘的手套，挨着你坐下，任由肩头自然地靠上你的手臂。
+natsuka (soft): 「明天就是最后一层了呢。风里已经能闻到高处稀薄的星尘味了。」
+
+暖光映在她的黑蓝长发上，她罕见地没有摊开手帐或清点补给，只是静静望着跳动的灯芯，声音轻得像拂过夜花的风。
+update natsuka (closed_eyes) left [move_time="0.35"]
+
+natsuka (closed_eyes): 「在花令旅团里待久了，大家都习惯听我微笑着说『交给我吧』。无论是从前陪着小禾，还是现在帮冬香稳住前线，只要我站在前面，大家就能安心。」
+
+update natsuka (worried) center [move_time="0.35"]
+
+natsuka (worried): 「所以我一直告诉自己，计划不能出错，情绪不能外露，哪怕累得快撑不住，也要先把披风整理整齐再转过身。」
+
+她顿了顿，靠在你肩上的力道微微加重了半分，像终于卸下了一副穿戴太久的铠甲。
+update natsuka (shy) right [move_time="0.35"]
+
+natsuka (shy): 「可是……其实我也会累的。也会想在不用当『可靠的夏花』的时候，找一个可以坦然撒娇、不必时刻保持完美的归处。」
+
+你没有打断她，只静静抬起手，将她微凉的手指拢进掌心。
+夏花微微抬眸，红色眼眸倒映着灯光与你的轮廓，双颊泛起浅浅的绯色，目光却比任何时候都更加笃定。
+update natsuka (tender) center [animation="Heartbeat" length="0.5"]
+
+natsuka (tender): 「直到和你一起走过这么多层星塔，我才发现——只有在你面前，我连逞强都藏不住。」
+
+update natsuka (blush_happy) center [animation="Tada" length="0.5"]
+
+natsuka (blush_happy): 「{master_name}，我喜欢你。」
+
+update natsuka (tender) center [move_time="0.35"]
+
+natsuka (tender): 「不是因为你需要我的风，也不是为了分担什么责任。只是因为那个人是你，我想一直留在你身边。」
+
+maou (smile): 「我也是，夏花。不用总是扮演完美的队长，在我这里，你随时可以依靠。」
+
+话音落下的刹那，你们相贴的掌心间忽然漾开一圈温润的浅绿微光，细密而澄澈的誓约光纹顺着指缝缠绕升起，宛如微风托起初绽的花萼，将两人的心跳轻轻系在同一拍上。
+夏花怔怔看着掌心流转的光纹，随即忍不住弯起眉眼，脸颊微热地贴近你半分，低声笑出了声。
+update natsuka (laugh) center [animation="Bounce" length="0.45"]
+
+natsuka (laugh): 「你看，连星塔的风都在替我们作证呢。」
+
+光芒缓缓收敛进肌肤，留下一点让人安心的余温。夏花轻轻站起身，重新握住「风华」长杖，先前那一丝脆弱已化作更深沉的从容。
+她回过头，朝你俏皮地眨了眨眼，蓝披风在暖灯下划出一道利落的弧度。
+update natsuka (wink) right [move_time="0.35"]
+
+natsuka (wink): 「好了，撒娇时间结束。明天一早，就让你这位独一无二的搭档，亲眼见证我们一起推开塔顶的大门吧！」
+
+leave natsuka [animation="Fade Out" length="0.4"]

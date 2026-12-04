@@ -1,0 +1,55 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_camp_warm" fade="0.6"]
+
+距离二十层塔顶只剩最后一步。终战前夜的营地安静得能听见远处星辉流转的微响，暖黄色的星光灯在石台边摇曳，把两道依偎的影子拉得很长。
+小禾罕见地没有缠着你讲抓娃娃的奇遇，也没有掏出零食袋。她把每日细心擦拭的手弩「心花」规规矩矩地搁在一旁，又把鲨鲨咬咬伯爵安放在毯子角，自己抱着膝盖，轻轻挨着你坐了下来。
+join xiaohe (normal) center [animation="Fade In Up" length="0.4" wait="true"]
+
+xiaohe (normal): 「{master_name}，你说……明天推开最后那扇门的时候，外面的风会是什么味道呀？」
+
+你偏过头看她，暖灯映亮她额前那一缕白色挑染与柔和的薄荷绿长发，她却难得垂着眼睫，声音轻得像是在自言自语。
+update xiaohe (sad) left [move_time="0.35"]
+
+xiaohe (sad): 「其实啊，外头的人总笑我这个前团长没正形，整天喊着捍卫生活、把团长位子交给冬香后就只想着钻回被窝里摆烂。」
+
+update xiaohe (soft) center [move_time="0.35"]
+
+xiaohe (soft): 「可说到底……我只是有点胆小罢了。以前带队的时候，每次看见同伴受伤、看见大家为了难缠的委托咬牙硬撑，我心里都怕得要命。」
+
+她把下巴搁在膝头，紫色缎带随着微小的呼吸轻轻晃动，指尖无意识地绞着白色蕾丝裙摆。
+update xiaohe (sad) right [move_time="0.35"]
+
+xiaohe (sad): 「我觉得自己好像已经扛不动那么沉的担子了，也怕再往前走一步，就会把身边的谁弄丢……所以才总想着缩回堆满布娃娃的小房间里，只要不走出去，大家就好像永远不会散开。」
+
+夜风静静拂过营地，没有丝毫催促。你没有打断她，只是伸出手，稳稳地覆在她微微发凉的手背上。
+小禾指尖一颤，顺着你的掌心缓缓抬起头。暖黄的灯光落进她清澈的紫瞳里，映出你的模样，也照散了眼底最后一点迟疑。
+update xiaohe (soft) center [animation="Heartbeat" length="0.5"]
+
+xiaohe (soft): 「……不过，遇见{master_name}之后，好像有什么不一样了。」
+
+update xiaohe (tender) center [move_time="0.35"]
+
+xiaohe (tender): 「哪怕醒来时没有被窝、没有软垫，面前是二十层冷冰冰的星塔，只要回头看见你在旁边，我就一点也不想逃了。」
+
+她忽然松开抱着的膝盖，膝行半步凑到你面前，双颊渐渐漫起一层薄红，却固执地没有移开视线，声音又软又糯，却带着孤注一掷的炽热。
+update xiaohe (shy) right [move_time="0.35"]
+
+xiaohe (shy): 「其实从缝那只迷你小布偶开始，我心里就已经藏不住啦……就算要走出被窝、就算前面还有最难缠的敌人，我也想一直跟在{master_name}身边，和你并肩走到最后。」
+
+update xiaohe (blush_happy) center [animation="Tada" length="0.5"]
+
+xiaohe (blush_happy): 「{master_name}，我喜欢你。不是只一起抓娃娃的玩伴，是想把往后所有偷懒的午后、所有要走的路，都分给你一半的那种喜欢。」
+
+maou (smile): 「我也一样，小禾。不管塔内还是塔外，我都不会放开你的手。」
+
+听见你的回答，小禾眼眶微微发亮，立刻伸出自己的手掌，认真地与你十指相对、掌心相贴。
+刹那间，一道柔和而璀璨的金色微光从你们交叠的掌心间流溢而出，化作细密温热的「誓约光纹」，顺着彼此的手腕轻轻缠绕一瞬，又归于温暖的悸动。
+小禾低头看着掌心残余的微光，原本还有些发烫的耳尖很快被藏不住的得意取代，她扬起眉毛，重新露出了那个熟悉又灵动的狡黠笑容。
+update xiaohe (smug) center [animation="Bounce" length="0.45"]
+
+xiaohe (smug): 「哼哼，光纹都替小禾大人作证了，你这下可彻底跑不掉咯！」
+
+update xiaohe (wink) right [move_time="0.35"]
+
+xiaohe (wink): 「明天咱们干脆利落地赢完最后一场，然后火速回家——我要和你一起钻进晒得暖烘烘的被窝里睡大觉、吃光一整柜零食，谁喊训练都不理！」
+
+leave xiaohe [animation="Fade Out" length="0.4"]

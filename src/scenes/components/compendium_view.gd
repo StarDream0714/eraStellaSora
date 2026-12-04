@@ -6,6 +6,7 @@ extends Control
 
 var c: GameController
 var mode: String = "potentials"
+var selected_partner: String = ""
 var filter_key: String = "all"
 var selected_id: int = -1
 var items: Array = []
@@ -18,6 +19,10 @@ var detail_vbox: VBoxContainer = null
 func setup(ctrl: GameController, catalog_mode: String) -> void:
 	c = ctrl
 	mode = catalog_mode if catalog_mode in ["potentials", "skills", "chips"] else "potentials"
+	if selected_partner == "":
+		selected_partner = c.current_partner_id() if c != null else "laru"
+	if selected_partner == "":
+		selected_partner = "laru"
 	filter_key = "all"
 	selected_id = -1
 	_load_items()
@@ -28,12 +33,48 @@ func setup(ctrl: GameController, catalog_mode: String) -> void:
 func _load_items() -> void:
 	match mode:
 		"skills":
-			items = c.data.skills()
+			items = c.data.skills_for_partner(selected_partner)
 		"chips":
 			items = c.data.load_table("chips")
 		_:
 			mode = "potentials"
-			items = c.data.potentials()
+			items = c.data.potentials_for_partner(selected_partner)
+
+func _partner_name(partner_id: String) -> String:
+	return c.data.partner_name(partner_id) if c != null else partner_id
+
+func _switch_partner(partner_id: String) -> void:
+	if partner_id == selected_partner:
+		return
+	selected_partner = partner_id
+	_load_items()
+	var visible := _filtered_items()
+	if not visible.is_empty():
+		selected_id = int((visible[0] as Dictionary).get("id", 0))
+	elif not items.is_empty():
+		selected_id = int((items[0] as Dictionary).get("id", 0))
+	else:
+		selected_id = -1
+	_build()
+
+func _make_partner_switch_bar() -> HBoxContainer:
+	var bar := HBoxContainer.new()
+	bar.name = "PartnerSwitcher"
+	bar.add_theme_constant_override("separation", 6)
+	for raw_pid in ["laru", "caramel", "chitose", "natsuka", "xiaohe"]:
+		var partner_id := str(raw_pid)
+		var b := Button.new()
+		b.text = _partner_name(partner_id)
+		b.icon = UIIcons.partner_avatar_texture(partner_id)
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.custom_minimum_size = Vector2(0, 32)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.theme_type_variation = "PrimaryButton" if partner_id == selected_partner else "SecondaryButton"
+		b.tooltip_text = "查看 %s 的%s" % [_partner_name(partner_id), _section_title()]
+		var captured_pid := partner_id
+		b.pressed.connect(func() -> void: _switch_partner(captured_pid))
+		bar.add_child(b)
+	return bar
 
 func item_count() -> int:
 	return items.size()
@@ -206,7 +247,7 @@ func _item_summary(row: Dictionary) -> String:
 			return txt
 		"skills":
 			var sk_desc := str(row.get("desc", "")).replace("%", "％")
-			return "%s\n%s\n%s" % [GambitFormatter.skill_label(c.data, item_id), _skill_kind_text(str(row.get("kind", ""))), sk_desc]
+			return "%s\n%s\n%s" % [GambitFormatter.skill_label(c.data, item_id, selected_partner), _skill_kind_text(str(row.get("kind", ""))), sk_desc]
 		"chips":
 			return "%s\n规则简称：%s\n%s" % [
 				str(row.get("name", "")),
@@ -239,6 +280,23 @@ func _make_chip_thumb(cid: int) -> PanelContainer:
 	frame.add_child(tr)
 	return frame
 
+func _make_element_quick_bar() -> HBoxContainer:
+	var bar := HBoxContainer.new()
+	bar.name = "ElementQuickBar"
+	bar.add_theme_constant_override("separation", 4)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var caption := Label.new()
+	caption.text = "六属性速查（悬停看详情）"
+	caption.add_theme_font_size_override("font_size", 12)
+	caption.add_theme_color_override("font_color", UITheme.MUTED)
+	caption.mouse_filter = Control.MOUSE_FILTER_STOP
+	caption.tooltip_text = ElementSystem.build_all_elements_summary()
+	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.add_child(caption)
+	for raw_elem in ElementSystem.ELEMENTS:
+		bar.add_child(UIIcons.make_element_pill(str(raw_elem), true))
+	return bar
+
 func _make_item_button(row: Dictionary) -> Button:
 	var item_id := int(row.get("id", 0))
 	var b := Button.new()
@@ -263,7 +321,7 @@ func _make_item_button(row: Dictionary) -> Button:
 
 	if mode == "potentials":
 		var cat := str(row.get("category", "general"))
-		h.add_child(UIIcons.make_potential_badge(cat == "core", 30, cat))
+		h.add_child(UIIcons.make_potential_badge(cat == "core", 30, cat, selected_partner, item_id))
 		h.add_child(_make_ellipsis_label(str(row.get("name", "")), 14, UITheme.TEXT))
 		var lv := _run_pot_lv(item_id)
 		if c != null and c.run != null and lv > 0:
@@ -273,8 +331,8 @@ func _make_item_button(row: Dictionary) -> Button:
 	elif mode == "skills":
 		var kind := str(row.get("kind", ""))
 		var cd := int(row.get("cd", 0))
-		h.add_child(UIIcons.make_skill_badge(item_id, 32))
-		h.add_child(_make_ellipsis_label(GambitFormatter.skill_label(c.data, item_id), 14, UITheme.TEXT))
+		h.add_child(UIIcons.make_skill_badge(item_id, 32, selected_partner))
+		h.add_child(_make_ellipsis_label(GambitFormatter.skill_label(c.data, item_id, selected_partner), 14, UITheme.TEXT))
 		h.add_child(UIIcons.make_pill("CD %d" % cd if cd > 0 else "无CD", "timer-outline", UITheme.AZURE_SOFT, UITheme.CYAN))
 		if _skill_run_status(item_id) == "已装配":
 			h.add_child(UIIcons.make_pill("已装配", "check-circle", UITheme.GREEN_SOFT, UITheme.GREEN))
@@ -346,6 +404,11 @@ func _build() -> void:
 		fb.theme_type_variation = "PrimaryButton" if fk == filter_key else "SecondaryButton"
 		fb.pressed.connect(func() -> void: set_filter(fk))
 		top_bar.add_child(fb)
+
+	outer.add_child(_make_element_quick_bar())
+
+	if mode in ["potentials", "skills"]:
+		outer.add_child(_make_partner_switch_bar())
 
 	var split := HBoxContainer.new()
 	split.add_theme_constant_override("separation", 12)
@@ -501,7 +564,7 @@ func _render_potential_detail(row: Dictionary) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	top.add_child(h)
-	h.add_child(UIIcons.make_potential_badge(cat == "core", 72, cat))
+	h.add_child(UIIcons.make_potential_badge(cat == "core", 72, cat, selected_partner, pid))
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 5)
@@ -542,12 +605,12 @@ func _render_skill_detail(row: Dictionary) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	top.add_child(h)
-	h.add_child(UIIcons.make_skill_badge(sid, 70))
+	h.add_child(UIIcons.make_skill_badge(sid, 70, selected_partner))
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 5)
 	h.add_child(info)
-	info.add_child(_make_title(GambitFormatter.skill_label(c.data, sid)))
+	info.add_child(_make_title(GambitFormatter.skill_label(c.data, sid, selected_partner)))
 	var pills := _make_pill_flow()
 	info.add_child(pills)
 	pills.add_child(UIIcons.make_pill(_skill_kind_text(kind), "sword-cross", UITheme.AZURE_SOFT, UITheme.CYAN))

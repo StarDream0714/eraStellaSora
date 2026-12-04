@@ -22,7 +22,7 @@ func apply(run: RunState, opt: int, _tower: TowerEngine) -> Dictionary:
 	var eid := run.selected_employee_id
 	match eid:
 		1:
-			if opt==1: run.hp = mini(run.max_hp, run.hp + run.max_hp * 40 / 100)
+			if opt==1: run.hp = mini(run.max_hp, run.hp + run.max_hp * 25 / 100)
 			elif opt==2: run.temp_dmg_reduce_pct = 25; run.coins += 150
 		2:
 			if opt==1:

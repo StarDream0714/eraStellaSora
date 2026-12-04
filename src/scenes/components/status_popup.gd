@@ -23,8 +23,11 @@ func setup(ctrl: GameController) -> void:
 	UIMotion.pop_modal(frame.card)
 	UISfx.play("open")
 
+func _pid() -> String:
+	return c.current_partner_id() if c != null else "laru"
+
 func _pot_name(id: int) -> String:
-	for p in c.data.potentials():
+	for p in c.data.potentials_for_partner(_pid()):
 		var row: Dictionary = p
 		if int(row.id) == id:
 			return str(row.name)
@@ -38,14 +41,14 @@ func _chip_name(id: int) -> String:
 	return "秘纹%d" % id
 
 func _skill_name(id: int) -> String:
-	for sk in c.data.skills():
+	for sk in c.data.skills_for_partner(_pid()):
 		var row: Dictionary = sk
 		if int(row.id) == id:
 			return str(row.name)
 	return "技能%d" % id
 
 func _is_core_pot(id: int) -> bool:
-	for p in c.data.potentials():
+	for p in c.data.potentials_for_partner(_pid()):
 		var row: Dictionary = p
 		if int(row.id) == id:
 			return str(row.get("category", "")) == "core"
@@ -127,6 +130,10 @@ func _build() -> void:
 			tab = tab_idx
 			_build())
 		h.add_child(b)
+	var tabs_spacer := Control.new()
+	tabs_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(tabs_spacer)
+	h.add_child(UIIcons.make_pill("当前搭档 · %s" % c.current_partner_name(), "account", UITheme.GOLD_SOFT, UITheme.GOLD))
 	if tab == 1:
 		_build_bestiary_tab()
 	elif tab == 2:
@@ -175,7 +182,7 @@ func _build_compendium_tab(catalog_mode: String) -> void:
 	cv.call("setup", c, catalog_mode)
 
 func _pot_category(pid: int) -> String:
-	var data := c.data.potential_by_id(pid)
+	var data := c.data.potential_for_partner(_pid(), pid)
 	return str(data.get("category", "general"))
 
 func _pot_full_category(pid: int) -> String:
@@ -221,7 +228,7 @@ func _skill_kind_text(kind: String) -> String:
 	return "技能"
 
 func _pot_tooltip(pid: int, lv: int) -> String:
-	var data := c.data.potential_by_id(pid)
+	var data := c.data.potential_for_partner(_pid(), pid)
 	var text_value := "%s\n分类：%s ｜ 本局 LV %d / 上限 LV %d\n%s" % [
 		_pot_name(pid),
 		_pot_full_category(pid),
@@ -232,9 +239,9 @@ func _pot_tooltip(pid: int, lv: int) -> String:
 	return text_value
 
 func _skill_tooltip(sid: int) -> String:
-	var data := c.data.skill_by_id(sid)
+	var data := c.data.skill_for_partner(_pid(), sid)
 	var text_value := "%s\n%s ｜ 冷却 %d 回合\n%s" % [
-		GambitFormatter.skill_label(c.data, sid),
+		GambitFormatter.skill_label(c.data, sid, _pid()),
 		_skill_kind_text(str(data.get("kind", ""))),
 		int(data.get("cd", 0)),
 		str(data.get("desc", "")).replace("%", "％"),
@@ -296,7 +303,49 @@ func _build_build_tab() -> void:
 	stats.add_child(UIIcons.make_pill("暴击 %d％ ｜ 暴伤 %d％" % [r.crit, r.critdmg], "star-four-points", UITheme.GOLD_SOFT, UITheme.YELLOW))
 	stats.add_child(UIIcons.make_pill("能量上限 %d" % r.en_max, "lightning-bolt", UITheme.AZURE_SOFT, UITheme.CYAN))
 	stats.add_child(UIIcons.make_pill("好感 %d LV%d" % [r.favor, r.bond_lv], "heart", UITheme.RED_SOFT, UITheme.RED))
-	stats.add_child(UIIcons.make_pill("记忆：%s" % ("封存" if r.mem_sealed else "携带"), "lock" if r.mem_sealed else "lock-open", UITheme.RED_SOFT if r.mem_sealed else UITheme.GREEN_SOFT, UITheme.RED if r.mem_sealed else UITheme.GREEN))
+	var _carrying := WhiteRoomSystem.is_carrying_memory_gift(r, c.meta)
+	var _mem_icon: String = "lock"
+	var _mem_bg: Color = UITheme.SUB
+	var _mem_fg: Color = UITheme.MUTED
+	var _mem_text: String = "记忆馈赠：未携带"
+	var _mem_tip: String = "尚未进入白色房间，未携带【记忆馈赠】；零战败重试满好感通关 20F 可触发结局 3「未曾坠落的星轨」。"
+	if c.meta != null and c.meta.rift_visited:
+		if _carrying:
+			_mem_icon = "lock-open"
+			_mem_bg = UITheme.GREEN_SOFT
+			_mem_fg = UITheme.GREEN
+			_mem_text = "记忆馈赠：携带"
+			_mem_tip = "记忆馈赠已携带：对抗已解析敌人每条规则终伤 +5％、受伤 -5％（不设上限），出发获赠辉光币；可触发「既视感的彼端」，通关不会进入结局 3。"
+		else:
+			_mem_icon = "lock"
+			_mem_bg = UITheme.RED_SOFT
+			_mem_fg = UITheme.RED
+			_mem_text = "记忆馈赠：已封存"
+			_mem_tip = "记忆馈赠已封存：本局不生效规则加减伤与出发赠币；不触发「既视感的彼端」；零战败重试满好感通关 20F 可触发结局 3「未曾坠落的星轨」。"
+	stats.add_child(UIIcons.make_pill(_mem_text, _mem_icon, _mem_bg, _mem_fg, Color(_mem_fg.r, _mem_fg.g, _mem_fg.b, 0.25), _mem_tip))
+
+	# ── Partner element overview (six-element break resonance + command synergy) ──
+	var player_elem := c.data.partner_element(_pid())
+	var elem_spec := ElementSystem.spec(player_elem)
+	var elem_tip := ElementSystem.build_element_tooltip(player_elem)
+	var elem_panel := PanelContainer.new()
+	elem_panel.theme_type_variation = "SubPanel"
+	pv.add_child(elem_panel)
+	var elem_row := HBoxContainer.new()
+	elem_row.add_theme_constant_override("separation", 8)
+	elem_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	elem_panel.add_child(elem_row)
+	elem_row.add_child(UIIcons.make_element_pill(player_elem, false))
+	var elem_desc := Label.new()
+	elem_desc.text = "破韧共鸣 · %s（%s） ｜ 魔王指令协同 · %s" % [str(elem_spec["break_name"]), str(elem_spec["break_short"]), str(elem_spec["cmd_short"])]
+	elem_desc.tooltip_text = elem_tip
+	elem_desc.mouse_filter = Control.MOUSE_FILTER_STOP
+	elem_desc.add_theme_font_size_override("font_size", 13)
+	elem_desc.add_theme_color_override("font_color", UITheme.TEXT)
+	elem_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elem_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	elem_desc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	elem_row.add_child(elem_desc)
 
 	# ── Potentials ─────────────────────────────────────────────
 	pv.add_child(UIIcons.make_section_header("潜能", "star-four-points", UITheme.GOLD, 18))
@@ -441,7 +490,7 @@ func _make_build_potential_row(pid: int, lv: int) -> Button:
 	var cat := _pot_category(pid)
 	b.tooltip_text = _pot_tooltip(pid, lv)
 	var h := _build_row_pad(b)
-	h.add_child(UIIcons.make_potential_badge(cat == "core", 34, cat))
+	h.add_child(UIIcons.make_potential_badge(cat == "core", 34, cat, _pid(), pid))
 	h.add_child(_make_row_label(_pot_name(pid)))
 	h.add_child(UIIcons.make_pill("LV %d" % lv, "star", UITheme.GOLD_SOFT, UITheme.GOLD))
 	var captured_pid := pid
@@ -451,12 +500,12 @@ func _make_build_potential_row(pid: int, lv: int) -> Button:
 
 func _make_build_default_skill_row(sid: int) -> Button:
 	var b := _base_row_button()
-	var data := c.data.skill_by_id(sid)
+	var data := c.data.skill_for_partner(_pid(), sid)
 	var cd := int(data.get("cd", 0))
 	b.tooltip_text = _skill_tooltip(sid)
 	var h := _build_row_pad(b)
-	h.add_child(UIIcons.make_skill_badge(sid, 34))
-	h.add_child(_make_row_label(GambitFormatter.skill_label(c.data, sid)))
+	h.add_child(UIIcons.make_skill_badge(sid, 34, _pid()))
+	h.add_child(_make_row_label(GambitFormatter.skill_label(c.data, sid, _pid())))
 	h.add_child(UIIcons.make_pill("CD %d" % cd if cd > 0 else "无CD", "timer-outline", UITheme.AZURE_SOFT, UITheme.CYAN))
 	var captured_sid := sid
 	b.pressed.connect(func() -> void: _select_build_detail("skill", captured_sid))
@@ -474,8 +523,8 @@ func _make_build_extra_slot_row(slot: int, sid: int) -> Button:
 		return b
 	b.tooltip_text = _skill_tooltip(sid)
 	var h2 := _build_row_pad(b)
-	h2.add_child(UIIcons.make_skill_badge(sid, 34))
-	h2.add_child(_make_row_label("栏位 %d ｜ %s" % [slot + 1, GambitFormatter.skill_label(c.data, sid)]))
+	h2.add_child(UIIcons.make_skill_badge(sid, 34, _pid()))
+	h2.add_child(_make_row_label("栏位 %d ｜ %s" % [slot + 1, GambitFormatter.skill_label(c.data, sid, _pid())]))
 	h2.add_child(UIIcons.make_pill("已装配", "check-circle", UITheme.GREEN_SOFT, UITheme.GREEN))
 	var captured_sid := sid
 	b.pressed.connect(func() -> void: _select_build_detail("skill", captured_sid))
@@ -486,8 +535,8 @@ func _make_build_learned_skill_row(sid: int) -> Button:
 	var b := _base_row_button()
 	b.tooltip_text = _skill_tooltip(sid)
 	var h := _build_row_pad(b)
-	h.add_child(UIIcons.make_skill_badge(sid, 34))
-	h.add_child(_make_row_label(GambitFormatter.skill_label(c.data, sid)))
+	h.add_child(UIIcons.make_skill_badge(sid, 34, _pid()))
+	h.add_child(_make_row_label(GambitFormatter.skill_label(c.data, sid, _pid())))
 	h.add_child(UIIcons.make_pill("已习得（未装配）", "lock-open", UITheme.AZURE_SOFT, UITheme.CYAN))
 	var captured_sid := sid
 	b.pressed.connect(func() -> void: _select_build_detail("skill", captured_sid))
@@ -594,7 +643,7 @@ func _show_build_detail(kind: String, id: int) -> void:
 			_show_skill_detail(id)
 
 func _show_potential_detail(pid: int) -> void:
-	var data := c.data.potential_by_id(pid)
+	var data := c.data.potential_for_partner(_pid(), pid)
 	if data.is_empty():
 		build_detail_box.add_child(_make_label("潜能数据缺失。", UITheme.MUTED))
 		return
@@ -606,7 +655,7 @@ func _show_potential_detail(pid: int) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	top.add_child(h)
-	h.add_child(UIIcons.make_potential_badge(cat == "core", 72, cat))
+	h.add_child(UIIcons.make_potential_badge(cat == "core", 72, cat, _pid(), pid))
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 5)
@@ -627,7 +676,7 @@ func _show_potential_detail(pid: int) -> void:
 	build_detail_box.add_child(_detail_effect_panel("效果说明", str(data.get("desc", ""))))
 
 func _show_skill_detail(sid: int) -> void:
-	var data := c.data.skill_by_id(sid)
+	var data := c.data.skill_for_partner(_pid(), sid)
 	if data.is_empty():
 		build_detail_box.add_child(_make_label("技能数据缺失。", UITheme.MUTED))
 		return
@@ -641,12 +690,12 @@ func _show_skill_detail(sid: int) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	top.add_child(h)
-	h.add_child(UIIcons.make_skill_badge(sid, 70))
+	h.add_child(UIIcons.make_skill_badge(sid, 70, _pid()))
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 5)
 	h.add_child(info)
-	info.add_child(_detail_title(GambitFormatter.skill_label(c.data, sid)))
+	info.add_child(_detail_title(GambitFormatter.skill_label(c.data, sid, _pid())))
 	var pills := _detail_pill_flow()
 	info.add_child(pills)
 	pills.add_child(UIIcons.make_pill(_skill_kind_text(kind), "sword-cross", UITheme.AZURE_SOFT, UITheme.CYAN))

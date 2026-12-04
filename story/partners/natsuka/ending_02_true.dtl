@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_forest_day" fade="0.6"]
+
+刺目的白光散尽，湿润的草木清香与温暖的阳光瞬间包裹全身，脚下不再是冷硬的星塔石砖，而是菲莱城外熟悉又明媚的林间花径。
+微风穿过林梢，卷起几片细碎的白花掠过眼前，远方隐约能望见风车缓缓转动的剪影。
+join natsuka (happy) center [animation="Fade In Up" length="0.4" wait="true"]
+
+夏花微微闭眼深吸了一口带着青草气息的空气，再睁开眼时，整个人都像是从漫长紧绷的战局里彻底松快下来。
+natsuka (happy): 「真好啊……这才是真正属于外面的风。暖烘烘的，还带着花香。」
+
+你低头看去，从踏出出口的那一刻起，她的五指就始终与你紧紧相扣，没有半点松开的意思。
+夏花顺着你的目光瞥见相牵的手，耳尖泛起一抹好看的薄红，却反而握得更稳了些，扬起唇角轻笑起来。
+update natsuka (laugh) center [animation="Tada" length="0.5"]
+
+natsuka (laugh): 「怎么，现在才想抽手吗？晚了哦，{master_name}。」
+
+maou (smile): 「没打算放开。不过，不用先回驻地向冬香和小禾报个平安吗？」
+
+update natsuka (wink) right [move_time="0.35"]
+
+natsuka (wink): 「平安讯息托风传个口信就够啦。花令旅团的那些琐事和报告，今天全都先放一放。」
+
+她轻轻晃了晃两人交握的手，眼中盛着明媚的日光与藏不住的雀跃，指向花径尽头那片随风起伏的原野。
+update natsuka (blush_happy) center [animation="Heartbeat" length="0.5"]
+
+natsuka (blush_happy): 「手帐最后一页写着的那些地方——风车原野、山坡花海，还有林间的小屋，全都还在等我们呢。」
+
+update natsuka (tender) center [move_time="0.35"]
+
+natsuka (tender): 「难得只剩我们两个人。走吧，这一次，把那张清单上的地方，一处不落地慢慢逛个遍。」
+
+leave natsuka [animation="Fade Out" length="0.4"]

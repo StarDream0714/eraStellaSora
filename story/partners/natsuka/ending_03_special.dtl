@@ -1,0 +1,47 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_city_sunset" fade="0.6"]
+
+傍晚的余晖将整座城市的屋檐染成温暖的橘金色，电梯门在身后缓缓合拢前的那一瞬，夏花先一步轻盈跨出，回身笑着朝你伸出手。
+join natsuka (happy) center [animation="Fade In Up" length="0.4" wait="true"]
+
+natsuka (happy): 「欢迎回到地面，{master_name}！快出来吧，再磨蹭可就要错过今天最漂亮的晚霞了。」
+
+你握住她的手步出出口，回望方才一口气贯通二十层、未尝一败便登顶的奇迹旅程，连向来严谨的夏花都忍不住发出由衷的赞叹。
+update natsuka (excited) center [animation="Bounce" length="0.45"]
+
+natsuka (excited): 「老实说，就算在出发前替我们画过无数张作战蓝图，我也从没想过能这样行云流水地直达塔顶。」
+
+update natsuka (smug) right [move_time="0.35"]
+
+natsuka (smug): 「每一步落点、每一次换防都分毫不差——真不愧是我选中的搭档，这场推进完美得简直像写进教科书一样。」
+
+她轻扬下巴夸完，可下一秒，那副赞叹的神情却忽然微妙地一转，她轻哼了一声，两颊微微鼓起。
+update natsuka (pout) center [move_time="0.35"]
+
+natsuka (pout): 「……不过！话虽如此，我还是得正式向你提出一点小小的抗议。」
+
+你挑眉看她，只见这位花令旅团的王牌队长正一本正经地掰着手指细数起来。
+update natsuka (pout) center [animation="Shake X" length="0.3"]
+
+natsuka (pout): 「你指挥得实在太顺、节奏也拉得太快了！害我路过十二层时瞧见几株罕见的星塔奇花，连蹲下来采一份标本的时间都没有！」
+
+update natsuka (flustered) right [move_time="0.35"]
+
+natsuka (flustered): 「还有原本打算在休整区慢慢泡一壶花茶、顺便和你聊聊天偷会儿闲的计划，也全都因为通关太快泡汤了！」
+
+maou (smile): 「听起来，是我这个指挥官失职了。那队长打算怎么罚我？」
+
+夏花闻言顿了顿，被你直白又含笑的目光看得耳尖悄悄泛红，嘴角却藏不住得意地翘了起来。
+update natsuka (blush_happy) center [animation="Heartbeat" length="0.5"]
+
+natsuka (blush_happy): 「惩罚嘛……当然是由{master_name}负责全套补偿才公平。」
+
+她顺手把「风华」长杖换到另一边，自然地挽住你的手臂，趁着黄昏集市的灯火次第亮起，拉着你朝热闹的街巷走去。
+update natsuka (wink) left [move_time="0.35"]
+
+natsuka (wink): 「先去集市吃一顿热乎乎的烤串，再找家能看见风车的茶馆补上那场没开成的茶会——顺便，今晚的散步时间也全都归我。」
+
+update natsuka (happy) center [animation="Tada" length="0.5"]
+
+natsuka (happy): 「毕竟我们可是创下了奇迹的搭档呢。走吧，接下来的时间，可不许再赶路了哦！」
+
+leave natsuka [animation="Fade Out" length="0.4"]

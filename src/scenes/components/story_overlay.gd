@@ -32,7 +32,8 @@ func _localize_master(text: String) -> String:
 	return text
 
 func play_lines(title: String, lines: Array[String], banner_text: String = "") -> void:
-	var ctx := {"master_name": _master_name(), "partner_name": "菈露"}
+	var partner_name: String = c.current_partner_name() if c != null else "菈露"
+	var ctx := {"master_name": _master_name(), "partner_name": partner_name}
 	steps.clear()
 	for l in lines:
 		var text: String = c.story.format_text(l, ctx) if c != null and c.story != null else str(l)

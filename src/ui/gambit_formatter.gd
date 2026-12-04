@@ -3,17 +3,26 @@ extends RefCounted
 
 static func effective_en_max(run: RunState) -> int:
 	var m := run.en_max
-	if int(run.potentials.get("9",run.potentials.get(9,0))) > 0: m -= 30
-	if int(run.potentials.get("11",run.potentials.get(11,0))) > 0: m -= 40
-	return maxi(1, m)
+	var pid: String = run.partner_id if run != null else "laru"
+	var pot9: int = int(run.potentials.get("9", run.potentials.get(9, 0)))
+	var pot10: int = int(run.potentials.get("10", run.potentials.get(10, 0)))
+	var pot11: int = int(run.potentials.get("11", run.potentials.get(11, 0)))
+	var reduce: int = 0
+	match pid:
+		"laru": reduce = (30 if pot9 > 0 else 0) + (40 if pot11 > 0 else 0)
+		"caramel": reduce = (25 if pot9 > 0 else 0) + (30 if pot11 > 0 else 0)
+		"chitose": reduce = (30 if pot9 > 0 else 0) + (35 if pot11 > 0 else 0)
+		"natsuka": reduce = (25 if pot10 > 0 else 0) + (20 if pot11 > 0 else 0)
+		"xiaohe": reduce = (25 if pot9 > 0 else 0) + (30 if pot11 > 0 else 0)
+	return maxi(1, m - reduce)
 
-static func skill_name(data: EraDataRegistry, sid: int) -> String:
-	for s in data.skills():
-		if int(s.id)==sid: return str(s.name)
+static func skill_name(data: EraDataRegistry, sid: int, partner_id: String = "laru") -> String:
+	for s in data.skills_for_partner(partner_id):
+		if int(s.get("id", -1)) == sid: return str(s.get("name", ""))
 	return "技能%d" % sid
 
-static func skill_kind_tag(data: EraDataRegistry, sid: int) -> String:
-	for s in data.skills():
+static func skill_kind_tag(data: EraDataRegistry, sid: int, partner_id: String = "laru") -> String:
+	for s in data.skills_for_partner(partner_id):
 		if int(s.get("id", -1)) == sid:
 			match str(s.get("kind", "")):
 				"basic": return "（普）"
@@ -24,12 +33,20 @@ static func skill_kind_tag(data: EraDataRegistry, sid: int) -> String:
 			return ""
 	return ""
 
-static func skill_label(data: EraDataRegistry, sid: int) -> String:
-	return "%s%s" % [skill_name(data, sid), skill_kind_tag(data, sid)]
+static func skill_label(data: EraDataRegistry, sid: int, partner_id: String = "laru") -> String:
+	return "%s%s" % [skill_name(data, sid, partner_id), skill_kind_tag(data, sid, partner_id)]
 
 static func extra_slot_name(data: EraDataRegistry, run: RunState, slot: int) -> String:
 	var sid := int(run.equipped_extra_skills[slot]) if slot < run.equipped_extra_skills.size() else 0
 	return "额外技能%d（%s）" % [slot+1, skill_name(data,sid) if sid > 0 else "空位"]
+
+static func _mechanic_text(data: EraDataRegistry, run: RunState, key: String, fallback: String) -> String:
+	var pid: String = run.partner_id if run != null else "laru"
+	var mech: Dictionary = data.partner_by_id(pid).get("mechanic", {}) as Dictionary
+	var v: String = str(mech.get(key, ""))
+	if v == "":
+		v = str((data.partner_by_id("laru").get("mechanic", {}) as Dictionary).get(key, fallback))
+	return v
 
 static func condition_text(data: EraDataRegistry, run: RunState, cid: int, arg: int) -> String:
 	match cid:
@@ -45,8 +62,8 @@ static func condition_text(data: EraDataRegistry, run: RunState, cid: int, arg: 
 		9: return "第 1 回合"
 		10: return "每 %d 回合" % arg
 		11: return "敌方HP > %d％" % arg
-		12: return "雷域未展开"
-		13: return "闪点层数 ≥ %d" % arg
+		12: return _mechanic_text(data, run, "field_absent_text", "雷域未展开")
+		13: return (_mechanic_text(data, run, "stack_cond_text", "闪点层数 ≥ %d")) % arg
 		14: return "敌方持有任意增益"
 		15: return "自身能量 ≥ %d％" % arg
 		16: return "敌方处于失衡"
@@ -63,7 +80,7 @@ static func condition_text(data: EraDataRegistry, run: RunState, cid: int, arg: 
 		40: return "主技能冷却中"
 		41: return "辅技能冷却中"
 		42: return "绝招冷却中"
-		43: return "雷域展开中"
+		43: return _mechanic_text(data, run, "field_active_text", "雷域展开中")
 		44: return "敌方韧性 ≤ %d" % arg
 		45: return "敌方韧性 > %d" % arg
 		46: return "敌方未处于失衡"
@@ -90,6 +107,8 @@ static func condition_text(data: EraDataRegistry, run: RunState, cid: int, arg: 
 		70:
 			var e2 := effective_en_max(run)
 			return "自身能量 < %d" % arg if arg <= e2 else "自身能量 < %d（按当前上限%d生效）" % [arg,e2]
+		71: return "敌方弱点匹配我方属性"
+		72: return "敌方持有属性异常（易伤/水浸/灼烧）"
 		20: return "自身护盾被击破后（耗能15）"
 		21: return "敌方回血或施加增益后（耗能20）"
 		22: return "自身单次受伤 > 25％最大HP后（耗能25）"
@@ -108,7 +127,7 @@ static func condition_picker_text(data: EraDataRegistry, run: RunState, cid: int
 		1: return "自身HP < X％（输入数值…）"
 		3: return "敌方HP < X％（输入数值…）"
 		10: return "每 N 回合（输入数值…）"
-		13: return "闪点层数 ≥ N（输入数值…）"
+		13: return _mechanic_text(data, run, "stack_picker_text", "闪点层数 ≥ N（输入数值…）")
 		15: return "自身能量 ≥ X％（输入数值…）"
 		32: return "自身能量 < X％（输入数值…）"
 		33: return "自身护盾 ≥ X％（输入数值…）"
@@ -121,14 +140,17 @@ static func condition_picker_text(data: EraDataRegistry, run: RunState, cid: int
 		52: return "第 N 回合及以后（输入数值…）"
 		69: return "自身能量 ≥ N 点（输入数值…）"
 		70: return "自身能量 < N 点（输入数值…）"
+		71: return "敌方弱点匹配我方属性"
+		72: return "敌方持有属性异常（易伤/水浸/灼烧）"
 	return condition_text(data, run, cid, 0)
 
 static func rule_line(data: EraDataRegistry, run: RunState, idx: int, rule: GambitRule) -> String:
+	var pid: String = run.partner_id if run != null else "laru"
 	var t := "[响应]" if GambitEvaluator.is_response(rule.cond1) else "[行动]"
 	if not rule.enabled: t = "〔停用〕"
 	var s := "%d %s 若 %s" % [idx+1,t,condition_text(data,run,rule.cond1,rule.arg1)]
 	if rule.cond2 > 0: s += " 且 " + condition_text(data,run,rule.cond2,rule.arg2)
-	s += " → " + skill_label(data,rule.skill_id)
+	s += " → " + skill_label(data,rule.skill_id,pid)
 	if rule.chip_id > 0:
 		for ch in data.load_table("chips"):
 			if int(ch.id)==rule.chip_id: s += " ｜" + str(ch.short_desc)

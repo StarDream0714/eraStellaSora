@@ -25,6 +25,11 @@ func _state_text(e: Dictionary) -> String:
 			return "已完全记录（完）"
 	return str(e.state)
 
+func _player_element() -> String:
+	if c == null or c.run == null:
+		return ""
+	return c.data.partner_element(c.current_partner_id())
+
 func set_filter(a: int) -> void:
 	act_filter = a
 	_build()
@@ -220,6 +225,10 @@ func _render_detail() -> void:
 	stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hinfo.add_child(stats)
 
+	var weakness_row := UIIcons.make_weakness_row(cur.get("weaknesses", []), _player_element(), false)
+	weakness_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hinfo.add_child(weakness_row)
+
 	var def_id := int(cur.default_action_id)
 	var default_name := GambitFormatter.enemy_action_name(c.data, def_id)
 	var default_desc := GambitFormatter.enemy_action_summary(c.data, def_id)
@@ -275,7 +284,7 @@ func _render_detail() -> void:
 
 	if bool(cur.completed):
 		var memory_label := Label.new()
-		memory_label.text = "记忆加成：终伤 +%d％ / 受伤 -%d％" % [int(cur.seen_count) * 5, int(cur.seen_count) * 5]
+		memory_label.text = "记忆馈赠（携带时生效）：终伤 +%d％ / 受伤 -%d％" % [int(cur.seen_count) * 5, int(cur.seen_count) * 5]
 		memory_label.add_theme_color_override("font_color", UITheme.CYAN)
 		memory_label.add_theme_font_size_override("font_size", 13)
 		memory_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

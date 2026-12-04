@@ -1,0 +1,32 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_corridor" fade="0.6"]
+
+连续清扫完几波伏击的星骸后，你们在星塔回廊的石阶旁暂时停步。高处的风隙漏进阵阵湿冷穿堂风，石壁泛着刺骨的凉意。
+小禾早在台阶角落找了块背风的干爽地方，熟练地抖开随身带着的厚实软毯把自己裹成圆滚滚的一团，只露出一双紫瞳和微微晃动的棕色贝雷帽，咔嚓咔嚓嚼着小鱼干。
+join xiaohe (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+xiaohe (closed_eyes): 「呼——活过来了。打架归打架，该休息的时候绝不能委屈自己，这可是前辈传授给新人的保命第一课哦。」
+
+你靠在另一侧的冷石壁旁调息，冷风顺着领口灌进来，让你不自觉地微皱起眉头，下意识搓了搓发凉的指尖。
+咀嚼声忽然停了一拍。小禾斜过眼打量了你两秒，嘴里还叼着半块饼干，含糊地小声嘟囔起来。
+update xiaohe (pout) left [move_time="0.35"]
+
+xiaohe (pout): 「喂，{master_name}，你缩在那种漏风的石头边上装什么深沉呀？要是你冻僵了，待会儿谁帮小禾大人扛战利品、谁在前面看路？」
+
+你还没来得及回嘴，她已经麻利地挪蹭到你身侧，不由分说地扯起宽大软毯的另一半，兜头盖脸地朝你肩上披了过来。
+update xiaohe (flustered) right [move_time="0.35"]
+
+xiaohe (flustered): 「别乱动嘛！这毯子够宽，分你一半又不会少块肉……还有这个，刚用暖石烘得温乎乎的甜栗子，赶紧拿着暖手。」
+
+一包带着焦甜香气和余温的油纸零食被直接塞进你怀里，随之而来的，还有贴近肩头时软毯里积攒的淡淡暖意。
+maou (smile): 「嘴上说是怕没人扛东西，其实早就把暖石塞在零食袋下面了吧？」
+
+update xiaohe (soft) center [animation="Heartbeat" length="0.5"]
+
+xiaohe (soft): 「……才不是呢，那是我怕栗子冷掉不好吃，顺手分你一点罢了。」
+
+她往毯子里缩了缩脖子，发梢的薄荷绿发丝轻轻扫过你的袖口，刚才那点强装出来的理直气壮悄悄化成了轻快的笑意。
+update xiaohe (happy) center [animation="Bounce" length="0.45"]
+
+xiaohe (happy): 「快吃吧，吃饱了才有力气继续往上爬。咱们俩可一个都不能先倒下哦，{master_name}。」
+
+leave xiaohe [animation="Fade Out" length="0.4"]

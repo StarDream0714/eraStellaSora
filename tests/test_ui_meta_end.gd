@@ -21,7 +21,7 @@ func _initialize()->void:
 	# bestiary
 	c.tower.meta=MetaProfile.new(); c.meta=c.tower.meta
 	var bv=load("res://src/scenes/components/bestiary_view.tscn").instantiate(); c.page_root.add_child(bv); bv.setup(c)
-	ck(bv.entries.size()==24,"bestiary 24")
+	ck(bv.entries.size()==30,"bestiary 30")
 	bv.select_enemy(1); ck(bv.selected==1,"unmet selectable")
 	var e1=c.tower.white_room.get_enemy_entry(1,c.tower.meta); ck(e1.state=="UNMET" and e1.greyed_out,"unmet state")
 	ck(int(e1.hp)>0 and int(e1.atk)>0,"unmet panel")
@@ -48,8 +48,32 @@ func _initialize()->void:
 	c._after_run_end()
 	ck(c.tower.meta.attempt_count>=2,"ending white attempt")
 	ck(c.page_root.get_child(0).name=="WhiteRoom","ending white page")
+	# 白色房间术语统一：记忆馈赠，无旧词“记忆加成”
+	var wr_view := c.page_root.get_child(0)
+	var wr_text := _text_of(wr_view)
+	ck(wr_text.contains("记忆馈赠"), "white room 记忆馈赠")
+	ck(wr_text.contains("封存记忆馈赠") or wr_text.contains("携带记忆馈赠"), "white room 封存/携带文案")
+	ck(not wr_text.contains("记忆加成"), "white room 无旧词记忆加成")
 	# gallery
 	c.show_gallery(); ck(c.page_root.get_child_count()>0,"gallery page")
+	# 图鉴 Tab 4/6 详细触发条件与机制；Tab 5 员工档案无触发条件
+	var gal4_text := _gallery_text(c, 4)
+	for lv in range(1, 6):
+		ck(gal4_text.contains("羁绊 LV%d" % lv), "gallery bond lv%d" % lv)
+	ck(gal4_text.contains("触发条件"), "gallery bond 触发条件")
+	ck(gal4_text.contains("机制说明"), "gallery bond 机制说明")
+	ck(gal4_text.contains("既视感的彼端"), "gallery truth row")
+	ck(gal4_text.contains("好感达到 20") and gal4_text.contains("声东击西"), "gallery lv1 details")
+	var gal6_text := _gallery_text(c, 6)
+	ck(gal6_text.contains("特殊结局"), "gallery ending3 subtitle")
+	ck(gal6_text.contains("真结局"), "gallery ending2 subtitle")
+	ck(gal6_text.contains("普通结局"), "gallery ending1 subtitle")
+	ck(gal6_text.contains("触发条件") and gal6_text.contains("机制说明"), "gallery ending 触发/机制")
+	ck(gal6_text.contains("未携带【记忆馈赠】"), "gallery ending3 未携带")
+	ck(gal6_text.contains("与尝试次数无关"), "gallery ending3 尝试次数无关")
+	var gal5_text := _gallery_text(c, 5)
+	ck(not gal5_text.contains("触发条件"), "gallery staff no 触发条件")
+	ck(not gal5_text.contains("机制说明"), "gallery staff no 机制说明")
 	# tutorial
 	c.show_tutorial(); var tv=c.page_root.get_child(c.page_root.get_child_count()-1); ck(tv.chapters.size()>=3,"tutorial >=3")
 	ck(tv.frame != null and tv.frame._scrollable == false,"tutorial frame not scrollable")
@@ -97,6 +121,24 @@ func _initialize()->void:
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_META_END_PASS"); quit(0)
 	else: print("UI_META_END_FAIL"); quit(1)
+
+func _text_of(root: Node) -> String:
+	if root == null:
+		return ""
+	var out := ""
+	for l in root.find_children("*", "Label", true, false):
+		out += str((l as Label).text)
+	for b in root.find_children("*", "Button", true, false):
+		out += str((b as Button).text)
+	return out
+
+func _gallery_text(c: GameController, tab_idx: int) -> String:
+	var g = load("res://src/scenes/gallery_view.tscn").instantiate()
+	c.page_root.add_child(g)
+	g.setup(c)
+	g.set("tab", tab_idx)
+	g.call("_build")
+	return _text_of(g)
 
 func _delete(path:String)->void:
 	var d:=DirAccess.open(path)

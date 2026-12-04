@@ -37,10 +37,6 @@ func _build() -> void:
 	head_row.add_theme_constant_override("separation", 10)
 	v.add_child(head_row)
 	head_row.add_child(UIIcons.make_section_header("选择同行星塔员工", "account-group", UITheme.GOLD, 26))
-	var head_spacer: Control = Control.new()
-	head_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head_row.add_child(head_spacer)
-	head_row.add_child(UIIcons.make_pill("4 位星塔同行者", "star-four-points", UITheme.AZURE_SOFT, UITheme.CYAN))
 
 	var subtitle: Label = Label.new()
 	subtitle.text = "选择一位员工同行；专属潜能将在整局中持续生效，员工绝技于第 3 章解锁。"
@@ -95,8 +91,7 @@ func _build() -> void:
 
 		var pname: String = _pot_name(24 + i)
 		var pdesc: String = _pot(24 + i)
-		rv.add_child(_make_info_row("被动", pname, UITheme.CYAN, UITheme.AZURE_SOFT))
-		rv.add_child(_make_info_row("绝技", "第 3 章解锁 · %s" % EMPLOYEE_ULT_NAMES[i], UITheme.GOLD, UITheme.GOLD_SOFT))
+		rv.add_child(_make_info_row("潜能", pname, UITheme.CYAN, UITheme.AZURE_SOFT))
 
 		var dl: Label = Label.new()
 		dl.text = pdesc
@@ -105,6 +100,7 @@ func _build() -> void:
 		dl.add_theme_color_override("font_color", UITheme.MUTED)
 		dl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		rv.add_child(dl)
+		rv.add_child(_make_info_row("绝技", "第 3 章解锁 · %s" % EMPLOYEE_ULT_NAMES[i], UITheme.GOLD, UITheme.GOLD_SOFT))
 
 		var idx: int = i
 		card.gui_input.connect(func(ev: InputEvent) -> void:

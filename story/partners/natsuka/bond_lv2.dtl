@@ -1,0 +1,36 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_forest_day" fade="0.6"]
+
+塔内难得出现一片洒满日光的林间空地，清风穿过树梢，夏花正坐在树荫下摊开随身布垫，兴致勃勃地整理沿途采下的干花与补给清单。
+join natsuka (happy) center [animation="Fade In Up" length="0.4" wait="true"]
+
+natsuka (happy): 「你看，这几株宁神草品相很不错，晒干后能配两份药膏；另外干粮还够撑三层，水也补足了……」
+
+她一边轻声盘点，一边抬头想递给你一包刚分装好的果干，目光却在掠过你垂落的手腕时骤然凝固。
+你破开的袖口边缘渗着一抹暗红，小臂外侧横着一道刚才替她挡开碎石时划出的浅伤。
+update natsuka (shock) center [animation="Shake X" length="0.35"]
+
+natsuka (shock): 「……{master_name}，你的手臂怎么了？」
+
+方才温婉轻快的笑意瞬间收得一干二净，她放下手中的干花，快步膝行到你身侧，不由分说地托住你的手腕，眉峰压得很低。
+update natsuka (serious) left [move_time="0.35"]
+
+natsuka (serious): 「坐好，别动。刚才那阵乱石飞过来的时候，你就伤到了吧？」
+
+她取药水与绷带的动作干脆利落，指尖触到你皮肤时却立刻放得极轻，连呼吸都刻意放缓，生怕弄疼你分毫。
+update natsuka (pout) right [move_time="0.35"]
+
+natsuka (pout): 「真是的……出发前明明嘱咐过你，有危险一定要先退到风障后面。怎么每次都要把自己的伤藏到最后才肯让人发现？」
+
+话里带着少见的强硬与小抱怨，可低垂的红色眼眸里翻涌的却全是藏不住的心疼。
+maou (shy): 「只是道浅口子，不想让你分心……」
+
+update natsuka (worried) center [animation="Shake X" length="0.3"]
+
+natsuka (worried): 「浅口子也会在塔里发炎的。你总是这样，让我怎么放心把后背交给你呀。」
+
+直到绷带稳稳系好一个规整的结，她紧抿的唇角才微微松开，转身将包裹里留着最好的一份蜜饯点心轻轻推到你手边。
+update natsuka (tender) center [animation="Heartbeat" length="0.5"]
+
+natsuka (tender): 「把这份吃掉，算是我这个队长的强制休整令。下次再敢瞒着我受伤……我可真的要生气了哦？」
+
+leave natsuka [animation="Fade Out" length="0.4"]

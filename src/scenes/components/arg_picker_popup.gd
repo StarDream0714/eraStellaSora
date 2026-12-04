@@ -32,7 +32,10 @@ func _title_for(cid: int) -> String:
 		10, 51, 52:
 			return "回合条件"
 		13:
-			return "闪点层数"
+			var mech: Dictionary = {}
+			if c != null and c.data != null:
+				mech = c.data.partner_by_id(c.current_partner_id()).get("mechanic", {}) as Dictionary
+			return str(mech.get("stack_name", "闪点"))
 		_:
 			if cid >= 61 and cid <= 68:
 				return "额外技能冷却"

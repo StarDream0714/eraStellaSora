@@ -4,6 +4,10 @@ extends Node
 const TRACKS: Dictionary = {
 	"title": "res://assets/audio/bgm/title.mp3",
 	"partner_laru": "res://assets/audio/bgm/partner_laru.mp3",
+	"partner_caramel": "res://assets/audio/bgm/partner_caramel.mp3",
+	"partner_chitose": "res://assets/audio/bgm/partner_chitose.mp3",
+	"partner_natsuka": "res://assets/audio/bgm/partner_natsuka.mp3",
+	"partner_xiaohe": "res://assets/audio/bgm/partner_xiaohe.mp3",
 	"tower": "res://assets/audio/bgm/tower.mp3",
 	"shop": "res://assets/audio/bgm/shop.mp3",
 	"campfire": "res://assets/audio/bgm/campfire.mp3",

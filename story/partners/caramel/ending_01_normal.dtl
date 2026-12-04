@@ -1,0 +1,22 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+第二十层的巨响终于彻底平息，漫天碎裂的星尘如雪落尽，空旷宏伟的星塔大厅重归久违的安宁。
+尽头那扇沉寂已久的电梯门缓缓向两侧滑开，柔和而真实的白炽光顺着门缝漫溢出来，照亮了满地战痕，也带来了塔外清冽的风。
+join caramel (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+caramel (closed_eyes): 「呼……终于弹完最后一个休止符了。没想到二十层塔顶的风，闻起来这么安静啊。」
+
+你们并肩停在幽暗大厅与明亮出口的光影交界处，回头望去，身后的星塔依旧高耸神秘，仿佛还有无数未曾解答的回音在深处沉睡。
+maou (smile): 「回去吧。」
+
+听到你的声音，焦糖微垂的长耳朵轻轻一动，她偏过头望向你，逆着那片耀眼天光，红眸里的锋芒悄悄融成了温软的涟漪。
+update caramel (soft) center [move_time="0.35"]
+
+caramel (soft): 「嗯，回去吧，制作人。不过……关于我和星塔、还有我和你的下一首歌，可还远远没写完呢。」
+
+她逆着光朝你扬起一抹浅浅的、藏着几分未说出口心事的温柔笑意，轻轻迈步踏入那片通往现实的光芒之中。
+update caramel (tender) center [animation="Heartbeat" length="0.5"]
+
+caramel (tender): 「走吧，{master_name}——等回到弗拉维奥，可别忘了再听我弹一曲哦。」
+
+leave caramel [animation="Fade Out" length="0.4"]

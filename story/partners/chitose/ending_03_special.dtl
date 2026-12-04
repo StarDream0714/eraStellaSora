@@ -1,0 +1,41 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_city_sunset" fade="0.6"]
+
+暮色将水街染成一片温暖熔金，河面倒映着初升的微星与霞光，宛如一条未曾坠落的星轨静静流淌在人间。
+从初入高塔到斩破二十层终局，未尝一败、毫无缺憾地携手登顶，连塔外吹来的晚风都带着奇迹般轻快的余韵。
+join chitose (happy) center [animation="Fade In Up" length="0.4" wait="true"]
+
+电梯门在身后悄然合拢前，千都世率先踏出一步，旋即回身站定在夕阳里，朝你大方地伸出了手。
+chitose (happy): 「主公，请踏出这最后一步吧——外头的夕阳，正是最好的时辰。」
+
+夕光映亮她发间的金色叶饰与清亮紫瞳，她言辞虽依旧清雅端庄，眉梢眼角却怎么也掩不住与你无伤登顶的骄傲与雀跃。
+update chitose (laugh) center [animation="Bounce" length="0.4"]
+
+chitose (laugh): 「二十层星骸尽数伏于刃下，未曾令主公折损半分……此行之畅快，纵是妾身平生所历剑试，亦无一能及。」
+
+可笑意方收，她却忽然轻轻敛了敛眉，目光飘向水街尽头飘来茶香的木檐茶肆，罕见地微鼓起脸颊。
+update chitose (pout) left [move_time="0.35"]
+
+chitose (pout): 「……不过，话虽如此，妾身心中却有一事不得不向主公小小怨上一句。」
+
+update chitose (talk) center [move_time="0.35"]
+
+chitose (talk): 「这一路行军实在太过迅疾，破阵连连，竟连让妾身静下心来为您沏一壶好茶、捏一份合口饭团的工夫都未曾留出。」
+
+update chitose (pout) left [move_time="0.35"]
+
+chitose (pout): 「就连沿途几处颇具风致的水景，也只来得及在拔刀间隙匆匆瞥上一眼，未免太过可惜了些。」
+
+maou (happy): 「听起来，是我这个指挥官赶路太急了——那出塔之后，要怎么补偿才好？」
+
+听见你的打趣，千都世耳尖瞬间染上一抹比晚霞更柔的绯红，却仍一本正经地握紧你的手不肯松开。
+update chitose (shy) right [move_time="0.35"]
+
+chitose (shy): 「非、并非要主公赔罪……只是既已一同创下这般无可挑剔的战绩，总该有些与之相称的奖赏。」
+
+update chitose (blush_happy) center [animation="Tada" length="0.5"]
+
+chitose (blush_happy): 「这一路欠下的闲茶、晴雨、饭团，还有沿河漫步的时光——出塔之后，还请主公务必一一补偿给妾身。」
+
+黄昏的钟声在水街上空悠然荡开，三柄太刀静静垂于她身侧，映着满城温柔暮色。
+这一次，你们无需再赶往下一层险关，唯有漫长而澄明的来日，正顺着未曾坠落的星轨缓缓铺展在脚下。
+leave chitose [animation="Fade Out" length="0.4"]

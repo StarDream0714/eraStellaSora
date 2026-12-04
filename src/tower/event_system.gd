@@ -28,8 +28,8 @@ func apply(run: RunState, eid: int, opt: int, tower: TowerEngine) -> Dictionary:
 	var draft_kind := ""
 	match eid:
 		0:
-			if opt==1: _heal(run,30); tower.add_favor(15)
-			elif opt==2: _heal(run,20); tower.add_favor(6)
+			if opt==1: _heal(run,20); tower.add_favor(15)
+			elif opt==2: _heal(run,14); tower.add_favor(6)
 			else: run.coins += 260
 		1:
 			if opt==1: tower.add_favor(14); run.temp_start_energy += 40
@@ -38,7 +38,7 @@ func apply(run: RunState, eid: int, opt: int, tower: TowerEngine) -> Dictionary:
 		2:
 			if opt==1: _hp_cost(run,20); draft_kind="chip"
 			elif opt==2: draft_kind="core"
-			else: _heal(run,10)
+			else: _heal(run,8)
 		3:
 			if opt==1: draft_kind="extra"
 			elif opt==2: run.coins += 380
@@ -50,13 +50,13 @@ func apply(run: RunState, eid: int, opt: int, tower: TowerEngine) -> Dictionary:
 		5:
 			if opt==1: draft_kind = "chip" if rng.randi_range(0,1)==0 else "general"
 			elif opt==2: run.coins += 340; _hp_cost(run,10)
-			else: run.temp_start_energy += 60; _heal(run,15)
+			else: run.temp_start_energy += 60; _heal(run,12)
 		6:
 			if opt==1: draft_kind="general"; run.temp_start_energy += 20
 			elif opt==2: tower.add_favor(16)
 			else: run.coins += 260; run.spd += 2
 		7:
-			if opt==1: _heal(run,50); tower.add_favor(10)
+			if opt==1: _heal(run,30); tower.add_favor(10)
 			elif opt==2: run.max_hp += 45; run.hp = mini(run.max_hp, run.hp + 45)
 			else: run.coins += 220; run.crit += 6
 		8:
@@ -64,17 +64,17 @@ func apply(run: RunState, eid: int, opt: int, tower: TowerEngine) -> Dictionary:
 			elif opt==2: run.crit += 8; run.critdmg += 25
 			else: run.coins += 210; tower.add_favor(6)
 		9:
-			if opt==1: tower.add_favor(18); _heal(run,25)
+			if opt==1: tower.add_favor(18); _heal(run,18)
 			elif opt==2: draft_kind="general"; tower.add_favor(8)
 			else: run.coins += 260; tower.add_favor(5)
 		10:
 			if opt==1: run.atk += 4; run.critdmg += 25
-			elif opt==2: run.def += 4; _heal(run,25)
+			elif opt==2: run.def += 4; _heal(run,18)
 			else: run.coins += 320
 		11:
 			if opt==1: draft_kind="chip"; tower.add_favor(8)
 			elif opt==2: run.temp_start_energy += 80; run.atk += 3
-			else: _heal(run,35); run.coins += 190
+			else: _heal(run,22); run.coins += 190
 	return {"ok":true,"error":"","draft":draft_kind,"favor_events":tower.last_favor_events.duplicate()}
 
 func options_for(eid: int) -> Array:

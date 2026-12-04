@@ -14,6 +14,26 @@ func _initialize()->void:
 	ck(main.get_node_or_null("UILayer")!=null,"main UILayer")
 	var c:GameController=main
 	var emp=load("res://src/scenes/employee_select.tscn").instantiate(); c.page_root.add_child(emp); emp.setup(c); ck(emp.grid!=null and emp.grid.get_child_count()==4,"employee 4 cards"); emp._refresh_cards(); ck(true,"employee refresh safe")
+	var emp_text := _all_text(emp)
+	ck(not emp_text.contains("4 位星塔同行者"), "employee page no old 4-companion heading")
+	ck(not emp_text.contains("被动"), "employee page no passive tag")
+	ck(emp_text.contains("潜能"), "employee page shows potential tag")
+	var emp_cards: Array = emp.get("cards")
+	var emp_layout_ok: bool = emp_cards.size() == 4
+	for card_v in emp_cards:
+		var card := card_v as PanelContainer
+		var card_h: Node = card.get_child(0)
+		var card_rv: Node = card_h.get_child(1)
+		var pot_row: Node = card_rv.get_child(1)
+		var desc_label: Node = card_rv.get_child(2)
+		var ult_row: Node = card_rv.get_child(3)
+		if not _all_text(pot_row).contains("潜能"):
+			emp_layout_ok = false
+		if not (desc_label is Label) or str((desc_label as Label).text).strip_edges() == "":
+			emp_layout_ok = false
+		if not _all_text(ult_row).contains("绝技"):
+			emp_layout_ok = false
+	ck(emp_layout_ok, "employee card description sits between potential and ultimate rows")
 	ck(FileAccess.get_file_as_string("res://project.godot").contains("[dialogic]"),"dialogic enabled")
 	ck(c.data!=null and c.save_manager!=null,"controller deps")
 	# new game onboarding flow / BGM
@@ -26,6 +46,12 @@ func _initialize()->void:
 	ck(c.pending_master_gender == "female", "female gender stored")
 	var partner_page: Node = c.page_root.get_child(0) if c.page_root.get_child_count() > 0 else null
 	ck(partner_page != null and partner_page.name == "PartnerSelect", "partner select page")
+	var partner_chrome := _ui_chrome_text(partner_page)
+	ck(not partner_chrome.contains("恩赐意志采购部"), "partner page no old affiliation label")
+	ck(not partner_chrome.contains("自由切换"), "partner page no old free-switch copy")
+	ck(not partner_chrome.contains("5 位搭档各有专属"), "partner page no old five-partner copy")
+	var partner_footer: Node = partner_page.find_child("PortraitFooter", true, false)
+	ck(partner_footer != null and not _all_text(partner_footer).contains("武器 · "), "partner portrait footer has no weapon label")
 	ck(c.bgm.current_track == "partner_laru", "partner laru bgm")
 	c.confirm_maou_setup("male", "星旅者")
 	ck(c.pending_master_name == "星旅者", "custom master name stored")
@@ -66,3 +92,22 @@ func _initialize()->void:
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_SMOKE_PASS"); quit(0)
 	else: print("UI_SMOKE_FAIL"); quit(1)
+
+func _all_text(root: Node) -> String:
+	var parts: Array[String] = []
+	for lbl in root.find_children("*", "Label", true, false):
+		parts.append(str((lbl as Label).text))
+	for btn in root.find_children("*", "Button", true, false):
+		parts.append(str((btn as Button).text))
+	return "\n".join(parts)
+
+func _ui_chrome_text(root: Node) -> String:
+	# 长文本是角色介绍/台词等叙事文案；界面 chrome 只取短标签，便于卡住旧版标题残留。
+	var parts: Array[String] = []
+	for lbl in root.find_children("*", "Label", true, false):
+		var t := str((lbl as Label).text)
+		if t.length() <= 40:
+			parts.append(t)
+	for btn in root.find_children("*", "Button", true, false):
+		parts.append(str((btn as Button).text))
+	return "\n".join(parts)

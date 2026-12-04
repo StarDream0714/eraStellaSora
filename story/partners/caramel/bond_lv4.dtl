@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+残破的遗迹石柱间烟尘未散，最后一头星骸在重低音的余波里崩解成碎光，横在焦糖怀里的「米达丝」琴弦仍在微微震颤。
+恶魔音响发出一声低沉的泄压嗡鸣，焦糖却没有像往常那样吹着口哨耍帅，而是收起笑意，长耳朵紧绷地微向后折，大步跨到了你面前。
+join caramel (serious) center [animation="Fade In Up" length="0.4" wait="true"]
+
+caramel (serious): 「别动，让我看清楚——刚才那一下擦得太近了，骨头没震着吧？有没有哪儿又见血？」
+
+指腹隔着袖口仔细按过你的腕骨，直到确认呼吸平稳、也没有新的伤口，她紧蹙的眉心才终于松开一线。
+update caramel (worried) center [move_time="0.35"]
+
+caramel (worried): 「真是的……明明说好不许自己硬扛的。制作人要是倒在这儿，我就算弹穿整座星塔，给谁听去啊？」
+
+她的手没有立刻松开，反而顺着你的腕骨滑进掌心，十指认真地扣了扣，语气褪去所有插科打诨，清亮得像拨响的一根孤弦。
+update caramel (serious) left [move_time="0.35"]
+
+caramel (serious): 「听好了，{master_name}。我虽然不擅长说那些弯弯绕绕的漂亮话，但有件事我比谁都明白——」
+
+update caramel (talk) center [move_time="0.35"]
+
+caramel (talk): 「乐手站在聚光灯前，背后要是没人兜底，根本没法放开手去弹。这一路走过来，早就只有你能接住我的每一拍了。」
+
+maou (serious): 「那就说定了。前面的路，我们一起扛。」
+
+焦糖怔了半秒，紧绷的长耳朵轻轻一抖，眼底骤然亮起滚烫的光彩，她将「米达丝」往肩头一甩，嘴角重新扬起笃定的弧度。
+update caramel (happy) center [animation="Bounce" length="0.45"]
+
+caramel (happy): 「嗯！舞台也好，战场也好，你的后背交给我来守——我的后背，也完完整整交给你了，制作人！」
+
+遗迹深处再次响起星塔遥远的共鸣，而这一次，并肩立于断壁之间的你们谁都没有退后半步。
+leave caramel [animation="Fade Out" length="0.4"]

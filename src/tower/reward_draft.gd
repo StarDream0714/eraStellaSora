@@ -17,13 +17,13 @@ func draft_core_potentials(run: RunState) -> Array[int]:
 
 func _unowned_core_groups(run: RunState) -> Dictionary:
 	var owned_groups: Dictionary = {}
-	for p in data.potentials():
+	for p in data.potentials_for_partner(run.partner_id):
 		var pid := int(p.id)
 		if pid < 0 or pid > 11: continue
 		if int(run.potentials.get(str(pid), run.potentials.get(pid, 0))) > 0:
 			owned_groups[int(p.mutex_group)] = true
 	var by_group: Dictionary = {}
-	for p in data.potentials():
+	for p in data.potentials_for_partner(run.partner_id):
 		var pid := int(p.id)
 		if pid < 0 or pid > 11: continue
 		var g := int(p.mutex_group)
@@ -47,8 +47,8 @@ func _core_group_items(by_group: Dictionary, group: int) -> Array[int]:
 	out.sort()
 	return out
 
-func _core_group_of(id: int) -> int:
-	for p in data.potentials():
+func _core_group_of(id: int, partner_id: String = "laru") -> int:
+	for p in data.potentials_for_partner(partner_id):
 		if int(p.id) == id: return int(p.mutex_group)
 	return -1
 
@@ -68,10 +68,11 @@ func draft_chips(run: RunState) -> Array[int]:
 	return _pick(pool, 3)
 
 func draft_extra_skills(run: RunState) -> Array[int]:
-	var allowed: Array[int] = [13,14,15,18,19,20]
 	var pool: Array[int] = []
-	for id in allowed:
-		if not run.unlocked_extra_skills.has(id): pool.append(id)
+	for s in data.skills():
+		var id := int(s.get("id", -1))
+		if id >= 13 and id != 16 and id != 17 and not run.unlocked_extra_skills.has(id):
+			pool.append(id)
 	return _pick(pool, 3)
 
 func refresh_draft(run: RunState, old: Array[int], kind: String) -> Dictionary:
@@ -79,7 +80,7 @@ func refresh_draft(run: RunState, old: Array[int], kind: String) -> Dictionary:
 	var pool: Array[int] = []
 	if kind == "core":
 		var skip_group: int = -1
-		if not old.is_empty(): skip_group = _core_group_of(int(old[0]))
+		if not old.is_empty(): skip_group = _core_group_of(int(old[0]), run.partner_id)
 		var by_group: Dictionary = _unowned_core_groups(run)
 		var groups: Array[int] = _unowned_group_ids(by_group, skip_group)
 		if groups.is_empty(): return {"ok":false,"error":"no_alternative_group","items":[]}

@@ -1,0 +1,55 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_camp_warm" fade="0.6"]
+
+终战前夜的营地格外宁静，星光灯洒下暖黄柔和的光晕，映得石壁与帐篷边缘都毛茸茸的，连塔顶方向传来的风声都变得遥远。
+焦糖罕见地把「米达丝」轻轻靠在恶魔音响旁，没再调弦，也没哼歌，只是抱膝凑过来，肩头挨着你的肩膀坐下。
+紫黑演出服的毛领蹭过你的袖口，她的长耳朵乖顺地垂着，指尖反复摩挲着裙摆上的粉色蝴蝶结，半晌才轻声开口。
+join caramel (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+caramel (soft): 「制作人……明天就是最后一层了呢。说不紧张，肯定是骗你的。」
+
+update caramel (closed_eyes) center [move_time="0.35"]
+
+caramel (closed_eyes): 「其实啊，我平时总摆出一副天不怕地不怕的架势，好像只要把音量拧到最大，什么星骸、什么大舞台都不在话下……」
+
+她轻轻吸了口气，红眸在暖黄灯光里泛着少见的脆弱与坦诚，像终于卸下了那层厚重又酷炫的外壳。
+update caramel (worried) center [move_time="0.35"]
+
+caramel (worried): 「可每次想到真正站到聚光灯底下，我其实怕得要命。我怕自己除了弹贝斯什么都不会，怕观众一欢呼我就手足无措，怕我根本不够格成为自己梦想里的那种歌姬。」
+
+update caramel (soft) center [move_time="0.35"]
+
+caramel (soft): 「以前在弗拉维奥，我对着地洞练琴、对着空荡荡的星塔许愿，总觉得能听懂我的声音的人，大概永远不会出现。」
+
+你没有打断她，只是安静地侧过头，在星光灯下回望着那双映着微光的红眸。
+update caramel (tender) right [animation="Heartbeat" length="0.5"]
+
+caramel (tender): 「直到遇见你，{master_name}。你不光能听出每一段低音背后的故事，连我藏在曲谱最里头的小心思，都稳稳接住了。」
+
+她的呼吸微微加快，长耳朵在发间轻颤，耳尖迅速漫上一层绯红，却一寸也没有躲开你的目光。
+update caramel (shy) center [move_time="0.35"]
+
+caramel (shy): 「有你在台下看着我，我就什么都不怕了……不管是二十层的绝境，还是以后无数个闪耀的舞台，我都敢把整个人和所有未来，全押在你身上。」
+
+update caramel (blush_happy) center [animation="Tada" length="0.5"]
+
+caramel (blush_happy): 「所以，趁着明天的最终演出还没开场，我想用比任何一首歌都直白的话告诉你——{master_name}，我喜欢你。」
+
+话音落下的刹那，她鼓起全部勇气抬起右手，将滚烫的掌心稳稳贴上了你的掌心。
+maou (smile): 「嗯，我听得很清楚。以后你的每一场演出，我都会在台下。」
+
+仿佛回应着两人毫无保留的心意，相贴的掌心之间骤然浮起一道璀璨温热的金色光弧——如音符与星轨交织而成的誓约光纹，沿着你们的指缝静静流转、烙入心底。
+暖光映亮了她微红的眼眶，也驱散了决战前夜最后一丝寒意，焦糖低头看着掌心渐渐隐没的微光，嘴角一点点翘了起来。
+update caramel (tender) center [animation="Heartbeat" length="0.5"]
+
+caramel (tender): 「哇……这下连星塔都替咱们签好专属合约了，制作人，你可跑不掉咯。」
+
+下一秒，她忽然松开紧绷的肩线，站起身单手叉腰，朝你扬起下巴，那副耀眼得仿佛天生属于万丈聚光灯的巨星神采重新回到她脸上。
+update caramel (excited) center [animation="Bounce" length="0.45"]
+
+caramel (excited): 「呼——说出来以后浑身都轻快多了！明天的压轴大戏，看我用米达丝把整座星塔唱得服服帖帖！」
+
+update caramel (wink) right [move_time="0.35"]
+
+caramel (wink): 「晚安，我最独一无二的制作人。明天见！」
+
+leave caramel [animation="Fade Out" length="0.4"]

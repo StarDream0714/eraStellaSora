@@ -3,8 +3,26 @@
 /android/
 .mcp/
 
-# Third-party native binaries (kept locally; LimboAI stays disabled)
-addons/limboai/bin/
+# Local non-game docs, dev tools, QA screenshots & scratch files
+docs/
+screenshots/
+tools/
+data/README.md
+story/README.md
+tests/dbg*.gd
+tests/dbg*.gd.uid
+tests/check_*.gd
+tests/check_*.gd.uid
+src/scenes/dialogic_prototype.*
+
+# Unused local dev plugins
+addons/anima/
+addons/copy_all_errors/
+addons/gdUnit4/
+addons/limboai/
+addons/rakugo-nodes/
+
+# Build / scratch artifacts
 *.dsh-bak
 .dsh-*
 proxy-*.log

@@ -1,0 +1,40 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_camp_day" fade="0.6"]
+
+高层的露台营地难得透进一片澄澈的午后天光，淡金色的日影斜斜铺在温热的石地上。小禾左右张望了两圈，鬼鬼祟祟地拽住你的袖子，把你一路拖到了阳光最暖和的墙角。
+join xiaohe (grin) center [animation="Fade In Up" length="0.4" wait="true"]
+
+xiaohe (grin): 「嘘，别出声，坐这里~小禾大人今天心情好，破例让你参观一下我的绝密收藏室！」
+
+她郑重其事地拍开随身携带的手工木箱。上层躺着圆滚滚的企鹅玩偶、备用缎带，以及给鲨鲨咬咬伯爵新裁的小披肩，每一件都透着细密平整的针脚。
+update xiaohe (happy) center [animation="Bounce" length="0.45"]
+
+xiaohe (happy): 「怎么样，是不是比集市上卖的还精致？平时连冬香和夏花想翻我的箱子，我都要收门票的哦——诶，等、等等，别往下翻呀！」
+
+你的目光已经越过上层布料，精准落在了木箱最底下一格。那里静静躺着一只刚缝好不久的迷你 Q 版小布偶——微翘的头发、沉静的神态，连身上那件迷你小斗篷的扣子位置，都与{master_name}别无二致。
+maou (surprise): 「这个……怎么越看越眼熟？连我斗篷袖口那道折痕都缝进去了？」
+
+被你一眼识破的瞬间，小禾像被踩了尾巴的猫一样猛地弹起来，耳尖肉眼可见地染上一层通红，手忙脚乱地想盖箱子又怕压坏里头的布偶。
+update xiaohe (flustered) right [move_time="0.35"]
+
+xiaohe (flustered): 「呜哇！那、那才不是专门给你缝的！只是……只是这塔里又没有抓娃娃机，我手痒想练练新手艺，正好你在旁边晃来晃去，就顺手拿你当模特练手罢了！」
+
+她抱紧箱子别过脸，嘴上硬撑着不肯认账，紫瞳却偷偷瞄着你的神情，见你忍着笑没有拆穿，气势立刻像漏了气的气球一样软了下来。
+update xiaohe (pout) left [move_time="0.35"]
+
+xiaohe (pout): 「……好吧，就是照着{master_name}缝的，行了吧。谁让你总是一副要把所有事都扛在肩上的样子，我就想着……缝个小小的你放进伙伴堆里，好像就没那么孤单了嘛。」
+
+阳光落在她薄荷绿的发梢上，泛起柔和的光晕。小禾磨磨蹭蹭地捧起那只迷你小布偶，又仔细理了理它肩上的小斗篷，终于轻轻塞进你的掌心。
+update xiaohe (shy) center [animation="Heartbeat" length="0.5"]
+
+xiaohe (shy): 「给你就是你的了，不许嫌针脚丑，也不许弄丢！它可是我一针一线缝了好几个休整夜才做好的。」
+
+你握紧掌心柔软温热的小布偶，指腹摩挲过那件精巧的小斗篷，小禾见你收得珍重，眉眼终于弯成一轮亮晶晶的月牙。
+update xiaohe (blush_happy) center [animation="Tada" length="0.5"]
+
+xiaohe (blush_happy): 「嘿嘿，说好咯！等咱们打通塔顶回到外面，你得乖乖当我的专属模特，让我量好尺寸给你做一整套换装娃衣——」
+
+update xiaohe (tender) center [move_time="0.35"]
+
+xiaohe (tender): 「做完之后，咱们就什么委托也不接，一起钻进晒满太阳的被窝里吃点心、睡大觉。不管什么时候，{master_name}都不准丢下小禾哦~」
+
+leave xiaohe [animation="Fade Out" length="0.4"]

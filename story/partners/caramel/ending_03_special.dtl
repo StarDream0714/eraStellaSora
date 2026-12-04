@@ -1,0 +1,41 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_city_sunset" fade="0.6"]
+
+漫天流金般的暮霞铺满整座城市的天际，高楼与街巷的剪影浸在炽烈温柔的夕阳里，仿佛连天地都在为一场从未中断的奇迹齐声喝彩。
+身后星塔出口的电梯门缓缓发出合拢的轻响，就在门扉闭合前的最后一刻，焦糖轻盈地率先跨出一步，回身朝仍站在光影里的你大方伸出手。
+join caramel (excited) center [animation="Fade In Up" length="0.4" wait="true"]
+
+晚风卷起她金色的长发与紫黑披风的衣角，长耳朵高高竖起，红眸里跳动着比落日还要耀眼的骄傲光芒。
+caramel (excited): 「快抓紧，制作人！再磨蹭一秒，咱们首轮零败绩、一镜到底全曲通关的传说就要被门夹断啦！」
+
+你笑着握住她的手借力跨出电梯门，身后的金属门在晚风中彻底闭合，将二十层惊心动魄的星骸与绝境尽数锁成了闪闪发光的勋章。
+update caramel (smug) center [move_time="0.35"]
+
+焦糖得意洋洋地拍了拍肩上的「米达丝」，又用靴尖轻轻点了一下脚边的恶魔音响，鼻尖都快翘到天上去。
+caramel (smug): 「哼哼，听见了吗？从第一层开嗓到二十层落幕，一次失误都没有、一个音都没弹错——这才是完美无瑕的星轨演出！」
+
+update caramel (laugh) center [animation="Bounce" length="0.4"]
+
+caramel (laugh): 「果然只有我和 {master_name} 联手，才能把整座星塔当成自家排练室一口气打穿嘛！」
+
+得意了不过三秒，她却忽然鼓起脸颊，长耳朵微微一垂，拉着你的袖子轻轻晃了晃，语气里添了几分理直气壮的小抱怨。
+update caramel (pout) left [move_time="0.35"]
+
+caramel (pout): 「不过话又说回来……因为打得太顺、跑得太快，我一路上光顾着敲星骸，连口袋里的焦糖润喉糖都没腾出空好好吃两颗！」
+
+update caramel (talk) center [move_time="0.35"]
+
+caramel (talk): 「还有曲谱本里那首写给你的新歌，副歌也还差最后几句词没填完呢！这笔账，制作人可得负责到底。」
+
+maou (smile): 「行，你想怎么补课，我都奉陪。」
+
+夕阳的碎金落在她微微发烫的侧脸上，焦糖的耳尖瞬间透出一抹藏不住的绯红，却依然故作酷炫地扣紧你的手指，把你的手往自己怀边拽了拽。
+update caramel (shy) right [move_time="0.35"]
+
+caramel (shy): 「这、这可是你亲口答应的，不许反悔哦！出去以后，吃甜点要你陪，写新歌要你陪，以后每一条街道、每一场舞台都得全程陪我把课补完！」
+
+update caramel (blush_happy) center [animation="Tada" length="0.5"]
+
+caramel (blush_happy): 「毕竟我们的星轨可是一次都没坠落过呀——从今往后，也要一直这样并肩闪耀下去，{master_name}！」
+
+黄昏的晚风掠过并肩远去的两人，米达丝的琴弦在风里轻轻一震，仿佛正为永不落幕的下一乐章奏响前奏。
+leave caramel [animation="Fade Out" length="0.4"]

@@ -58,14 +58,14 @@ func _build() -> void:
 	root.add_theme_constant_override("separation", 8)
 	margins.add_child(root)
 
-	# ── Main 2-column split: Left = Laru + BattleLog | Right = Full Enemy Intel Panel ──
+	# ── Main 2-column split: Left = Partner + BattleLog | Right = Full Enemy Intel Panel ──
 	var split: HBoxContainer = HBoxContainer.new()
 	split.name = "BattleSplit"
 	split.add_theme_constant_override("separation", 12)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(split)
 
-	# LEFT COLUMN (~52%): Laru Card on top + Battle Log underneath
+	# LEFT COLUMN (~52%): Partner Card on top + Battle Log underneath
 	var left_col: VBoxContainer = VBoxContainer.new()
 	left_col.name = "LeftColumn"
 	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -88,7 +88,15 @@ func _build() -> void:
 	var ph: HBoxContainer = HBoxContainer.new()
 	ph.add_theme_constant_override("separation", 10)
 	pv.add_child(ph)
-	ph.add_child(_make_portrait_frame(Vector2(102, 110), "laru", "菈露", "搭档"))
+	var pid: String = c.current_partner_id()
+	var pname: String = c.current_partner_name()
+	var partner: Dictionary = c.data.partner_by_id(pid)
+	var archetypes: Array = partner.get("archetypes", []) as Array
+	var archetype_name: String = ""
+	if not archetypes.is_empty() and archetypes[0] is Dictionary:
+		archetype_name = str((archetypes[0] as Dictionary).get("name", ""))
+	var player_elem: String = c.data.partner_element(pid)
+	ph.add_child(_make_portrait_frame(Vector2(102, 110), pid, pname, "搭档"))
 
 	var pvv: VBoxContainer = VBoxContainer.new()
 	pvv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -99,11 +107,13 @@ func _build() -> void:
 	pname_row.add_theme_constant_override("separation", 6)
 	pvv.add_child(pname_row)
 	var pn: Label = Label.new()
-	pn.text = "菈露"
+	pn.text = pname
 	pn.add_theme_color_override("font_color", UITheme.GOLD)
 	pn.add_theme_font_size_override("font_size", 19)
 	pname_row.add_child(pn)
-	pname_row.add_child(UIIcons.make_pill("雷霆枪舞", "flash", UITheme.GOLD_SOFT, UITheme.GOLD))
+	pname_row.add_child(UIIcons.make_element_pill(player_elem, false))
+	if archetype_name != "":
+		pname_row.add_child(UIIcons.make_pill(archetype_name, "flash", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.25), "搭档流派：%s" % archetype_name))
 
 	player_bar = preload("res://src/scenes/components/stat_bar.tscn").instantiate()
 	pvv.add_child(player_bar)
@@ -191,6 +201,8 @@ func _build() -> void:
 	enemy_badges_row.add_theme_constant_override("separation", 5)
 	en_row.add_child(enemy_badges_row)
 
+	evv.add_child(UIIcons.make_weakness_row(c.data.enemy_weaknesses(int(c.enemy().get("id", 0))), player_elem, true))
+
 	enemy_bar = preload("res://src/scenes/components/stat_bar.tscn").instantiate()
 	evv.add_child(enemy_bar)
 
@@ -272,7 +284,7 @@ func _build() -> void:
 func _build_cmd_points_card() -> PanelContainer:
 	var p: PanelContainer = PanelContainer.new()
 	p.name = "CmdPointsCard"
-	p.custom_minimum_size = Vector2(120, 64)
+	p.custom_minimum_size = Vector2(190, 64)
 	var v: VBoxContainer = VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 1)
@@ -295,14 +307,27 @@ func _build_cmd_points_card() -> PanelContainer:
 	cmd_points_value.add_theme_font_size_override("font_size", 26)
 	cmd_points_value.add_theme_color_override("font_color", UITheme.GOLD)
 	val_row.add_child(cmd_points_value)
+	# 属性协同紧凑徽标（悬停查看完整协同效果）。
+	var elem := c.data.partner_element(c.current_partner_id())
+	var es := ElementSystem.spec(elem)
+	var sfg: Color = es["fg"]
+	var synergy := Label.new()
+	synergy.text = "%s协同：%s" % [str(es["name"]), str(es["cmd_short"])]
+	synergy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	synergy.add_theme_font_size_override("font_size", 11)
+	synergy.add_theme_color_override("font_color", sfg)
+	synergy.mouse_filter = Control.MOUSE_FILTER_STOP
+	synergy.tooltip_text = "魔王指令属性协同（%s）：\n%s" % [str(es["name"]), str(es["cmd_desc"])]
+	v.add_child(synergy)
 	return p
 
 func _build_command_button(title: String, sub: String, tip: String, icon_name: String, accent: Color, cmd_id: int) -> Button:
 	var b: Button = Button.new()
 	b.text = ""
-	# Batch 2: no delayed hover tooltips on Maou Command buttons;
-	# the concise inline subtitle already carries the same information.
-	b.tooltip_text = ""
+	# 悬停展示：基础效果 + 当前搭档属性协同完整效果。
+	var elem := c.data.partner_element(c.current_partner_id())
+	var es := ElementSystem.spec(elem)
+	b.tooltip_text = "基础效果：%s\n属性协同（%s）：%s" % [tip, str(es["name"]), str(es["cmd_desc"])]
 	b.custom_minimum_size = Vector2(215, 64)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.theme_type_variation = "PrimaryButton"
@@ -511,32 +536,15 @@ func refresh() -> void:
 		var t: String = str(ev.type)
 		var col: String = "#1A2B46"
 		var bold: bool = false
-		if t == "FIELD_DAMAGE":
-			col = "#6C5CE7"
-			bold = true
-		elif t == "POTENTIAL_EFFECT":
-			col = "#149459"
-		elif t == "CHIP_EFFECT":
-			col = "#149459"
-		elif t == "BUFF_EFFECT":
-			col = "#1E6CE0"
-		elif txt.contains("攻击指令生效"):
-			col = "#B86B00"
-			bold = true
-		elif txt.contains("闪避指令生效"):
-			col = "#149459"
-		elif txt.contains("护盾完全吸收"):
-			col = "#1E6CE0"
-		elif t.contains("TURN"):
+		var support_event: bool = t in ["ELEMENT_MATCH", "ELEMENT_BREAK", "ELEMENT_SYNERGY", "FIELD_DAMAGE", "POTENTIAL_EFFECT", "CHIP_EFFECT", "BUFF_EFFECT"]
+		if t.contains("TURN"):
 			col = "#68809E"
-		elif t.contains("RESPONSE"):
-			col = "#9A5A00"
-		elif t.contains("DAMAGE") or t.contains("DEFEAT"):
-			col = "#D63646"
-		elif t.contains("COMMAND"):
+		elif support_event or t.contains("COMMAND") or t.contains("RESPONSE") or t.contains("DODGE") or txt.contains("攻击指令生效") or txt.contains("闪避指令生效") or txt.contains("护盾完全吸收"):
 			col = "#1E6CE0"
-		elif t.contains("DODGE"):
-			col = "#149459"
+			bold = t in ["ELEMENT_MATCH", "ELEMENT_BREAK", "FIELD_DAMAGE"] or txt.contains("攻击指令生效") or txt.contains("闪避指令生效")
+		elif t.contains("DAMAGE") or t.contains("DEFEAT") or t == "BURN_TICK":
+			col = "#C92A3E"
+			bold = t.contains("DEFEAT") or t == "BURN_TICK"
 		var shown: String = "[b]%s[/b]" % txt if bold else txt
 		logbox.append_text("[color=%s]%s[/color]\n" % [col, shown])
 
@@ -568,12 +576,71 @@ func _refresh_player_status(s: BattleState) -> void:
 	if s.attack_cmd_ready:
 		any_status = true
 		player_status_row.add_child(UIIcons.make_pill("攻击指令", "sword-cross", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】下一次我方攻击技能最终伤害 +60％（消耗后解除）。"))
+	var pid: String = s.partner_id if s.partner_id != "" else c.current_partner_id()
 	if s.field_turns > 0:
 		any_status = true
-		player_status_row.add_child(UIIcons.make_pill("雷域 %d回合" % s.field_turns, "lightning-bolt", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【增益】雷域展开中（剩余 %d 回合）：每回合末对敌方造成攻击力 150％ 的追加伤害。" % s.field_turns))
-	if s.flash_stacks > 0:
+		var field_label: String = "领域 %d回合" % s.field_turns
+		var field_tip: String = "【增益】领域展开中（剩余 %d 回合）。" % s.field_turns
+		match pid:
+			"laru":
+				field_label = "雷域 %d回合" % s.field_turns
+				field_tip = "【增益】雷域展开中（剩余 %d 回合）：每回合末对敌方造成攻击力 150％ 的追加伤害。" % s.field_turns
+			"caramel":
+				field_label = "恶魔音响 %d回合" % s.field_turns
+				field_tip = "【增益】恶魔音响架设中（剩余 %d 回合）：期间攻击触发 55％ 音波追击并叠加律动节拍。" % s.field_turns
+			"chitose":
+				field_label = "镜影分身 %d回合" % s.field_turns
+				field_tip = "【增益】镜影分身展开中（剩余 %d 回合）：每次攻击追加 75％ 攻击力的镜影斩击。" % s.field_turns
+			"natsuka":
+				field_label = "花海领域 %d回合" % s.field_turns
+				field_tip = "【增益】花海领域展开中（剩余 %d 回合）：每回合末对敌方造成持续花海伤害。" % s.field_turns
+			"xiaohe":
+				field_label = "企鹅玩偶 %d回合" % s.field_turns
+				field_tip = "【增益】延时企鹅玩偶部署中（剩余 %d 回合）：倒计时归零、再次施放主技或释放绝招时引爆，造成高额伤害、削韧并施加易伤。" % s.field_turns
+		player_status_row.add_child(UIIcons.make_pill(field_label, "lightning-bolt", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), field_tip))
+
+	if s.flash_stacks > 0 and pid != "xiaohe":
 		any_status = true
-		player_status_row.add_child(UIIcons.make_pill("闪点 ×%d" % s.flash_stacks, "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】闪点（%d/5 层）：每层提供暴击率 +5％、暴伤 +15％；释放绝招时清空并每层附加 +90％ 倍率。" % s.flash_stacks))
+		var stack_label: String = "印记 ×%d" % s.flash_stacks
+		var stack_tip: String = "【增益】印记堆叠中（%d 层）。" % s.flash_stacks
+		match pid:
+			"laru":
+				stack_label = "闪点 ×%d" % s.flash_stacks
+				stack_tip = "【增益】闪点（%d/5 层）：每层提供暴击率 +5％、暴伤 +15％；释放绝招时清空并每层附加 +90％ 倍率。" % s.flash_stacks
+			"caramel":
+				stack_label = "律动节拍 ×%d" % s.flash_stacks
+				stack_tip = "【增益】律动节拍（%d 层）：每层使我方攻击力 +4％，并在绝招爆发时按层数追加爆发伤害。" % s.flash_stacks
+			"chitose":
+				stack_label = "水刃势 ×%d" % s.flash_stacks
+				stack_tip = "【增益】水刃势（%d 层）：叠满后【泷闪】进化为【强化泷闪】，倍率提升并无视防御削韧。" % s.flash_stacks
+			"natsuka":
+				stack_label = "风吟 ×%d" % s.flash_stacks
+				stack_tip = "【增益】风吟（%d 层）：顺风蓄势，为风怒与青岚龙卷提供额外倍率。" % s.flash_stacks
+		player_status_row.add_child(UIIcons.make_pill(stack_label, "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), stack_tip))
+
+	if pid == "xiaohe":
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("心花弩匣 %d/6" % s.flash_stacks, "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】心花弩匣当前弹药 %d/6：普攻消耗弹药并强化箭矢，耗尽后需要重新装填。" % s.flash_stacks))
+		if s.empowered_basic_hits > 0:
+			player_status_row.add_child(UIIcons.make_pill("强化弩箭 ×%d" % s.empowered_basic_hits, "flash", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】强化弩箭剩余 %d 次：下一次普通攻击附带额外倍率与削韧。" % s.empowered_basic_hits))
+		if s.player_atk_buff_turns > 0:
+			player_status_row.add_child(UIIcons.make_pill("零食增攻 +%d％(%d回合)" % [s.player_atk_buff_pct, s.player_atk_buff_turns], "sword-cross", Color("#FFF0E8"), Color("#C25A12"), Color(0.88, 0.42, 0.18, 0.32), "【增益】零食投喂：我方攻击力 +%d％（剩余 %d 回合）。" % [s.player_atk_buff_pct, s.player_atk_buff_turns]))
+
+	if pid == "caramel" and s.next_ult_bonus_pct > 0:
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("聚光绝招 +%d％" % s.next_ult_bonus_pct, "star-four-points", Color("#F5EBFF"), Color("#7C3AED"), Color(0.49, 0.23, 0.93, 0.30), "【增益】聚光舞台：下一次绝招最终伤害 +%d％。" % s.next_ult_bonus_pct))
+
+	if pid == "chitose" and s.player_atk_buff_turns > 0:
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("织浪增攻 +%d％(%d回合)" % [s.player_atk_buff_pct, s.player_atk_buff_turns], "sword-cross", Color("#E0F2FE"), Color("#0284C7"), Color(0.01, 0.52, 0.78, 0.30), "【增益】织浪成衣：我方攻击力 +%d％（剩余 %d 回合）。" % [s.player_atk_buff_pct, s.player_atk_buff_turns]))
+
+	if pid == "natsuka":
+		if s.tornado_turns > 0:
+			any_status = true
+			player_status_row.add_child(UIIcons.make_pill("青岚龙卷 %d回合" % s.tornado_turns, "lightning-bolt", Color("#E6F7F7"), Color("#0E7490"), Color(0.05, 0.45, 0.56, 0.30), "【增益】青岚龙卷持续中（剩余 %d 回合）：每回合末对敌方造成风属性持续伤害。" % s.tornado_turns))
+		if s.wind_fury_turns > 0:
+			any_status = true
+			player_status_row.add_child(UIIcons.make_pill("风怒 %d回合" % s.wind_fury_turns, "flash", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】风怒（剩余 %d 回合）：最终伤害 +30％、速度 +4，每回合初额外回复 15 能量。" % s.wind_fury_turns))
 	if s.player_reflect_turns > 0:
 		any_status = true
 		player_status_row.add_child(UIIcons.make_pill("反伤 %d回合" % s.player_reflect_turns, "auto-fix", Color("#F0EBFF"), Color("#6C5CE7"), Color(0.42, 0.36, 0.91, 0.30), "【增益】铁壁反击（剩余 %d 回合）：受击时反弹受击前伤害的 %d％。" % [s.player_reflect_turns, maxi(40, s.player_reflect_pct)]))
@@ -593,10 +660,14 @@ func _refresh_player_status(s: BattleState) -> void:
 			player_status_row.add_child(UIIcons.make_pill("处方减伤 -%d％" % mods.temp_dmg_reduce, "heart-pulse", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【增益】营火处方效果：本场战斗受到的最终伤害 -%d％。" % mods.temp_dmg_reduce))
 		if mods.memory_bonus() > 0:
 			any_status = true
-			player_status_row.add_child(UIIcons.make_pill("记忆解析 +%d％" % mods.memory_bonus(), "book-open-variant", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【增益】白色房间记忆加成（已解析 %d 条规则）：终伤 +%d％、受伤 -%d％。" % [mods.memory_seen, mods.memory_bonus(), mods.memory_reduce()]))
+			player_status_row.add_child(UIIcons.make_pill("记忆馈赠 +%d％" % mods.memory_bonus(), "book-open-variant", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【增益】白色房间记忆馈赠（已解析 %d 条规则）：终伤 +%d％、受伤 -%d％。" % [mods.memory_seen, mods.memory_bonus(), mods.memory_reduce()]))
 		if s.skill_damage_bonus > 0:
 			any_status = true
-			player_status_row.add_child(UIIcons.make_pill("引雷增伤 +%d％" % s.skill_damage_bonus, "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】引雷点刺：下一次主动或[响应]攻击最终伤害 +%d％。" % s.skill_damage_bonus))
+			var bonus_label: String = ("引雷增伤 +%d％" if pid == "laru" else "下击增伤 +%d％") % s.skill_damage_bonus
+			var bonus_tip: String = "【增益】引雷点刺：下一次主动或[响应]攻击最终伤害 +%d％。" % s.skill_damage_bonus
+			if pid != "laru":
+				bonus_tip = "【增益】下一次主动攻击最终伤害 +%d％。" % s.skill_damage_bonus
+			player_status_row.add_child(UIIcons.make_pill(bonus_label, "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), bonus_tip))
 		if mods.seize_ready:
 			any_status = true
 			player_status_row.add_child(UIIcons.make_pill("抓住时机", "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】成功响应触发：下一次攻击必定暴击且暴伤 +%d％。" % (mods.lv(17) * 20)))
@@ -609,6 +680,29 @@ func _refresh_player_status(s: BattleState) -> void:
 		if mods.has(26):
 			any_status = true
 			player_status_row.add_child(UIIcons.make_pill("猩红契约", "heart-pulse", Color("#FFF0F3"), UITheme.RED, Color(0.84, 0.21, 0.27, 0.30), "【增益】珀尔娜的猩红契约：全攻击终伤 +35％，每回合初扣 5％ 当前HP并回 15 能量。"))
+
+	# 批次 B：六属性破韧共鸣 / 魔王指令协同 通用增益徽章。
+	if s.player_def_buff_turns > 0:
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("岩垒增防 +%d％(%d回合)" % [s.player_def_buff_pct, s.player_def_buff_turns], "shield", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【增益】岩垒回响：我方防御力 +%d％（剩余 %d 回合）。" % [s.player_def_buff_pct, s.player_def_buff_turns]))
+	if s.player_spd_buff_turns > 0:
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("迅风 速+%d(%d回合)" % [s.player_spd_buff_val, s.player_spd_buff_turns], "flash", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】疾风迅捷：我方速度 +%d（剩余 %d 回合）。" % [s.player_spd_buff_val, s.player_spd_buff_turns]))
+	if s.player_atk_buff_turns > 0 and pid != "xiaohe" and pid != "chitose":
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("攻击增益 +%d％(%d回合)" % [s.player_atk_buff_pct, s.player_atk_buff_turns], "sword-cross", Color("#FFF0E8"), Color("#C25A12"), Color(0.88, 0.42, 0.18, 0.32), "【增益】我方攻击力 +%d％（剩余 %d 回合）。" % [s.player_atk_buff_pct, s.player_atk_buff_turns]))
+	if s.element_dmg_buff_turns > 0:
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("属性增伤 +%d％(%d回合)" % [s.element_dmg_buff_pct, s.element_dmg_buff_turns], "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】属性增伤：我方最终伤害 +%d％（剩余 %d 回合）。" % [s.element_dmg_buff_pct, s.element_dmg_buff_turns]))
+	if s.next_attack_crit_bonus > 0:
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("下击暴击 +%d％" % s.next_attack_crit_bonus, "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】下一次攻击暴击率 +%d％（魔王指令协同 · 耀光）。" % s.next_attack_crit_bonus))
+	if s.next_attack_bonus_dmg_pct > 0:
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("下击终伤 +%d％" % s.next_attack_bonus_dmg_pct, "sword-cross", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】下一次攻击最终伤害 +%d％（魔王指令协同）。" % s.next_attack_bonus_dmg_pct))
+	if s.next_attack_extra_toughness > 0:
+		any_status = true
+		player_status_row.add_child(UIIcons.make_pill("下击削韧 +%d" % s.next_attack_extra_toughness, "lightning-bolt", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】下一次攻击额外削韧 +%d（魔王指令协同 · 岩垒）。" % s.next_attack_extra_toughness))
 
 	# Player DEBUFFs
 	if s.self_taken_up_turn > 0:
@@ -633,6 +727,8 @@ func _refresh_player_cds(s: BattleState) -> void:
 	lead.add_theme_color_override("font_color", UITheme.MUTED)
 	player_cd_row.add_child(lead)
 
+	var pid: String = s.partner_id if s.partner_id != "" else c.current_partner_id()
+	var partner_skills: Array = c.data.skills_for_partner(pid)
 	var ids: Array[int] = [1, 2, 3]
 	var extras: Array = []
 	if not s.extra_skill_ids.is_empty():
@@ -646,14 +742,14 @@ func _refresh_player_cds(s: BattleState) -> void:
 
 	for sid in ids:
 		var sk: Dictionary = {}
-		for row in c.data.skills():
+		for row in partner_skills:
 			if row is Dictionary and int((row as Dictionary).get("id", -1)) == sid:
 				sk = row as Dictionary
 				break
 		var cd_rem: int = int(s.player_cd.get(sid, s.player_cd.get(str(sid), 0)))
 		var base_cd: int = int(sk.get("cd", 0))
-		var sname: String = str(sk.get("name", GambitFormatter.skill_name(c.data, sid)))
-		var slabel: String = GambitFormatter.skill_label(c.data, sid)
+		var sname: String = str(sk.get("name", GambitFormatter.skill_name(c.data, sid, pid)))
+		var slabel: String = GambitFormatter.skill_label(c.data, sid, pid)
 		var sdesc: String = str(sk.get("desc", "")).replace("%", "％")
 		var tip: String = ""
 		if cd_rem <= 0:
@@ -667,6 +763,7 @@ func _refresh_player_cds(s: BattleState) -> void:
 
 func _refresh_enemy_panel(s: BattleState, animate: bool) -> void:
 	var enemy_data: Dictionary = c.enemy()
+	var pid: String = s.partner_id if s.partner_id != "" else c.current_partner_id()
 	if enemy_bar:
 		enemy_bar.setup("敌方HP", s.enemy_hp, s.enemy_max_hp, "EnemyHpBar", false, animate, true, true)
 	if tough_bar:
@@ -695,9 +792,16 @@ func _refresh_enemy_panel(s: BattleState, animate: bool) -> void:
 	if s.staggered:
 		any_enemy_status = true
 		enemy_stats_row.add_child(UIIcons.make_pill("失衡", "flash", UITheme.RED_SOFT, UITheme.RED, Color(0.84, 0.21, 0.27, 0.32), "【减益】韧性已击破：敌方陷入失衡，跳过本回合行动且受到的所有伤害 +50％。"))
+	if s.enemy_vuln_turns > 0:
+		any_enemy_status = true
+		enemy_stats_row.add_child(UIIcons.make_pill("易伤 +%d％(%d回合)" % [s.enemy_vuln_pct, s.enemy_vuln_turns], "alert-circle", UITheme.RED_SOFT, UITheme.RED, Color(0.84, 0.21, 0.27, 0.32), "【减益】易伤：受到全部伤害提升 %d％（剩余 %d 回合）。" % [s.enemy_vuln_pct, s.enemy_vuln_turns]))
+	if s.enemy_soak_turns > 0:
+		any_enemy_status = true
+		enemy_stats_row.add_child(UIIcons.make_pill("水浸 %d回合" % s.enemy_soak_turns, "water", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【减益】水浸（剩余 %d 回合）：受到伤害 +15％、受到削韧 +40％。" % s.enemy_soak_turns))
 	if s.enemy_next_attack_reduce > 0:
 		any_enemy_status = true
-		enemy_stats_row.add_child(UIIcons.make_pill("虚弱 -%d％" % s.enemy_next_attack_reduce, "arrow-down-bold", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【减益】雷幕护壁压制：敌方下一次攻击最终伤害降低 %d％。" % s.enemy_next_attack_reduce))
+		var weaken_tip: String = "【减益】%s：敌方下一次攻击最终伤害降低 %d％。" % [("风向观测减伤" if pid == "natsuka" else ("雷幕护壁减伤" if pid == "laru" else "敌攻压制")), s.enemy_next_attack_reduce]
+		enemy_stats_row.add_child(UIIcons.make_pill("虚弱 -%d％" % s.enemy_next_attack_reduce, "arrow-down-bold", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), weaken_tip))
 	if s.enemy_atk_buff_turns > 0:
 		any_enemy_status = true
 		enemy_stats_row.add_child(UIIcons.make_pill("增攻 +%d％(%d回合)" % [s.enemy_atk_buff_pct, s.enemy_atk_buff_turns], "sword-cross", Color("#FFF0E8"), Color("#C25A12"), Color(0.88, 0.42, 0.18, 0.32), "【增益】敌方攻击力提升 +%d％（剩余 %d 回合）。可被净空驱散或净蚀突刺驱散。" % [s.enemy_atk_buff_pct, s.enemy_atk_buff_turns]))
@@ -713,6 +817,12 @@ func _refresh_enemy_panel(s: BattleState, animate: bool) -> void:
 	if c.battle != null and c.battle.modifiers != null and c.battle.modifiers.employee_ult_id == 4:
 		any_enemy_status = true
 		enemy_stats_row.add_child(UIIcons.make_pill("全知降攻 -15％", "eye", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【减益】维嘉尔【全知镜域】生效：敌方攻击力降低 15％。"))
+	if s.enemy_burn_turns > 0:
+		any_enemy_status = true
+		enemy_stats_row.add_child(UIIcons.make_pill("灼烧 %d回合" % s.enemy_burn_turns, "fire", Color("#FFF0E6"), Color("#C45100"), Color(0.85, 0.38, 0.05, 0.32), "【减益】灼烧（剩余 %d 回合）：每回合末造成 %d 点火焰伤害。" % [s.enemy_burn_turns, s.enemy_burn_dmg]))
+	if s.enemy_def_reduce_turns > 0:
+		any_enemy_status = true
+		enemy_stats_row.add_child(UIIcons.make_pill("破防 -%d％(%d回合)" % [s.enemy_def_reduce_pct, s.enemy_def_reduce_turns], "arrow-down-bold", UITheme.RED_SOFT, UITheme.RED, Color(0.84, 0.21, 0.27, 0.32), "【减益】破防：敌方防御力降低 %d％（剩余 %d 回合）。" % [s.enemy_def_reduce_pct, s.enemy_def_reduce_turns]))
 	if not any_enemy_status:
 		enemy_stats_row.add_child(UIIcons.make_pill("无状态", "star-four-points", UITheme.SUB, UITheme.MUTED, Color(0.18, 0.48, 0.94, 0.18), "敌方当前无生效中的增益或减益效果。"))
 
@@ -809,6 +919,8 @@ func _enemy_status(s: BattleState) -> String:
 
 func _status_list(s: BattleState) -> Array[String]:
 	var a: Array[String] = []
+	var pid: String = s.partner_id if s.partner_id != "" else c.current_partner_id()
+	var mech: Dictionary = c.data.partner_by_id(pid).get("mechanic", {}) as Dictionary
 	if s.guard_active:
 		a.append("防御指令(减伤50％)")
 	if s.dodge_ready:
@@ -816,9 +928,9 @@ func _status_list(s: BattleState) -> Array[String]:
 	if s.attack_cmd_ready:
 		a.append("攻击指令(+60％)")
 	if s.field_turns > 0:
-		a.append("雷域")
+		a.append(str(mech.get("field_name", "领域")))
 	if s.flash_stacks > 0:
-		a.append("闪点%d" % s.flash_stacks)
+		a.append("%s%d" % [str(mech.get("stack_name", "印记")), s.flash_stacks])
 	if s.player_reflect_turns > 0:
 		a.append("反伤")
 	return a

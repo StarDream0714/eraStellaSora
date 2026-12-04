@@ -1,0 +1,28 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_rain_pavilion" fade="0.6"]
+
+细雨渐歇，亭外浮起一层薄雾，檐水沿着石角一滴一滴落下，衬得周遭格外安静。
+千都世难得放下了平日正襟危坐的疏离，轻轻拂净身侧石凳，偏首朝你示意。
+join chitose (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+chitose (soft): 「雨声已缓，主公若不嫌弃，可愿坐到妾身身旁？」
+
+你在她身侧坐下，茶烟在两人之间缓缓升起，她指尖在袖口微顿片刻，终于取出一册边角摩挲得温润的素净小折帖。
+你接过展开，只见宣纸上墨迹清劲，记满她曾独行经过的溪桥、茶肆、雨檐与落樱之景，每一处皆寥寥数笔，静得像一幅水墨。
+update chitose (normal) center [move_time="0.35"]
+
+chitose (normal): 「过往妾身总以为，作为一把刀，此生不过孤身行过这些山水，记下便罢了。」
+
+你指尖翻至末页，却见几行墨色犹新的小字落在留白处，比前文略显迟疑，却一笔一划格外认真——「待归去之日，愿与主公{master_name}同游，共听一檐细雨，再食温茶饭团」。
+察觉你的视线停在末页，千都世耳根骤然泛红，慌忙伸手想将折帖合起，指尖却在触到你手背时倏然停住。
+update chitose (flustered) center [animation="Shake X" length="0.35"]
+
+chitose (flustered): 「主、主公！方才那一页……不过是妾身一时失神所记，万望您莫要见笑……」
+
+maou (happy): 「我怎么会笑？这些地方，我也想和千都世一起走完。」
+
+千都世怔了怔，垂下长睫轻叹一声，眼底羞赧渐渐沉淀成一抹从未示人的清澈柔软。
+update chitose (blush_happy) center [animation="Tada" length="0.5"]
+
+chitose (blush_happy): 「……承蒙主公不弃。既是如此，待妾身为您斩开塔顶归途，出塔之后，还请务必与妾身同行。」
+
+leave chitose [animation="Fade Out" length="0.4"]

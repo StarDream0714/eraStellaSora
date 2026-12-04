@@ -2,12 +2,12 @@
   {
     "id": 1,
     "name": "刀与斧的铮鸣",
-    "short_desc": "释后回能+10",
-    "full_desc": "本条规则技能释放后回复10能量",
+    "short_desc": "释后回能+15",
+    "full_desc": "本条规则技能释放后回复15能量",
     "max_own": 3,
     "is_bond_exclusive": false,
     "effect": {
-      "energy_gain_after_release": 10
+      "energy_gain_after_release": 15
     }
   },
   {
@@ -36,12 +36,12 @@
   {
     "id": 4,
     "name": "午后间隙",
-    "short_desc": "无视20％防御",
-    "full_desc": "本次攻击无视20％防御",
+    "short_desc": "无视25％防御",
+    "full_desc": "本次攻击无视25％防御",
     "max_own": 3,
     "is_bond_exclusive": false,
     "effect": {
-      "pierce_pct": 20
+      "pierce_pct": 25
     }
   },
   {
@@ -79,9 +79,92 @@
     "max_own": 3,
     "is_bond_exclusive": false,
     "effect": {
-      "shield_per_hit_pct_max_hp": 5,
-      "final_amp_pct": 35,
-      "requires_conditional_rule": true
+      "shield_per_hit_pct_max_hp": 5
+    }
+  },
+  {
+    "id": 8,
+    "name": "闪光之时",
+    "short_desc": "削韧+40％破韧回能",
+    "full_desc": "本次攻击削韧+40％；若触发敌方失衡额外回复20能量",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "toughness_amp_pct": 40,
+      "energy_on_stagger_break": 20
+    }
+  },
+  {
+    "id": 9,
+    "name": "一发破的",
+    "short_desc": "暴击+30％暴伤+35％",
+    "full_desc": "本次攻击暴击率+30％、暴击伤害+35％",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "crit_rate_add_pct": 30,
+      "crit_dmg_add_pct": 35
+    }
+  },
+  {
+    "id": 10,
+    "name": "勇气之拳",
+    "short_desc": "失衡/弱点终伤+35％",
+    "full_desc": "目标处于失衡状态或弱点匹配我方属性时，本次最终伤害+35％",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "stagger_or_weakness_final_amp_pct": 35
+    }
+  },
+  {
+    "id": 11,
+    "name": "信笺乘风而去",
+    "short_desc": "最长冷却技能CD-1",
+    "full_desc": "本条规则释放后，除本技能外当前剩余冷却最长的技能CD-1",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "reduce_longest_cd": 1,
+      "exclude_self": true
+    }
+  },
+  {
+    "id": 12,
+    "name": "潋滟故池水",
+    "short_desc": "施加15％易伤与破防",
+    "full_desc": "命中后对敌方施加2回合15％易伤，并降低敌方15％防御（2回合）",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "apply_vuln_pct": 15,
+      "apply_vuln_turns": 2,
+      "def_reduce_pct": 15,
+      "def_reduce_turns": 2
+    }
+  },
+  {
+    "id": 13,
+    "name": "午夜，堕天使",
+    "short_desc": "异常增伤+30％吸血",
+    "full_desc": "若敌方持有易伤/水浸/灼烧/破防等减益，本次最终伤害+30％并回复4％最大HP",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "status_final_amp_pct": 30,
+      "status_heal_pct_max_hp": 4
+    }
+  },
+  {
+    "id": 14,
+    "name": "紧急救援",
+    "short_desc": "响应/低血终效+35％盾",
+    "full_desc": "本条为[响应]规则或自身HP低于60％时，最终效果+35％并获12％最大HP护盾",
+    "max_own": 3,
+    "is_bond_exclusive": false,
+    "effect": {
+      "response_or_low_hp_final_amp_pct": 35,
+      "response_or_low_hp_shield_pct_max_hp": 12
     }
   }
 ]

@@ -1,0 +1,124 @@
+{
+"@path": "res://addons/dialogic/Resources/character.gd",
+"@subpath": NodePath(""),
+&"_translation_id": "",
+&"color": Color(0.56, 0.27, 0.68, 1),
+&"custom_info": {},
+&"default_portrait": "normal",
+&"description": "",
+&"display_name": "焦糖",
+&"mirror": false,
+&"nicknames": [],
+&"offset": Vector2(0, 14),
+&"portraits": {
+"normal": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/normal.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"closed_eyes": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/closed_eyes.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"happy": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/happy.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"talk": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/talk.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"laugh": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/laugh.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"serious": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/serious.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"soft": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/soft.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"blush_happy": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/blush_happy.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"excited": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/excited.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"smug": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/smug.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"wink": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/wink.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"flustered": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/flustered.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"shock": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/shock.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"worried": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/worried.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"tender": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/tender.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"pout": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/pout.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"angry": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/angry.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"shy": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/caramel/shy.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+}
+},
+&"scale": 0.95
+}

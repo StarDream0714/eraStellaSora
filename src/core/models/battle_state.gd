@@ -3,6 +3,7 @@ extends RefCounted
 
 var turn: int = 1
 var phase: String = "AWAITING_COMMAND"
+var partner_id: String = "laru"
 var player_name: String = "菈露"
 var player_hp: int = 500
 var player_max_hp: int = 500
@@ -77,6 +78,39 @@ var first_response_done: bool = false
 var employee_ult_id: int = -1
 var post_battle_heal_pct: int = 0
 var battle_end_payload: Dictionary = {}
+
+var enemy_vuln_pct: int = 0
+var enemy_vuln_turns: int = 0
+var enemy_soak_turns: int = 0
+var player_atk_buff_pct: int = 0
+var player_atk_buff_turns: int = 0
+
+# —— 六属性 / 破韧共鸣 / 秘纹扩展（批次 B 新增，向后兼容）——
+var player_element: String = "光"
+var enemy_weaknesses: Array[String] = []
+var enemy_burn_turns: int = 0
+var enemy_burn_dmg: int = 0
+var enemy_def_reduce_turns: int = 0
+var enemy_def_reduce_pct: int = 0
+var player_def_buff_turns: int = 0
+var player_def_buff_pct: int = 0
+var player_spd_buff_turns: int = 0
+var player_spd_buff_val: int = 0
+var element_dmg_buff_turns: int = 0
+var element_dmg_buff_pct: int = 0
+var next_attack_crit_bonus: int = 0
+var next_attack_bonus_dmg_pct: int = 0
+var next_attack_extra_toughness: int = 0
+var resonance_next_crit: bool = false
+var resonance_next_pierce: int = 0
+
+var wind_fury_turns: int = 0
+var tornado_turns: int = 0
+var empowered_basic_hits: int = 0
+var next_ult_bonus_pct: int = 0
+var next_attack_critdmg_bonus: int = 0
+var last_bingo_result: String = ""
+var extra_field_cd_reduced_turn: int = -1
 
 var player_cd: Dictionary = {}
 var player_spd_temp: int = 0

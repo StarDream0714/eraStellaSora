@@ -141,9 +141,9 @@
       "options": [
         {
           "id": 1,
-          "text": "接受治疗（回复40％最大HP）",
+          "text": "接受治疗（回复25％最大HP）",
           "effect": {
-            "heal_pct_max_hp": 40
+            "heal_pct_max_hp": 25
           }
         },
         {
@@ -157,7 +157,7 @@
       "ultimate": {
         "name": "纯白护佑",
         "effect": {
-          "win_heal_pct_max_hp": 20,
+          "win_heal_pct_max_hp": 12,
           "first_turn_shield_pct_max_hp": 20
         }
       }
@@ -315,7 +315,7 @@
         "name": "深红盛宴",
         "effect": {
           "attack_final_damage_pct": 25,
-          "win_heal_pct_max_hp": 15
+          "win_heal_pct_max_hp": 10
         }
       }
     },
