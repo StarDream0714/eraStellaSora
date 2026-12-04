@@ -1,0 +1,46 @@
+{
+"@path": "res://addons/dialogic/Resources/character.gd",
+"@subpath": NodePath(""),
+&"_translation_id": "",
+&"color": Color(0.16, 0.64, 0.46, 1),
+&"custom_info": {},
+&"default_portrait": "normal",
+&"description": "",
+&"display_name": "波西亚",
+&"mirror": false,
+&"nicknames": [],
+&"offset": Vector2(0, 18),
+&"portraits": {
+"normal": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/portia/normal.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"closed_eyes": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/portia/closed_eyes.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"talk": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/portia/talk.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"smile": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/portia/smile.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"surprise": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/portia/surprise.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+}
+},
+&"scale": 0.92
+}

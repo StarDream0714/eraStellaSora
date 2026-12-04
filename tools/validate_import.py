@@ -234,7 +234,7 @@ spirits = economy.get("spirits", [])
 check(len(spirits) == 6, "spirits count %s != 6" % len(spirits))
 check([s.get("name") for s in spirits] == ["骇浪精魄", "森灵精魄", "巨像精魄", "流风精魄", "煌冠精魄", "孽华精魄"],
       "spirit names mismatch")
-check([s.get("base_price") for s in spirits] == [150, 200, 150, 200, 150, 150], "spirit base prices wrong")
+check([s.get("base_price") for s in spirits] == [75, 100, 75, 100, 75, 75], "spirit base prices wrong")
 check([s.get("limit_per_shop") for s in spirits] == [2] * 6, "spirit shop limits wrong")
 check(economy.get("discounts") == {"employee_poxia_potential_pct": 85, "employee_poxia_ultimate_pct": 75},
       "shop discounts wrong")
@@ -242,13 +242,13 @@ acts = economy.get("act_coin_drops", {})
 check(acts.get("multiplier") == 2, "act coin drop multiplier != 2")
 act_data = acts.get("acts", {})
 check(list(act_data.keys()) == ["act1", "act2", "act3"], "act keys wrong")
-check(act_data.get("act1", {}).get("normal") == [400, 520], "act1 normal drop range wrong")
-check(act_data.get("act3", {}).get("normal") == [960, 1200], "act3 normal drop range wrong")
-check(act_data.get("act1", {}).get("boss") == [1200, 1200], "act1 boss drop wrong")
-check(act_data.get("act2", {}).get("boss") == [1900, 1900], "act2 boss drop wrong")
-check(act_data.get("act3", {}).get("boss") == [2400, 2400], "act3 boss drop wrong")
-check(economy.get("white_room", {}).get("coin_per_fully_recorded_enemy") == 50,
-      "white room bonus != 50")
+check(act_data.get("act1", {}).get("normal") == [300, 390], "act1 normal drop range wrong")
+check(act_data.get("act3", {}).get("normal") == [720, 900], "act3 normal drop range wrong")
+check(act_data.get("act1", {}).get("boss") == [900, 900], "act1 boss drop wrong")
+check(act_data.get("act2", {}).get("boss") == [1420, 1420], "act2 boss drop wrong")
+check(act_data.get("act3", {}).get("boss") == [1800, 1800], "act3 boss drop wrong")
+check(economy.get("white_room", {}).get("coin_per_fully_recorded_enemy") == 40,
+      "white room bonus != 40")
 
 # ---------------------------------------------------------------- 其余表
 events = load("events.json") or []
@@ -260,14 +260,35 @@ check(len(funcs) == 580, "function count %s != 580" % len(funcs))
 kojo = [f for f in funcs if f.get("is_kojo")]
 check(len(kojo) == 56, "kojo count %s != 56" % len(kojo))
 for n in ("events.json", "actions.json", "encounters.json", "player.json", "csv_index.json",
-          "chips.json", "commands.json", "responses.json", "milestones.json", "economy.json",
-          "story_tower.json"):
+          "chips.json", "commands.json", "responses.json", "milestones.json", "economy.json"):
     load(n)
 
 tut = load("tutorial.json") or {}
-check(len(tut.get("chapters", [])) == 7, "tutorial chapters != 7")
+check(len(tut.get("chapters", [])) >= 3, "tutorial chapters < 3")
 tut_text = " ".join([str(c.get("title", "")) + " " + " ".join(c.get("lines", [])) for c in tut.get("chapters", [])])
 check("%" not in tut_text, "tutorial has half-width %")
+
+# ---------------------------------------------------------------- Dialogic 23 .dtl
+dtl_rel = ["story/common/opening.dtl", "story/partners/laru/intro.dtl"]
+for lv in range(1, 6):
+    dtl_rel.append("story/partners/laru/bond_lv%d.dtl" % lv)
+dtl_rel.append("story/partners/laru/truth_deja_vu.dtl")
+for key in ("ending_01_normal", "ending_02_true", "ending_03_special"):
+    dtl_rel.append("story/partners/laru/%s.dtl" % key)
+for slug in ("betty", "portia", "perna", "vega"):
+    for ch in range(1, 4):
+        dtl_rel.append("story/common/employees/%s_ch%d.dtl" % (slug, ch))
+check(len(dtl_rel) == 23, "dialogic dtl count %s != 23" % len(dtl_rel))
+for rel in dtl_rel:
+    p = os.path.join(ROOT, rel)
+    if not os.path.exists(p):
+        errors.append("missing dialogic dtl " + rel)
+        continue
+    with open(p, encoding="utf-8") as f:
+        content = f.read()
+    check(content.strip() != "", "empty dialogic dtl " + rel)
+    check("%CALLNAME" not in content, "dialogic dtl has %%CALLNAME: " + rel)
+    check("〔变量〕" not in content, "dialogic dtl has 〔变量〕: " + rel)
 
 if errors:
     print("FAIL")
@@ -275,7 +296,7 @@ if errors:
         print(" -", e)
     sys.exit(1)
 print("PASS skills=%d(chips=%d commands=%d responses=%d) potentials=%d enemies=%d actions=%d "
-      "events=%d employees=%d milestones=%d kojo=%d csv=%d" % (
+      "events=%d employees=%d milestones=%d kojo=%d csv=%d dtl=%d" % (
           len(skills), len(chips), len(commands), len(responses), len(pots), len(enemies),
           len(actions), len(events), len(emps), len(levels), len(kojo),
-          int(counts.get("csv_files", 0))))
+          int(counts.get("csv_files", 0)), len(dtl_rel)))

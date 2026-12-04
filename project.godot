@@ -11,19 +11,76 @@ config_version=5
 [application]
 
 config/name="eraStellaSora"
+config/version="0.9.2"
 run/main_scene="res://src/scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
+addons/icon_finder/preview_size=24
 
 [autoload]
 
-SoundManager="*res://addons/sound_manager/module/SoundManager.tscn"
-IconsFonts="*res://addons/icons-fonts/icons_fonts/IconsFonts.gd"
+SoundManager="*uid://vqnqvndpsftt"
+IconsFonts="*uid://b573s24lmntbd"
+Dialogic="*uid://ds2q0uclmolvu"
 
 [debug]
 
 gdscript/warnings/integer_division=0
 gdscript/warnings/narrowing_conversion=0
+
+[dialogic]
+
+layout/default_style="res://story/styles/stella_vn_style.tres"
+layout/style_list=PackedStringArray("res://story/styles/stella_vn_style.tres")
+layout/style_directory={
+"": "res://story/styles/stella_vn_style.tres",
+"StellaVN": "res://story/styles/stella_vn_style.tres"
+}
+directories/dch_directory={
+"betty": "res://story/characters/betty.dch",
+"laru": "res://story/characters/laru.dch",
+"maou": "res://story/characters/maou.dch",
+"perna": "res://story/characters/perna.dch",
+"portia": "res://story/characters/portia.dch",
+"vega": "res://story/characters/vega.dch"
+}
+directories/dtl_directory={
+"common/opening": "res://story/common/opening.dtl",
+"employees/betty_ch1": "res://story/common/employees/betty_ch1.dtl",
+"employees/betty_ch2": "res://story/common/employees/betty_ch2.dtl",
+"employees/betty_ch3": "res://story/common/employees/betty_ch3.dtl",
+"employees/perna_ch1": "res://story/common/employees/perna_ch1.dtl",
+"employees/perna_ch2": "res://story/common/employees/perna_ch2.dtl",
+"employees/perna_ch3": "res://story/common/employees/perna_ch3.dtl",
+"employees/portia_ch1": "res://story/common/employees/portia_ch1.dtl",
+"employees/portia_ch2": "res://story/common/employees/portia_ch2.dtl",
+"employees/portia_ch3": "res://story/common/employees/portia_ch3.dtl",
+"employees/vega_ch1": "res://story/common/employees/vega_ch1.dtl",
+"employees/vega_ch2": "res://story/common/employees/vega_ch2.dtl",
+"employees/vega_ch3": "res://story/common/employees/vega_ch3.dtl",
+"laru/bond_lv1": "res://story/partners/laru/bond_lv1.dtl",
+"laru/bond_lv2": "res://story/partners/laru/bond_lv2.dtl",
+"laru/bond_lv3": "res://story/partners/laru/bond_lv3.dtl",
+"laru/bond_lv4": "res://story/partners/laru/bond_lv4.dtl",
+"laru/bond_lv5": "res://story/partners/laru/bond_lv5.dtl",
+"laru/ending_01_normal": "res://story/partners/laru/ending_01_normal.dtl",
+"laru/ending_02_true": "res://story/partners/laru/ending_02_true.dtl",
+"laru/ending_03_special": "res://story/partners/laru/ending_03_special.dtl",
+"laru/intro": "res://story/partners/laru/intro.dtl",
+"laru/truth_deja_vu": "res://story/partners/laru/truth_deja_vu.dtl"
+}
+variables={
+"bond_banner": "",
+"chapter_title": "",
+"master_gender": "male",
+"master_name": "魔王",
+"partner_name": "菈露",
+"scene_location": ""
+}
+text/letter_speed=0.025
+text/autoadvance_fixed_delay=1.6
+text/initial_text_reveal_skippable=true
+history/simple_history_enabled=true
 
 [display]
 
@@ -38,11 +95,22 @@ project/assembly_name="eraStellaSora"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/copy_all_errors/plugin.cfg", "res://addons/gdUnit4/plugin.cfg", "res://addons/theme_assist/plugin.cfg", "res://addons/sound_manager/plugin.cfg", "res://addons/anima/plugin.cfg", "res://addons/icons-fonts/plugin.cfg", "res://addons/rakugo-nodes/plugin.cfg")
+enabled=PackedStringArray("res://addons/copy_all_errors/plugin.cfg", "res://addons/gdUnit4/plugin.cfg", "res://addons/theme_assist/plugin.cfg", "res://addons/sound_manager/plugin.cfg", "res://addons/anima/plugin.cfg", "res://addons/icons-fonts/plugin.cfg", "res://addons/rakugo-nodes/plugin.cfg", "res://addons/dialogic/plugin.cfg")
 
 [gui]
 
 theme/custom="res://theme_assist/theme.res"
+
+[input]
+
+dialogic_default_action={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194309,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventMouseButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"button_mask":0,"position":Vector2(0, 0),"global_position":Vector2(0, 0),"factor":1.0,"button_index":1,"canceled":false,"pressed":true,"double_click":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":32,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":88,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
 
 [physics]
 

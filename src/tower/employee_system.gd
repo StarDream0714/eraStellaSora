@@ -23,19 +23,19 @@ func apply(run: RunState, opt: int, _tower: TowerEngine) -> Dictionary:
 	match eid:
 		1:
 			if opt==1: run.hp = mini(run.max_hp, run.hp + run.max_hp * 40 / 100)
-			elif opt==2: run.temp_dmg_reduce_pct = 25; run.coins += 200
+			elif opt==2: run.temp_dmg_reduce_pct = 25; run.coins += 150
 		2:
 			if opt==1:
 				var opts := draft.draft_chips(run)
 				if opts.size()>0: draft.take_chip(run, opts[0])
-			elif opt==2: run.coins += 350
+			elif opt==2: run.coins += 260
 		3:
 			if opt==1:
 				run.hp = maxi(1, run.hp - run.hp * 15 / 100)
 				var opts := draft.draft_chips(run)
 				if opts.size()>0: draft.take_chip(run, opts[0])
-				run.coins += 350
-			elif opt==2: run.coins += 200
+				run.coins += 260
+			elif opt==2: run.coins += 150
 		4:
 			if opt==1:
 				return _with_ult(run, {"ok":true,"error":"","mirror":true})
@@ -52,6 +52,6 @@ func _with_ult(run: RunState, res: Dictionary) -> Dictionary:
 func _unlock_ult(run: RunState) -> void:
 	match run.employee_ult_id:
 		2:
-			run.coins += 350
+			run.coins += 260
 			var opts := draft.draft_chips(run)
 			if opts.size()>0: draft.take_chip(run, opts[0])

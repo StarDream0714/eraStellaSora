@@ -232,15 +232,13 @@ func turn_start(state: BattleState) -> void:
 	if has(22) and state.turn == 1:
 		first_attack_bonus = true
 
-func turn_end(state: BattleState) -> void:
-	if field_turns > 0:
-		state.field_turns = field_turns - 1
-		state.enemy_hp = maxi(0, state.enemy_hp - int(state.player_atk * 150 / 100))
-		field_turns -= 1
-	if has(25) and false:
-		pass
-	if next_response_amp > 0:
-		next_response_amp = 0
+func turn_end(state: BattleState) -> int:
+	next_response_amp = 0
+	if field_turns <= 0:
+		return 0
+	field_turns -= 1
+	state.field_turns = field_turns
+	return maxi(1, player_atk(state.player_atk, state) * 150 / 100)
 
 func try_bond_patch(deficit: int) -> bool:
 	if bond_lv < 1 or deficit <= 0: return false

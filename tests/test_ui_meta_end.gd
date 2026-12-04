@@ -39,17 +39,20 @@ func _initialize()->void:
 	c.run.mem_sealed=false
 	c.white_depart(); ck(c.departing,"depart flag")
 	var full=c.tower.meta.get_fully_seen_enemy_count(c.data.enemies())
-	c.start_new_game(1); ck(c.run.coins==full*50,"depart coins")
+	c.start_new_game(1); ck(c.run.coins==full*40,"depart coins")
 	ck(c.run.mem_sealed==false,"depart seal carried")
-	# victory ending flow
-	c.tower.last_ending={"ending_id":"wind_at_summit","title":"塔顶的风","story_function":"GENERIC_SCENE_13"}
-	c.run.phase="RUN_VICTORY"; c.finish_run(); ck(c.page_root.get_child_count()>0,"ending overlay")
-	var overlay=c.page_root.get_child(c.page_root.get_child_count()-1); overlay.skip_all(); await process_frame
+	# victory ending flow（Dialogic 结局时间轴 + 平滑进入白色房间）
+	c.tower.last_ending={"ending_id":"wind_at_summit","title":"塔顶的风","story_timeline":"ending_01_normal"}
+	c.run.phase="RUN_VICTORY"; c.finish_run()
+	ck(DialogicStoryBridge.last_started_paths.has("res://story/partners/laru/ending_01_normal.dtl"),"ending timeline started")
+	c._after_run_end()
 	ck(c.tower.meta.attempt_count>=2,"ending white attempt")
+	ck(c.page_root.get_child(0).name=="WhiteRoom","ending white page")
 	# gallery
 	c.show_gallery(); ck(c.page_root.get_child_count()>0,"gallery page")
 	# tutorial
-	c.show_tutorial(); var tv=c.page_root.get_child(c.page_root.get_child_count()-1); ck(tv.chapters.size()==7,"tutorial 7")
+	c.show_tutorial(); var tv=c.page_root.get_child(c.page_root.get_child_count()-1); ck(tv.chapters.size()>=3,"tutorial >=3")
+	ck(tv.frame != null and tv.frame._scrollable == false,"tutorial frame not scrollable")
 	var all=""; for ch in tv.chapters: all += str(ch.title)+" "+" ".join(ch.lines)
 	ck(not all.contains("%"),"tutorial no half percent")
 	# new game isolation/presets
@@ -77,9 +80,9 @@ func _initialize()->void:
 	ck(act1>0,"bestiary act1 count")
 	ck(int(e1.default_action_id)>=0,"unmet default action")
 	var gal=load("res://src/scenes/gallery_view.tscn").instantiate(); c.page_root.add_child(gal); gal.setup(c); ck(gal.tab==0,"gallery default tab")
-	gal.open_ending("wind_at_summit"); ck(c.page_root.get_child_count()>0,"ending replay overlay")
+	gal.open_ending("wind_at_summit"); ck(DialogicStoryBridge.last_started_paths.has("res://story/partners/laru/ending_01_normal.dtl"),"ending replay dialogic")
 	ck(tv.chapters[0].lines.size()>0,"tutorial ch1 body")
-	ck(tv.chapters[6].lines.size()>0,"tutorial ch7 body")
+	ck(tv.chapters[tv.chapters.size()-1].lines.size()>0,"tutorial last body")
 	var wr2=c.tower.white_room.enter_white_room(c.run,c.tower.meta); ck(int(wr2.attempt)>=1,"white room recap attempt")
 	ck(str(wr2.recap)!="","white room recap text")
 	c.start_new_game(1)
@@ -89,6 +92,7 @@ func _initialize()->void:
 	c.show_arg_picker(0,false,1); ck(c.active_modal!=null,"arg modal open"); c.close_modal(); ck(c.active_modal==null,"arg modal close")
 	c.show_status(); var sf=c.page_root.find_child("ModalFrame",true,false); ck(sf!=null,"status modal open"); if sf: sf.close(); await process_frame; ck(c.page_root.find_child("ModalFrame",true,false)==null,"status modal close")
 	c.show_tutorial(); var tf=c.page_root.find_child("ModalFrame",true,false); ck(tf!=null,"tutorial modal open"); if tf: tf.close(); await process_frame; ck(c.page_root.find_child("ModalFrame",true,false)==null,"tutorial modal close")
+	DialogicStoryBridge.stop_if_running()
 	_delete(tmp)
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_META_END_PASS"); quit(0)

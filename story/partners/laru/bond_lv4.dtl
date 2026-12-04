@@ -1,0 +1,34 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+塔内岔路的一场突袭刚落幕，残余的雷光还在「银鸥」枪尖滋滋作响。
+join laru (serious) center [animation="Fade In Up" length="0.4" wait="true"]
+
+危机解除的瞬间，菈露收起长枪，脸上平日里那副懒散调侃的神情荡然无存。
+她大步走到你跟前，干脆利落地扣住你的手腕上下打量。
+update laru (worried) center [move_time="0.35"]
+
+laru (worried): 「{master_name}，没伤着吧？」
+
+她的句子短促而笃定，连一丝多余的尾音都没有。
+
+maou (smile): 「我没事。只是刚才被星骸蹭到了一下——」
+
+update laru (serious) center [animation="Shake X" length="0.35"]
+
+laru (serious): 「让我看看！」
+
+确认你安然无恙后，她紧绷的眉梢才松开些许，抬眸直视着你：
+update laru (soft) center [move_time="0.35"]
+
+laru (soft): 「别总想着什么都自己扛。」
+
+她拍了拍胸口，神色认真得耀眼：
+update laru (happy) center [animation="Bounce" length="0.45"]
+
+laru (happy): 「放心把你的后背交给我吧。菈露大人别的不说，该认真的时候可是无敌的。」
+
+update laru (blush_happy) center [animation="Heartbeat" length="0.5"]
+
+laru (blush_happy): 「当然——[pause=0.25]我的后背也交给你了。」
+
+leave laru [animation="Fade Out" length="0.4"]

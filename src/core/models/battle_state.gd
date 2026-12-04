@@ -4,8 +4,8 @@ extends RefCounted
 var turn: int = 1
 var phase: String = "AWAITING_COMMAND"
 var player_name: String = "菈露"
-var player_hp: int = 300
-var player_max_hp: int = 300
+var player_hp: int = 500
+var player_max_hp: int = 500
 var player_atk: int = 40
 var player_def: int = 10
 var player_spd: int = 10

@@ -1,0 +1,24 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_corridor" fade="0.6"]
+
+你把从塔外寻来的《诺瓦地理志》新刊交到维嘉尔手中。
+join vega (happy) center [animation="Fade In Up" length="0.4" wait="true"]
+
+她立在安静的塔廊下细细翻页，指尖停在千塔日落与苍梧食肆的插图上，眼里亮晶晶的。
+
+vega (happy): 「现在的诺瓦，原来已经这么热闹了呢。」
+
+说着，她垂眼看向掌中的红框镜子，声音悄然放轻。
+update vega (somber) center [move_time="0.35"]
+
+vega (somber): 「我做足了旅行的功课，却始终明白，星塔里的恶魔是无法自由离开这里的。」
+
+她缓缓合上镜子，不再像初遇时那样用游戏试探，只是认真地望向你。
+update vega (serious) center [move_time="0.35"]
+
+vega (serious): 「这一次，没有只能回答『是的』的规则，也不是恶魔的交易。」
+
+vega (soft): 「{master_name}大人，今后每次归来时，能把星塔之外的风与风景讲给我听吗？」
+
+vega (smile): 「若是真有能走出这里的那一天，第一段旅途，我也想和您同行呢。」
+
+leave vega [animation="Fade Out" length="0.4"]

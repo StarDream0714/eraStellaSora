@@ -1,0 +1,32 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+躺在你身旁的是菈露。就在你犹豫要不要叫醒她的时候，她睁开了眼睛。
+join laru (dazed) center [animation="Fade In Up" length="0.4" wait="true"]
+
+laru (dazed): 「我怎么会在这里……[pause=0.25]等等，{master_name}你也在？」
+
+菈露环顾了一下四周，露出一脸茫然的表情。
+update laru [animation="Shake X" length="0.3"]
+
+laru (shock): 「诶……我怎么在星塔里？发生甚么事了？」
+
+她揉了揉眼睛，又看了看你。
+update laru (normal) center [move_time="0.35"]
+
+update laru (smug) center [animation="Bounce" length="0.45"]
+
+laru (smug): 「算了，既来之则安之。正好有机会摸鱼咯！」
+
+maou (shy): 「我就知道——」
+
+话音未落，几只星骸正从角落里冲向你们——
+update laru [animation="Shake X" length="0.35"]
+
+update laru (angry) center [move_time="0.35"]
+
+laru (angry): 「哎，竟敢打扰菈露大人摸鱼时间，{master_name}你等我一下！」
+
+update laru (excited) center [animation="Bounce" length="0.4"]
+
+菈露抄起身边的长枪，径直朝着敌人冲了过去。
+leave laru [animation="Fade Out" length="0.35"]

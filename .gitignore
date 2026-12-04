@@ -6,3 +6,8 @@
 # Third-party native binaries (kept locally; LimboAI stays disabled)
 addons/limboai/bin/
 *.dsh-bak
+.dsh-*
+proxy-*.log
+.ohmygame/
+dist/
+build/

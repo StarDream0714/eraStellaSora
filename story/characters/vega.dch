@@ -1,0 +1,70 @@
+{
+"@path": "res://addons/dialogic/Resources/character.gd",
+"@subpath": NodePath(""),
+&"_translation_id": "",
+&"color": Color(0.62, 0.26, 0.42, 1),
+&"custom_info": {},
+&"default_portrait": "normal",
+&"description": "",
+&"display_name": "维嘉尔",
+&"mirror": false,
+&"nicknames": [],
+&"offset": Vector2(0, 14),
+&"portraits": {
+"normal": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/vega/normal.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"closed_eyes": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/vega/closed_eyes.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"smile": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/vega/smile.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"wink": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/vega/wink.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"serious": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/vega/serious.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"happy": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/vega/happy.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"awkward": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/vega/awkward.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"soft": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/vega/soft.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"somber": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/vega/somber.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+}
+},
+&"scale": 0.95
+}

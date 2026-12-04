@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://story/styles/stella_vn_backdrop.gd" id="1_bg"]
+[ext_resource type="Script" path="res://story/styles/stella_star_field.gd" id="2_star"]
+
+[node name="StellaVnBackdrop" type="Node2D"]
+script = ExtResource("1_bg")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="StarField" type="Node2D" parent="."]
+script = ExtResource("2_star")

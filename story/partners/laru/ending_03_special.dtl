@@ -1,0 +1,35 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_city_sunset" fade="0.6"]
+
+电梯门在身后合拢前，菈露先一步跨了出去，又回头朝你伸出手。
+join laru (excited) center [animation="Fade In Up" length="0.4" wait="true"]
+
+update laru [animation="Bounce" length="0.45"]
+
+laru (happy): 「快点快点，外面的太阳可不会等我们。」
+
+她语气轻快得像只是下班路上拐去便利店，指尖却握得很紧。
+你们从第一层一路走到这里，没有停过一次，也没有把任何一层交给运气。
+掩护、指示、推进，每一次都刚刚好；她嘴上抱怨着没法摸鱼，手上却从未慢过半拍。
+
+laru (grin): 「奥尔贝德要是知道我们一天就把这破塔打通，说不定还会给我加工资呢！」
+
+她说得理直气壮，耳尖却先红了，大概自己也觉得这场奇迹有点不讲道理。
+update laru (flustered) center [move_time="0.35"]
+
+塔外的风带着真实的温度扑上来，吹散了她发梢上最后一层灰尘。
+
+laru (serious): 「喂，{master_name}。」
+
+她忽然停下脚步，认真地看着你。
+update laru (pout) center [animation="Shake X" length="0.35"]
+
+laru (pout): 「这一路我都没摸到鱼，薯条也没吃到，鱼也一条都没钓！」
+
+laru (shy): 「你可要负责……[pause=0.25]不许反悔哦！」
+
+你笑着答应，她立刻把脸别开，嘴角却怎么压都压不下去。
+update laru (blush_happy) center [animation="Tada" length="0.45"]
+
+阳光落在两个人并肩的影子上，星塔在身后安静地合上了门。
+
+leave laru [animation="Fade Out" length="0.4"]

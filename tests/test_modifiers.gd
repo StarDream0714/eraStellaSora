@@ -117,7 +117,7 @@ func _initialize() -> void:
 	var e11b = load("res://src/battle/battle_engine.gd").new(); e11b.start_battle({"enemy_id":1,"seed":1,"potentials":{11:1},"rules":[{"cond1":0,"skill_id":3}]})
 	e11b.state.player_hp = 100; e11b.state.player_energy = 150; e11b._responding = true
 	e11b._execute_player_skill(3, e11b._skill_spec(3), e11b.rules[0]); e11b._responding = false
-	ck(e11b.state.player_hp == 145, "core11 response heal")
+	ck(e11b.state.player_hp == 175, "core11 response heal")
 	var e2m = load("res://src/battle/battle_engine.gd").new(); e2m.start_battle({"enemy_id":1,"seed":1,"potentials":{2:1},"rules":[{"cond1":0,"skill_id":0}]})
 	e2m._execute_player_skill(0, e2m._skill_spec(0), e2m.rules[0]); ck(e2m.state.skill_damage_bonus == 30, "core2 next +30")
 	var e6m = load("res://src/battle/battle_engine.gd").new(); e6m.start_battle({"enemy_id":1,"seed":1,"potentials":{6:1},"rules":[{"cond1":0,"skill_id":2}]})
@@ -198,9 +198,9 @@ func _initialize() -> void:
 	var h0 = load("res://src/battle/battle_engine.gd").new(); h0.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":20}]})
 	h0.state.player_hp=100; h0.state.player_max_hp=300; h0._execute_player_skill(20,h0._skill_spec(20),h0.rules[0]); ck(h0.state.player_hp==190, "e2e 20 heal base")
 	var s12 = load("res://src/battle/battle_engine.gd").new(); s12.start_battle({"enemy_id":1,"seed":1,"potentials":{12:1},"disabled_rules":6,"rules":[{"cond1":0,"skill_id":15}]})
-	s12.state.player_shield=0; s12._execute_player_skill(15,s12._skill_spec(15),s12.rules[0]); ck(s12.state.player_shield==97, "e2e 12 shield +30")
+	s12.state.player_shield=0; s12._execute_player_skill(15,s12._skill_spec(15),s12.rules[0]); ck(s12.state.player_shield==162, "e2e 12 shield +30")
 	var s14 = load("res://src/battle/battle_engine.gd").new(); s14.start_battle({"enemy_id":1,"seed":1,"potentials":{14:1},"rules":[{"cond1":0,"skill_id":15}]})
-	s14.state.player_shield=0; s14._execute_player_skill(15,s14._skill_spec(15),s14.rules[0]); ck(s14.state.player_shield==82, "e2e 14 shield +10")
+	s14.state.player_shield=0; s14._execute_player_skill(15,s14._skill_spec(15),s14.rules[0]); ck(s14.state.player_shield==137, "e2e 14 shield +10")
 	var p19 = load("res://src/battle/battle_engine.gd").new(); p19.start_battle({"enemy_id":1,"seed":1,"potentials":{19:1},"rules":[{"cond1":0,"skill_id":0}]})
 	p19.state.player_hp=100; p19.state.player_max_hp=300; p19.state.player_shield=0; p19.state.command_points=0; p19._damage_player_self(20)
 	ck(p19.state.player_shield==30 and p19.state.command_points==1, "e2e 19 self damage trigger")
@@ -240,6 +240,36 @@ func _initialize() -> void:
 	c5a.state.player_crit=0; c5a.state.enemy_def=0; c5a.state.current_chip=5; var b5a=c5a.state.enemy_hp; c5a._execute_player_skill(0,c5a._skill_spec(0),c5a.rules[0]); ck(c5a.state.enemy_hp < b5a, "e2e chip5 damage")
 	var c22 = load("res://src/battle/battle_engine.gd").new(); c22.start_battle({"enemy_id":1,"seed":1,"potentials":{22:1},"rules":[{"cond1":0,"skill_id":0}]})
 	c22.state.first_attack_pending=false; c22.state.player_crit=0; c22.state.enemy_def=0; var b22=c22.state.enemy_hp; c22._execute_player_skill(0,c22._skill_spec(0),c22.rules[0]); ck(c22.state.enemy_hp < b22, "e2e 22 consumed no bonus")
+	# ---- Batch 2 regression: core 3 雷域 field damage + lethal finishing blow
+	var ly = load("res://src/battle/battle_engine.gd").new(); ly.start_battle({"enemy_id":1,"seed":1,"potentials":{3:1},"rules":[{"cond1":0,"skill_id":20}]})
+	ly.state.player_crit=0; ly.state.player_spd=99; ly.state.toughness=999999; ly.state.toughness_remainder=0
+	ly._execute_player_skill(1,ly._skill_spec(1),ly.rules[0])
+	ck(ly.state.field_turns==2, "core3 leiyu field active")
+	ly.state.enemy_hp=1000; ly.state.enemy_max_hp=1000
+	var ly_before:int = ly.state.enemy_hp
+	ly._resolve_current_turn()
+	var ly_field = null
+	for ev in ly.state.battle_log:
+		if str(ev.type)=="FIELD_DAMAGE": ly_field = ev
+	ck(ly_field != null, "core3 leiyu FIELD_DAMAGE event")
+	var ly_expect:int = ly.state.player_atk * 150 / 100
+	ck(ly_field != null and int((ly_field.data as Dictionary).get("damage",0))==ly_expect, "core3 leiyu field damage = atk*150/100")
+	ck(ly_before - ly.state.enemy_hp == ly_expect, "core3 leiyu enemy hp drop")
+	var ly2 = load("res://src/battle/battle_engine.gd").new(); ly2.start_battle({"enemy_id":1,"seed":1,"potentials":{3:1},"rules":[{"cond1":0,"skill_id":20}]})
+	ly2.state.player_crit=0; ly2.state.player_spd=99; ly2.state.toughness=999999; ly2.state.toughness_remainder=0
+	ly2._execute_player_skill(1,ly2._skill_spec(1),ly2.rules[0])
+	ly2.state.enemy_hp=10
+	ly2._resolve_current_turn()
+	ck(ly2.state.enemy_hp==0 and str(ly2.state.phase)=="VICTORY", "core3 leiyu lethal -> VICTORY")
+	# ---- Batch 2 regression: gen 23 背水一战 DEF must feed _enemy_damage
+	var d23low = load("res://src/battle/battle_engine.gd").new(); d23low.start_battle({"enemy_id":1,"seed":1,"potentials":{23:3},"rules":[{"cond1":0,"skill_id":0}]})
+	d23low.state.player_hp=100; d23low.state.player_max_hp=500
+	var d23low_raw:int = d23low._enemy_damage(100,0,false)
+	var d23full = load("res://src/battle/battle_engine.gd").new(); d23full.start_battle({"enemy_id":1,"seed":1,"potentials":{23:3},"rules":[{"cond1":0,"skill_id":0}]})
+	d23full.state.player_hp=500; d23full.state.player_max_hp=500
+	var d23full_raw:int = d23full._enemy_damage(100,0,false)
+	ck(d23low.modifiers.player_def(10,d23low.state)==16, "gen23 low hp def +60%")
+	ck(d23low_raw < d23full_raw, "gen23 low hp takes less damage (def applied)")
 	print("CHECKS ", n, " FAILURES ", fail.size())
 	if fail.is_empty():
 		print("MODIFIERS_TESTS_PASS"); quit(0)

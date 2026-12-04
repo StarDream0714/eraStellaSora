@@ -1,0 +1,31 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_corridor" fade="0.6"]
+
+苦战过后，你靠在寂静的石壁边喘息，以为这次终于躲不过她念叨许久的最大号针头。
+join betty (serious) center [animation="Fade In Up" length="0.4" wait="true"]
+
+贝缇丽瞬移现身，打开蓝色医疗箱的动作却比平时慢了半拍。
+她垂着绯红眼眸确认你仍清醒，终究收起那支送旅人出塔的梦游针，换上常规药剂替你止痛。
+
+betty (talk): 「怎么，真以为我会公报私仇？」
+
+你问她既然这么嫌麻烦，为什么总能在你撑不住前赶到。
+她扣上箱锁的手顿了顿，头顶的光环在阴影里微微发亮。
+update betty (closed_eyes) center [move_time="0.35"]
+
+betty (closed_eyes): 「遗落在塔里的情绪与残片凝成了我，救人、送走走不动的人，本就是我的职责。」
+
+betty (normal): 「按理说，治完就该让你滚得远远的。」
+
+她背过身不看你，冷淡的声音罕见地轻了一分。
+update betty (soft) center [move_time="0.35"]
+
+betty (soft): 「可像你这种笨蛋，要是真死在我看不见的地方，我会很困扰的。」
+
+betty (flustered): 「……别误会，我只是不想增加无谓的工作量。」
+
+临瞬移前，她还是硬邦邦地补了一句。
+update betty (talk) center [move_time="0.35"]
+
+betty (soft): 「别轻易倒下，下次见。」
+
+leave betty [animation="Fade Out" length="0.4"]

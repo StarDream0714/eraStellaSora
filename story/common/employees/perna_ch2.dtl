@@ -1,0 +1,25 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+你正对着散落满地的星骸掉落物发愁，身后忽然响起甜腻的笑声。
+join perna (happy) center [animation="Fade In Up" length="0.4" wait="true"]
+
+update perna [animation="Bounce" length="0.45"]
+
+perna (happy): 「当然是我啦，您最忠诚的仆人——珀尔娜。」
+
+她把蹲点硬说成影戏里命运指引的重逢，顺势抛出交易。
+update perna (tease) center [move_time="0.35"]
+
+只要你陪她去逛服装店，她便替你一瞬间收完战利品。
+试穿时她坏心眼地拿出玩偶服逗你，又执意要你替她挑衣服，说这样你的脑海里便只有她了。
+update perna (playful) center [move_time="0.35"]
+
+可折腾了许久，她最终一件也没买。
+
+perna (bright): 「只要{master_name}大人愿意陪我，我就很开心了~」
+
+履约时，她启动改造过的扫地神器，顷刻卷来整层掉落物。
+临走前她俏皮地竖起食指，叮嘱千万对维嘉尔保密，旋即笑着隐入塔影。
+update perna (tease) center [animation="Bounce" length="0.35"]
+
+leave perna [animation="Fade Out" length="0.4"]

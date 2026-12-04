@@ -21,7 +21,6 @@ var employee_system: EmployeeSystem
 var current_event_id: int = -1
 var current_draft_kind: String = ""
 var white_room: WhiteRoomSystem
-var story_runner: StoryRunner
 var last_ending: Dictionary = {}
 var last_favor_events: Array[String] = []
 var last_victory_summary: Dictionary = {}
@@ -29,7 +28,7 @@ var last_victory_summary: Dictionary = {}
 func _init(registry: EraDataRegistry, r: RandomNumberGenerator) -> void:
 	data = registry; rng = r; draft = RewardDraft.new(registry, rng); shop = ShopSystem.new(registry); battle_engine = BattleEngine.new()
 	event_system = EventSystem.new(registry, rng); employee_system = EmployeeSystem.new(registry, rng); shop.tower = self
-	white_room = WhiteRoomSystem.new(registry); story_runner = StoryRunner.new(registry)
+	white_room = WhiteRoomSystem.new(registry)
 
 func start_new_run(employee_id: int = 1, run_seed: int = 1) -> RunState:
 	rng.seed = run_seed
@@ -77,7 +76,7 @@ func _roll_routes() -> void:
 	route_options.append({"kind":"battle","enemy_id":int(elite[rng.randi_range(0,elite.size()-1)])})
 	if run.current_floor % 2 == 0:
 		route_options.append({"kind":"shop"})
-	elif run.employee_step < 3 and not bool(run.employee_done_in_act.get(str(run.act), false)) and run.current_floor % 3 == 0:
+	elif run.employee_step < run.act and run.employee_step < 3 and not bool(run.employee_done_in_act.get(str(run.act), false)) and run.current_floor % 3 == 0:
 		route_options.append({"kind":"employee"})
 	else:
 		route_options.append({"kind":"event"})
@@ -90,7 +89,10 @@ func choose_route(idx: int) -> void:
 		"event":
 			current_event_id = event_system.draw_event(run); run.phase="EVENT_ACTIVE"
 		"employee":
-			employee_system.enter(run, meta); run.phase="EMPLOYEE_ACTIVE"; run.employee_done_in_act[str(run.act)]=true
+			if run.employee_step >= run.act:
+				current_event_id = event_system.draw_event(run); run.phase="EVENT_ACTIVE"
+			else:
+				employee_system.enter(run, meta); run.phase="EMPLOYEE_ACTIVE"; run.employee_done_in_act[str(run.act)]=true
 
 func _enter_prep() -> void:
 	pre_battle_hp = run.hp; run.phase="BATTLE_PREP"; meta.record_enemy_met(current_enemy_id)
@@ -109,7 +111,7 @@ func start_battle() -> void:
 		"player_hp":run.hp,"player_max_hp":run.max_hp,"player_atk":run.atk,"player_def":run.def,
 		"player_spd":run.spd,"player_crit":run.crit,"player_critdmg":run.critdmg,"player_en_max":run.en_max,
 		"extra_skills":run.equipped_extra_skills}
-	battle_engine.start_battle(cfg); run.phase="IN_BATTLE"; battle_result=""
+	battle_engine.start_battle(cfg); run.phase="IN_BATTLE"; battle_result=""; last_favor_events.clear()
 
 func submit_battle(cmd: int) -> Array[BattleEvent]:
 	if run.phase != "IN_BATTLE": return []
@@ -233,9 +235,6 @@ func prepare_departure() -> void:
 
 func get_bestiary_list() -> Array:
 	return white_room.get_bestiary_list(meta)
-
-func play_ending(fn: String) -> Array[Dictionary]:
-	return story_runner.play_all(fn,{"FLOOR":20,"ATTEMPT":meta.attempt_count,"COINS":run.coins})
 
 func _enemy_rule_count(eid: int) -> int:
 	return (_enemy(eid).get("rules", []) as Array).size()

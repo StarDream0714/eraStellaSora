@@ -1,0 +1,32 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tea_room" fade="0.6"]
+
+你拾起路边的红框镜子，转眼便落在一处摆着茶座的僻静角落。
+join vega (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+维嘉尔掩唇轻笑，微微倾身。
+
+vega (smile): 「您好，{master_name}大人。」
+
+vega (wink): 「想回去的话，陪我玩个十分钟内只能回答『是的』的游戏吧~」
+
+顺着规则，你应下下午茶，还亲手喂了她一口蛋糕。
+她眯起红眸，唇角笑意软了几分。
+update vega (happy) center [move_time="0.35"]
+
+vega (happy): 「哎呀，喜欢的人喂的蛋糕，果然变美味了呢。」
+
+vega (smile): 「要不，您干脆留在星塔陪我吧？」
+
+你刚要开口，她却轻巧打断，褪去了所有调笑。
+update vega (soft) center [move_time="0.35"]
+
+vega (soft): 「时间到了，这个问题您可以不用回答的。」
+
+vega (smile): 「哪怕只是游戏里的回答，我也很开心，谢谢您。」
+
+镜光散去前，她将你送回塔道，只留下一句轻声叮嘱。
+update vega (wink) center [move_time="0.35"]
+
+vega (wink): 「刚才的一切，请当作只属于我们两个人的秘密哦~」
+
+leave vega [animation="Fade Out" length="0.4"]

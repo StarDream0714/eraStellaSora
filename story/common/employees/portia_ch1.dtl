@@ -1,0 +1,25 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_store" fade="0.6"]
+
+join portia (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+portia (closed_eyes): 「啧，这关怎么每次都差一点……」
+
+星塔便利店的柜台后，波西亚歪戴着绿色遮阳帽，眼下挂着明显的黑眼圈，手指飞快地按着掌机。
+自动门轻轻滑开，她头也不抬地拖长尾音：
+
+portia (normal): 「欢迎光临……请随便看看吧……」
+
+进门的几名旅人在货架前盘算了半天，终究舍不得辉光币，空着手离开了。
+波西亚叹了口气，冲旁边一动不动的夏洛克店长抱怨：
+update portia (closed_eyes) center [move_time="0.35"]
+
+portia (talk): 「营业额又是零，你要是能帮我结个账，而不是光在这儿发呆就好了。」
+
+portia (closed_eyes): 「说到底……便利店还是只能靠我一个人。」
+
+她余光瞥见站在货架边的你，随手把柜台上的潜能特饮往前一推：
+update portia (smile) center [animation="Bounce" length="0.45"]
+
+portia (smile): 「喂，反正看店这么无聊，要不要留下来帮我穿企鹅玩偶服招揽客人啊？」
+
+leave portia [animation="Fade Out" length="0.4"]

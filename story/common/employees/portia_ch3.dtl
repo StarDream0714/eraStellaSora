@@ -1,0 +1,27 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_store" fade="0.6"]
+
+再进便利店时，这一层恰好没有别的旅人，白炽灯光照得柜台边缘有些冷清。
+join portia (normal) center [animation="Fade In Up" length="0.4" wait="true"]
+
+波西亚难得把掌机反扣在便当盒旁，慢吞吞地把一枚用标签纸和金属扣拼成的小徽章推到你面前。
+
+portia (talk): 「诺，说好的第一届优秀员工奖，店长压根没批预算，我只好自己随便凑合了一个。」
+
+她把下巴支在柜台上，声音比平时轻了半拍：
+update portia (closed_eyes) center [move_time="0.35"]
+
+portia (closed_eyes): 「其实辉光币对我没什么用，守着这家店，本来只是想找个由头和旅人搭上话嘛。」
+
+portia (normal): 「可旅人来来去去，最后柜台后面还是只剩我一个……偶尔也会想，星塔外面的世界，是不是比手里的游戏好玩多了。」
+
+她顿了顿，像是嫌自己说得太认真，很快又把手插进制服口袋耸了耸肩：
+update portia (talk) center [move_time="0.35"]
+
+portia (talk): 「算了，出去一趟也怪麻烦的。」
+
+她弯腰把柜台底下早早备好的半价补给推到你手边，尾音拖得轻轻的：
+update portia (smile) center [animation="Heartbeat" length="0.5"]
+
+portia (smile): 「不过小店员，既然领了奖，以后路过可别装不认识，记得多回来搭把手哦。」
+
+leave portia [animation="Fade Out" length="0.4"]

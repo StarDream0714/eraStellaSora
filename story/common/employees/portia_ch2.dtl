@@ -1,0 +1,30 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_store" fade="0.6"]
+
+join portia (smile) center [animation="Fade In Up" length="0.4" wait="true"]
+
+portia (smile): 「哦~这不是我的那位可爱的小店员嘛……好久不见。」
+
+你刚迈进店门，靠在柜台边打游戏的波西亚便半垂着绿眸打量起你：
+
+portia (talk): 「怎么，忘不掉店里猪排饭的味道，打算回来上班了？」
+
+你看着几乎卖空的货架，忍不住提醒她赶紧补货，免得被夏洛克店长发现。
+她却理直气壮地装傻：
+update portia (normal) center [move_time="0.35"]
+
+portia (talk): 「货架空了不说明生意很好吗？确实需要有人负责补货，但那个人不一定要是我吧。」
+
+update portia (smile) center [animation="Bounce" length="0.45"]
+
+portia (smile): 「哎呀，废话少说，来都来了，和我一起去进个货吧！」
+
+波西亚的力气大得反常，不由分说就把你拽进墙后的暗道，拉去跟在图省事的旅人后面捡漏星之铃。
+
+portia (smile): 「你就别犟了，帮忙还是迷路，你自己选吧。」
+
+等你满头大汗地帮她捡完货，她满意地点点头：
+update portia (smile) center [animation="Bounce" length="0.35"]
+
+portia (smile): 「回头我会让店长设个优秀员工奖，第一届就颁给你好了——至于奖品嘛，我还没想好。」
+
+leave portia [animation="Fade Out" length="0.4"]

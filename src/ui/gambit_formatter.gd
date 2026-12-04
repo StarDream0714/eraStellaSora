@@ -133,3 +133,99 @@ static func rule_line(data: EraDataRegistry, run: RunState, idx: int, rule: Gamb
 		for ch in data.load_table("chips"):
 			if int(ch.id)==rule.chip_id: s += " ｜" + str(ch.short_desc)
 	return s
+
+static func enemy_tier_label(tier: int) -> String:
+	if tier >= 3:
+		return "BOSS"
+	if tier == 2:
+		return "精英"
+	return "普通"
+
+static func enemy_cond_text(cond_type: int, cond_arg: int, enemy_id: int = 0) -> String:
+	match cond_type:
+		0:
+			return "我方HP < %d％" % cond_arg
+		1:
+			return "我方持有护盾"
+		2:
+			var period := cond_arg if cond_arg >= 2 else (2 if enemy_id in [5, 25, 44] else 3)
+			return "每 %d 回合" % maxi(period, 2)
+		3:
+			return "敌方HP < %d％" % cond_arg
+		5:
+			return "敌方HP < %d％且无减伤" % cond_arg
+		6:
+			return "特殊触发"
+		7:
+			return "我方能量已满"
+		8:
+			return "我方能量 ≥ %d％" % cond_arg
+		9:
+			return "我方持有护盾或攻击指令"
+	return "条件%d" % cond_type
+
+static func enemy_action_dict(data: EraDataRegistry, action_id: int) -> Dictionary:
+	for a in data.load_table("actions"):
+		if int(a.id) == action_id:
+			return a
+	return {}
+
+static func enemy_action_name(data: EraDataRegistry, action_id: int) -> String:
+	var a := enemy_action_dict(data, action_id)
+	return str(a.get("name", "行动")) if not a.is_empty() else "行动"
+
+static func enemy_action_summary(data: EraDataRegistry, action_id: int) -> String:
+	var a := enemy_action_dict(data, action_id)
+	if a.is_empty():
+		return ""
+	var parts: Array[String] = []
+	var hits := int(a.get("hits", 0))
+	if hits > 0:
+		var mults: Array = a.get("hit_multipliers", [])
+		if mults.size() > 1:
+			var all_same := true
+			for mv in mults:
+				if int(mv) != int(mults[0]):
+					all_same = false
+					break
+			if all_same:
+				parts.append("%d％×%d段伤害" % [int(mults[0]), mults.size()])
+			else:
+				var ms: Array[String] = []
+				for mv in mults:
+					ms.append("%d％" % int(mv))
+				parts.append("+".join(ms) + "伤害")
+		else:
+			var m := int(mults[0]) if mults.size() == 1 else int(a.get("multiplier", 100))
+			parts.append("%d％伤害" % m)
+	var ig_def := int(a.get("ignore_def_pct", 0))
+	if ig_def > 0:
+		parts.append("无视%d％防" % ig_def)
+	if bool(a.get("ignore_shield", false)):
+		parts.append("无视护盾")
+	if bool(a.get("break_shield", false)):
+		parts.append("击破护盾")
+	var drain := int(a.get("drain_energy", 0))
+	if drain > 0:
+		parts.append("削能%d" % drain)
+	var heal_pct := float(a.get("heal_pct", 0.0))
+	if heal_pct > 0.0:
+		parts.append("回复%d％HP" % int(round(heal_pct * 100.0)))
+	var buff_atk := int(a.get("buff_attack_pct", 0))
+	if buff_atk > 0:
+		parts.append("增攻+%d％(2回合)" % buff_atk)
+	var red_pct := int(a.get("reduce_pct", 0))
+	if red_pct > 0:
+		parts.append("减伤%d％(2回合)" % red_pct)
+	var ref_pct := int(a.get("reflect_pct", 0))
+	if ref_pct > 0:
+		parts.append("反伤%d％(2回合)" % ref_pct)
+	return " · ".join(parts)
+
+static func enemy_rule_text(data: EraDataRegistry, enemy_id: int, rule: Dictionary) -> String:
+	var cond := enemy_cond_text(int(rule.get("cond_type", 0)), int(rule.get("cond_arg", 0)), enemy_id)
+	var aid := int(rule.get("action_id", -1))
+	var aname := enemy_action_name(data, aid)
+	var cd := int(rule.get("cd", 0))
+	var cd_txt := "（CD %d）" % cd if cd > 0 else ""
+	return "%s → 【%s】%s" % [cond, aname, cd_txt]

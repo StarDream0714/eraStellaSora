@@ -1,0 +1,37 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_corridor" fade="0.6"]
+
+你在坏掉的星塔里踩空坠落，摔肿了胳膊，迷路时撞见一名穿蓝白护士服的少女。
+join betty (normal) center [animation="Fade In Up" length="0.4" wait="true"]
+
+你刚想搭话求助，便被她冷冷打断。
+update betty (annoyed) center [move_time="0.35"]
+
+betty (annoyed): 「我对你的故事没兴趣，需要治疗吗？」
+
+betty (normal): 「如果不需要的话，请不要打扰我。」
+
+见你犹豫星塔里的药能不能用，她不耐烦地骗你分神，直接扎下一针。
+update betty [animation="Shake X" length="0.35"]
+
+针头粗得吓人，却一点不疼，红肿瞬间消退了。
+
+betty (talk): 「我是贝缇丽，星塔员工。」
+
+betty (annoyed): 「全世界所有星塔里只有我一个护士，治疗免费，别随便受伤增加我的工作量。」
+
+话音刚落她便瞬移消失，
+leave betty [animation="Fade Out" length="0.25"]
+
+可你刚迈步又踩进石缝崴了脚。
+join betty (angry) center [animation="Fade In" length="0.25" wait="true"]
+
+贝缇丽立刻皱眉现身，脸色更冷。
+
+betty (angry): 「你难道是故意的？」
+
+betty (glare): 「啧……这点小伤涂点口水就好了，闭嘴。」
+
+嘴上嫌麻烦，她还是干脆利落地补了一针，转眼便药到病除。
+update betty (closed_eyes) center [move_time="0.35"]
+
+leave betty [animation="Fade Out" length="0.4"]

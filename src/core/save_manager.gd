@@ -47,6 +47,25 @@ func load_meta_slot(slot: int) -> MetaProfile:
 	var p = d.get("profile", null)
 	return MetaProfile.from_dict(p) if p is Dictionary else null
 
+func delete_slot(slot: int) -> bool:
+	var existed := false
+	for fname in ["run_%d.json" % slot, "meta_slot_%d.json" % slot]:
+		var path := base_dir.path_join(fname)
+		if not FileAccess.file_exists(path):
+			continue
+		existed = true
+		var abs_path := ProjectSettings.globalize_path(path)
+		var err := DirAccess.remove_absolute(abs_path)
+		if err != OK:
+			var dir := DirAccess.open(base_dir)
+			if dir != null:
+				dir.remove(fname)
+	if not existed:
+		return false
+	# Slot counts as deleted only once neither save file remains.
+	return not FileAccess.file_exists(base_dir.path_join("run_%d.json" % slot)) \
+		and not FileAccess.file_exists(base_dir.path_join("meta_slot_%d.json" % slot))
+
 func apply_preset(idx: int, run: RunState, meta: MetaProfile) -> Array[String]:
 	var warnings: Array[String] = []
 	if idx < 0 or idx >= meta.tactic_presets.size(): warnings.append("preset_missing"); return warnings

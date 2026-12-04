@@ -1,0 +1,20 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_convenience_bench" fade="0.6"]
+
+跨出出口的那一刻，现实世界久违的阳光倾泻而下，暖得让人几乎眯起眼睛。
+街道远处的喧闹声、穿过衣角的微风、还有空气里淡淡的烟火气，全都真切地回到了身边。
+join laru (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+菈露就站在你身侧，被风吹乱了几缕发丝，却一直没有松开与你相扣的手。
+她仰起脸适应了一会儿明亮的天光，转过头看向你时，眼底满是褪去疲惫后的温柔笑意：
+update laru (blush_happy) center [move_time="0.35"]
+
+laru (soft): 「以后……也一起去哪里走走吧。」
+
+laru (blush_happy): 「——就只有我们两个，慢慢逛一逛。」
+
+你反手握紧她的指尖，干脆地答应了。
+update laru (tender) center [animation="Heartbeat" length="0.5"]
+
+阳光把两道并肩的影子拉得很长，这一次，你们有了真正可以一起回去的地方。
+
+leave laru [animation="Fade Out" length="0.4"]

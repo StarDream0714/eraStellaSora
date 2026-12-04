@@ -1,0 +1,51 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_camp_warm" fade="0.6"]
+
+决战的脚步越来越近，菈露却比任何时候都安静。
+join laru (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+她往你身边挪了半步，肩头自然地贴住你的手臂。
+update laru (soft) left [move_time="0.35"]
+
+laru (serious): 「我们可是说好了的，不许逞强，也不许做那种一个人殿后的傻事。」
+
+她微仰起脸，紫红的眼眸映着星尘，褪去了平日的促狭，只剩满眼的认真与偏爱。
+update laru (tender) left [move_time="0.35"]
+
+一根纤细的手指悄悄勾住你的小指，温度顺着皮肤一点点传过来。
+
+laru (soft): 「等把最上面那家伙解决了，我们要一起去水潭边晒太阳，把地图上标好的地方全都走一遍。」
+
+她嘴角扬起一点狡黠又柔软的弧度，
+update laru (wink) left [move_time="0.35"]
+
+laru (blush_happy): 「从第一条鱼，到第一百盒薯条……往后很长很长的日子，菈露大人可都提前向你预定了。不准反悔哦，{master_name}。」
+
+[wait time="0.3"]
+
+营地深处的星光灯投下柔和暖晕，四周静得只剩呼吸声。
+菈露站在你面前，少见地脱下了那副总是戴得严严实实的灰色手套，银灰色的长发顺着肩头垂落，发梢在暖光里泛着细碎的光泽。
+update laru (soft) center [move_time="0.35"]
+
+laru (soft): 「{master_name}——[pause=0.25]我突然觉得，就算把整个人、把往后所有的日子都押在你身上，也一点都不亏。」
+
+她上前一步，主动牵起你的双手，让两人的掌心严丝合缝地贴在一起。
+指尖带着细微的颤意，力道却握得无比坚定。
+update laru (flustered) center [move_time="0.35"]
+
+laru (flustered): 「{master_name}，我喜欢你。」
+
+你反手扣紧她的十指。
+就在心意彻底交汇的刹那，一缕温润澄澈的微光悄然自相贴的掌心亮起，化作流转的誓约光纹缠绕指间，最终无声融进彼此胸口，留下一阵滚烫而笃定的回响。
+update laru (tender) center [animation="Heartbeat" length="0.5"]
+
+菈露望着指间渐渐散去的余辉，眼眶微热，却立刻骄傲地扬起下巴，露出一个耀眼又灵动的笑：
+update laru (blush_happy) center [animation="Tada" length="0.5"]
+
+laru (blush_happy): 「哼哼，这下可盖章生效了，想赖账也来不及啦~」
+
+她攥紧你的手，望向高塔深处，嗓音轻快而滚烫：
+update laru (happy) center [animation="Bounce" length="0.4"]
+
+laru (happy): 「走吧，{master_name}大人。把前面拦路的家伙统统解决掉——然后，我们一起回家。」
+
+leave laru [animation="Fade Out" length="0.4"]

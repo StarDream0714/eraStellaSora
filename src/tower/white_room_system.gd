@@ -24,11 +24,13 @@ func get_enemy_entry(eid: int, meta: MetaProfile) -> Dictionary:
 	var seen_slots: Array = meta.enemy_seen_rules.get(str(eid), [])
 	for r in e.get("rules", []):
 		var revealed: bool = met and seen_slots.has(idx)
-		var aname := str(r.get("action_id",""))
+		var aid := int(r.get("action_id", -1))
+		var rule_txt := "？？？ → ？？？"
+		var action_desc := ""
 		if revealed:
-			for a in data.load_table("actions"):
-				if int(a.id)==int(r.get("action_id",-1)): aname=str(a.name); break
-		rules.append({"slot":idx,"revealed":revealed,"text":"？？？ → ？？？" if not revealed else aname})
+			rule_txt = GambitFormatter.enemy_rule_text(data, eid, r)
+			action_desc = GambitFormatter.enemy_action_summary(data, aid)
+		rules.append({"slot":idx,"revealed":revealed,"text":rule_txt,"desc":action_desc,"cond_type":int(r.get("cond_type",0)),"cond_arg":int(r.get("cond_arg",0)),"cd":int(r.get("cd",0)),"action_id":aid})
 		idx += 1
 	return {"enemy_id":eid,"name":e.get("name",""),"hp":e.get("hp",0),"atk":e.get("atk",0),"def":e.get("def",0),"spd":e.get("spd",0),
 		"tier":e.get("tier",1),"act":_act(eid),"default_action_id":e.get("default_action_id",0),"state":state,
@@ -49,7 +51,7 @@ func enter_white_room(run: RunState, meta: MetaProfile) -> Dictionary:
 
 func prepare_departure(run: RunState, meta: MetaProfile) -> void:
 	run.mem_sealed = run.mem_sealed
-	run.coins = 0 if run.mem_sealed else meta.get_fully_seen_enemy_count(data.enemies()) * 50
+	run.coins = 0 if run.mem_sealed else meta.get_fully_seen_enemy_count(data.enemies()) * 40
 
 func toggle_memory_seal(run: RunState) -> bool:
 	run.mem_sealed = not run.mem_sealed; return run.mem_sealed
@@ -70,9 +72,9 @@ func resolve_ending(run: RunState, meta: MetaProfile) -> Dictionary:
 	elif run.favor >= 100:
 		ending = "place_to_return"
 	var title: String = {"star_track":"未曾坠落的星轨","place_to_return":"一起回去的地方","wind_at_summit":"塔顶的风"}[ending]
-	var fn: String = {"star_track":"GENERIC_SCENE_15","place_to_return":"GENERIC_SCENE_14","wind_at_summit":"GENERIC_SCENE_13"}[ending]
+	var tl: String = {"wind_at_summit":"ending_01_normal","place_to_return":"ending_02_true","star_track":"ending_03_special"}[ending]
 	if not meta.endings_unlocked.has(ending): meta.endings_unlocked.append(ending)
-	return {"ending_id":ending,"title":title,"story_function":fn}
+	return {"ending_id":ending,"title":title,"story_timeline":tl}
 
 func _recap(run: RunState) -> String:
 	match run.current_floor:

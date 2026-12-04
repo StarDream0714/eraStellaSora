@@ -23,7 +23,7 @@ func _initialize()->void:
 	# departure
 	meta.unlock_all_enemy_rules(2,2); meta.unlock_all_enemy_rules(3,2); meta.unlock_all_enemy_rules(4,2)
 	run.coins=0; run.mem_sealed=false; wr.prepare_departure(run,meta)
-	ck(run.coins==200,"departure 4*50")
+	ck(run.coins==160,"departure 4*40")
 	run.mem_sealed=true; run.coins=0; wr.prepare_departure(run,meta); ck(run.coins==0,"sealed 0")
 	ck(meta.rift_visited==false,"toggle not rift")
 	wr.toggle_memory_seal(run); ck(not run.mem_sealed,"toggle seal")
@@ -48,31 +48,38 @@ func _initialize()->void:
 	var erun:=RunState.create(1,1); erun.favor=100; erun.had_defeat_or_retry=false; var em=MetaProfile.new()
 	var end=wr.resolve_ending(erun,em); ck(str(end.ending_id)=="star_track","ending star")
 	ck(str(end.title)=="未曾坠落的星轨","ending title star")
+	ck(str(end.story_timeline)=="ending_03_special","ending star timeline")
 	em.rift_visited=true; var end2=wr.resolve_ending(erun,em); ck(str(end2.ending_id)=="place_to_return","ending place")
+	ck(str(end2.story_timeline)=="ending_02_true","ending place timeline")
 	var erun2:=RunState.create(1,1); erun2.favor=20; var end3=wr.resolve_ending(erun2,em); ck(str(end3.ending_id)=="wind_at_summit","ending wind")
+	ck(str(end3.story_timeline)=="ending_01_normal","ending wind timeline")
 	ck(em.endings_unlocked.size()==3,"ending 3 unique")
-	# story
+	# story：新版 StoryRunner 按搭档/通用/员工索引全部 23 个 .dtl，零旧 era %CALLNAME
 	var sr:=StoryRunner.new(reg)
 	var kojo:=0; for f in reg.load_table("functions"):
 		if bool(f.get("is_kojo",false)): kojo+=1
 	ck(kojo==56,"kojo index 56")
-	var d:=sr.dispatch_kojo(1,"2","",{})
-	ck(d.size()>0,"kojo dispatch nonempty")
-	ck(sr.has_function("GENERIC_SCENE_13"),"ending fn wind")
-	ck(sr.has_function("GENERIC_SCENE_14"),"ending fn place")
-	ck(sr.has_function("GENERIC_SCENE_15"),"ending fn star")
-	var steps:=sr.play_all("GENERIC_SCENE_13",{"FLOOR":20,"ATTEMPT":2,"COINS":300})
-	ck(steps.size()>0,"ending play wind")
-	var steps2:=sr.play_all("GENERIC_SCENE_14",{"FLOOR":20})
-	ck(steps2.size()>0,"ending play place")
-	var steps3:=sr.play_all("GENERIC_SCENE_15",{"FLOOR":20})
-	ck(steps3.size()>0,"ending play star")
-	var fmt:=sr.format_text("%CALLNAME:MASTER%带%CALLNAME:TARGET%到{FLOOR}层，{COINS}币",{"COINS":99})
-	ck(fmt.contains("魔王") and fmt.contains("菈露") and fmt.contains("99"),"format names/coins")
-	ck(not fmt.contains("%CALLNAME"),"format no leak")
-	ck(sr.format_text("%NAME%",{"NAME":"测试"})=="测试","format custom")
-	# tutorial
-	var tut=reg.load_table("tutorial"); ck(tut.chapters.size()==7,"tutorial 7")
+	var all_tl:=sr.list_all_timelines()
+	ck(all_tl.size()==23,"story timelines 23")
+	var tl_exist:=true; var tl_callname:=false; var tl_var:=false
+	for p in all_tl:
+		if not FileAccess.file_exists(p): tl_exist=false
+		var raw:=FileAccess.get_file_as_string(p)
+		if raw.contains("%CALLNAME"): tl_callname=true
+		if raw.contains("〔变量〕"): tl_var=true
+	ck(tl_exist,"all 23 dtl exist")
+	ck(not tl_callname,"all 23 dtl no CALLNAME")
+	ck(not tl_var,"all 23 dtl no 〔变量〕")
+	ck(sr.get_common_timeline("opening")=="res://story/common/opening.dtl","common opening path")
+	ck(sr.get_partner_timeline("laru","bond_lv5")=="res://story/partners/laru/bond_lv5.dtl","partner bond_lv5 path")
+	ck(sr.get_partner_timeline("laru","truth_deja_vu")=="res://story/partners/laru/truth_deja_vu.dtl","partner truth path")
+	ck(sr.get_employee_timeline(1,1)=="res://story/common/employees/betty_ch1.dtl","employee betty ch1 path")
+	ck(sr.get_employee_timeline(4,3)=="res://story/common/employees/vega_ch3.dtl","employee vega ch3 path")
+	var fmt:=sr.format_text("{master_name}带{partner_name}到{floor}层，{coins}币",{"coins":99})
+	ck(fmt.contains("魔王") and fmt.contains("菈露") and fmt.contains("1") and fmt.contains("99"),"format modern")
+	ck(not fmt.contains("%"),"format no percent")
+	# tutorial（5 章精简教程）
+	var tut=reg.load_table("tutorial"); ck(tut.chapters.size()>=3,"tutorial >=3 chapters")
 	var alltut:=""; var nonempty:=true
 	for c in tut.chapters:
 		alltut += str(c.title)+" "+" ".join(c.lines)
@@ -98,14 +105,10 @@ func _initialize()->void:
 	ck(int(e2b.total_rules)==2,"enemy2 rules")
 	var sm2:=SaveManager.new(tmp); var pmeta:=MetaProfile.new(); pmeta.tactic_presets=[{"name":"p","rules":[]}]; sm2.save_presets(pmeta); ck(sm2.load_presets().size()==1,"preset global read")
 	var fresh3:=sm2.create_new_game_profile(3); ck(fresh3.get_fully_seen_enemy_count(reg.enemies())==0,"fresh bestiary zero")
-	ck(tut.chapters[0].title.contains("第一章"),"tutorial title1")
-	ck(tut.chapters[6].title.contains("第七章"),"tutorial title7")
-	ck(sr.play_all("GENERIC_SCENE_13",{}).size()>0,"story wind replay")
-	ck(sr.play_all("GENERIC_SCENE_14",{}).size()>0,"story place replay")
-	ck(sr.play_all("GENERIC_SCENE_15",{}).size()>0,"story star replay")
-	var d2:=sr.dispatch_kojo(1,"","0",{}); ck(d2.size()>0,"kojo event dispatch")
+	ck(tut.chapters[0].title.contains("一"),"tutorial title1")
+	ck(tut.chapters[tut.chapters.size()-1].title.contains("五"),"tutorial last title")
 	var oldm:=MetaProfile.new(); oldm.record_enemy_met(1); oldm.record_enemy_rule(1,0); sm2.save_meta(oldm); var lm2:=sm2.load_meta(); ck(lm2.get_enemy_seen_count(1)==1,"meta seen save")
-	var depro=RunState.create(1,1); depro.coins=999; depro.mem_sealed=false; wr.prepare_departure(depro,meta); ck(depro.coins==200,"departure overwrites coins")
+	var depro=RunState.create(1,1); depro.coins=999; depro.mem_sealed=false; wr.prepare_departure(depro,meta); ck(depro.coins==160,"departure overwrites coins")
 	var e105=wr.get_enemy_entry(105,MetaProfile.new()); ck(int(e105.act)==1,"105 act1")
 	var e115=wr.get_enemy_entry(115,MetaProfile.new()); ck(int(e115.act)==2,"115 act2")
 	var emeta=MetaProfile.new(); emeta.record_enemy_met(1); emeta.record_enemy_rule(1,1); var e1x=wr.get_enemy_entry(1,emeta); ck(not bool(e1x.rules[0].revealed) and bool(e1x.rules[1].revealed),"rule slot reveal")

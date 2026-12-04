@@ -3,6 +3,8 @@ extends Node
 
 signal page_changed(name: String)
 
+const BondRewardOverlayScript = preload("res://src/scenes/components/bond_reward_overlay.gd")
+
 var data: EraDataRegistry
 var save_manager: SaveManager
 var meta: MetaProfile
@@ -39,6 +41,7 @@ func _ready() -> void:
 	bgm = BgmManager.new()
 	bgm.name = "BgmManager"
 	add_child(bgm)
+	UISfx.install(self)
 	show_title()
 
 func play_bgm(track_key: String) -> void:
@@ -53,11 +56,29 @@ func toggle_bgm() -> bool:
 		bgm = BgmManager.new()
 		bgm.name = "BgmManager"
 		add_child(bgm)
-	return bgm.toggle_mute()
+	var muted_now := bgm.toggle_mute()
+	UISfx.set_muted(muted_now)
+	return muted_now
 
 func clear_page() -> void:
+	DialogicStoryBridge.stop_if_running()
 	for c in page_root.get_children():
 		page_root.remove_child(c); c.queue_free()
+	shell = null
+	current_battle_view = null
+
+
+## 统一 Dialogic 演出上下文：魔王名/性别 + 搭档名。
+func _dialogic_ctx() -> Dictionary:
+	var mname: String = pending_master_name
+	var mgender: String = pending_master_gender
+	if run != null:
+		if str(run.master_name) != "": mname = str(run.master_name)
+		if str(run.master_gender) != "": mgender = str(run.master_gender)
+	elif meta != null:
+		if str(meta.master_name) != "": mname = str(meta.master_name)
+		if str(meta.master_gender) != "": mgender = str(meta.master_gender)
+	return {"master_name": mname, "master_gender": mgender, "partner_name": "菈露"}
 
 func show_page(scene_path: String, setup: Callable = Callable()) -> Node:
 	clear_page()
@@ -86,7 +107,7 @@ func sync_scene_bgm() -> void:
 		_: play_bgm("tower")
 
 func show_content(scene_path: String, setup: Callable = Callable()) -> Node:
-	if shell==null or not is_instance_valid(shell): show_shell()
+	if shell == null or not is_instance_valid(shell) or shell.is_queued_for_deletion(): show_shell()
 	var ps: PackedScene=load(scene_path)
 	if ps==null: return null
 	var n: Node = ps.instantiate()
@@ -115,10 +136,11 @@ func show_partner_select() -> void:
 	show_page("res://src/scenes/partner_select.tscn", func(n): n.setup(self))
 
 func show_employee_select() -> void:
-	play_bgm("tower")
+	play_bgm("title")
 	show_page("res://src/scenes/employee_select.tscn", func(n): n.setup(self))
 
 func start_new_game(employee_id: int) -> void:
+	var is_fresh_new_game := not departing
 	if not departing:
 		meta = save_manager.create_new_game_profile(0)
 	tower = TowerEngine.new(data, RandomNumberGenerator.new())
@@ -135,8 +157,18 @@ func start_new_game(employee_id: int) -> void:
 		tower.meta.master_gender = pending_master_gender
 	run = tower.run; battle = tower.battle_engine
 	tower.begin_floor()
-	play_bgm("tower")
-	show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
+	if is_fresh_new_game:
+		play_bgm("story_opening")
+		show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
+		_play_story_timelines(
+			["res://story/common/opening.dtl", "res://story/partners/laru/intro.dtl"],
+			func() -> void: sync_scene_bgm(),
+			true
+		)
+	else:
+		show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
+		sync_scene_bgm()
+
 
 func continue_floor() -> void:
 	if tower == null: return
@@ -175,7 +207,9 @@ func submit_command(cmd: int) -> void:
 		if run.phase == "LOOT_DRAFT": show_loot()
 		elif run.phase == "RUN_VICTORY": finish_run()
 	if not tower.last_favor_events.is_empty():
-		_favor_story(tower.last_favor_events); tower.last_favor_events = []
+		var favor_evs: Array = tower.last_favor_events.duplicate()
+		tower.last_favor_events.clear()
+		_favor_story(favor_evs)
 
 func show_loot() -> void:
 	show_content("res://src/scenes/loot_draft_view.tscn", func(n): n.setup(self))
@@ -230,7 +264,14 @@ func abandon_run() -> void:
 func save_game(slot: int = 1) -> bool:
 	if run == null: return false
 	current_slot=slot
-	return save_manager.save_run(slot,run) and save_manager.save_meta_slot(slot,tower.meta)
+	var ok := save_manager.save_run(slot,run) and save_manager.save_meta_slot(slot,tower.meta)
+	if ok: UISfx.play("save")
+	return ok
+
+func delete_save(slot: int) -> bool:
+	var ok := save_manager.delete_slot(slot)
+	if ok: UISfx.play("cancel")
+	return ok
 
 func load_game(slot: int = 1) -> bool:
 	var r := save_manager.load_run(slot); var m := save_manager.load_meta_slot(slot)
@@ -271,6 +312,7 @@ func shop_spirit_price(id:int) -> int:
 func buy_shop_item(id:int) -> Dictionary:
 	var res:=tower.shop_session.buy_item(id); run=tower.run
 	if bool(res.ok):
+		UISfx.play("coin")
 		if id==4: _favor_story(res.get("favor_events",[]))
 		elif id==1: manual_draft_kind="general"; shop_return=true; show_loot(); return res
 		elif id==2: manual_draft_kind="chip"; shop_return=true; show_loot(); return res
@@ -278,7 +320,9 @@ func buy_shop_item(id:int) -> Dictionary:
 	show_shop(); return res
 
 func buy_spirit(id:int) -> Dictionary:
-	var res:=tower.shop_session.buy_spirit(id); run=tower.run; show_shop(); return res
+	var res:=tower.shop_session.buy_spirit(id); run=tower.run
+	if bool(res.ok): UISfx.play("coin")
+	show_shop(); return res
 
 func reset_shop() -> Dictionary:
 	var res:=tower.shop_session.reset_stock(); run=tower.run; show_shop(); return res
@@ -312,6 +356,17 @@ func event_action(opt:int) -> Dictionary:
 func show_employee() -> void:
 	show_content("res://src/scenes/employee_view.tscn", func(n): n.setup(self))
 	sync_scene_bgm()
+	var emp_id := int(run.selected_employee_id)
+	var chapter := clampi(run.employee_step, 1, 3)
+	var slug: String = str(DialogicStoryBridge.EMPLOYEE_SLUGS.get(emp_id, ""))
+	if slug != "":
+		_play_story_timelines(
+			["res://story/common/employees/%s_ch%d.dtl" % [slug, chapter]],
+			Callable(),
+			true
+		)
+	else:
+		DialogicStoryBridge.play_employee_timeline(emp_id, chapter, _dialogic_ctx())
 
 func employee_action(opt:int) -> Dictionary:
 	var res:=tower.choose_employee_option(opt); run=tower.run
@@ -320,31 +375,34 @@ func employee_action(opt:int) -> Dictionary:
 	if str(tower.current_draft_kind)!="": manual_draft_kind=tower.current_draft_kind; show_loot(); return res
 	continue_floor(); return res
 
-func _favor_story(events:Array, title:String="羁绊解锁") -> void:
-	var levels:Array = data.load_table("milestones").get("bond",{}).get("levels",[])
-	var lines:Array[String] = []
-	var banners:Array[String] = []
-	for ev in events:
-		var key:=str(ev)
-		if not key.begins_with("BOND_LV"): continue
-		var lv:=int(key.replace("BOND_LV",""))
-		for level in levels:
-			if int(level.get("lv",0))!=lv: continue
-			var parts:Array[String]=[]
-			for u in level.get("unlocks",[]): parts.append(str(u))
-			for r in level.get("rewards",[]):
-				var typ:=str(r.get("type","")); var nm:=str(r.get("name",""))
-				if typ=="extra_skill": parts.append("习得额外技能「%s」" % nm)
-				elif typ=="chip": parts.append("获得秘纹「%s」" % nm)
-				elif typ=="battle_start_energy": parts.append("开战初始能量+%d" % int(r.get("value",0)))
-				elif typ=="command_points_base": parts.append("基础指令点提升至%d" % int(r.get("value",0)))
-			lines.append("羁绊 LV%d" % lv)
-			lines.append_array(parts)
-			banners.append("【羁绊 LV%d 解锁】%s" % [lv,"；".join(parts)])
-	if lines.is_empty():
-		for e in events: lines.append(str(e))
-	if lines.is_empty(): return
-	show_story(lines,title,"\n".join(banners))
+func _favor_story(events: Array, _title: String = "羁绊解锁") -> void:
+	var ev_copy: Array = events.duplicate()
+	if tower != null:
+		tower.last_favor_events.clear()
+	var seq: Array[String] = []
+	var bond_lvs: Array[int] = []
+	for ev in ev_copy:
+		var key := str(ev)
+		if not key.begins_with("BOND_LV"):
+			continue
+		var lv := int(key.replace("BOND_LV", ""))
+		seq.append("res://story/partners/laru/bond_lv%d.dtl" % lv)
+		if not bond_lvs.has(lv):
+			bond_lvs.append(lv)
+		if lv == 5 and meta != null and tower != null and (meta.attempt_count >= 1 or meta.rift_visited) and not meta.truth_event_seen:
+			tower.white_room.mark_truth(meta)
+			seq.append("res://story/partners/laru/truth_deja_vu.dtl")
+	if not seq.is_empty():
+		var on_story_done := func() -> void:
+			show_bond_reward_overlay(bond_lvs)
+		_play_story_timelines(seq, on_story_done, true)
+		return
+	# 无 BOND_LV* 的纯系统提示走轻量纯文本弹窗兜底。
+	var lines: Array[String] = []
+	for e in ev_copy:
+		lines.append(str(e))
+	if not lines.is_empty():
+		show_story(lines, _title)
 
 func show_white_room() -> void:
 	play_bgm("white_room")
@@ -353,18 +411,208 @@ func show_white_room() -> void:
 func finish_run() -> void:
 	if tower == null: return
 	if tower.run.phase=="RUN_VICTORY" and not tower.last_ending.is_empty():
-		var o=show_story_overlay_function(str(tower.last_ending.story_function))
-		if o!=null: o.on_done=func(): _after_run_end()
-		else: _after_run_end()
+		var tl_key := str(tower.last_ending.get("story_timeline", "ending_01_normal"))
+		_play_story_timelines(
+			["res://story/partners/laru/%s.dtl" % tl_key],
+			func() -> void: _after_run_end(),
+			true
+		)
 	else: _after_run_end()
+
+
+## 羁绊剧情结束后弹出 LV 奖励结算卡；无奖励时直接回调。
+func show_bond_reward_overlay(bond_levels: Array[int], on_closed: Callable = Callable()) -> Node:
+	if bond_levels.is_empty():
+		if on_closed.is_valid():
+			on_closed.call()
+		return null
+	if page_root == null:
+		if on_closed.is_valid():
+			on_closed.call()
+		return null
+	var overlay: Node = BondRewardOverlayScript.new()
+	overlay.name = "BondRewardOverlay"
+	page_root.add_child(overlay)
+	overlay.set("z_index", 20)
+	overlay.call("setup", self, bond_levels, on_closed)
+	return overlay
+
+
+## 统一剧情播放入口：区分已阅/未阅，第二次尝试起对已阅片段弹出跳过确认。
+func _play_story_timelines(paths: Array[String], on_done: Callable = Callable(), allow_skip_prompt: bool = true) -> void:
+	if paths.is_empty():
+		if on_done.is_valid():
+			on_done.call()
+		return
+	var seen_paths: Array[String] = []
+	var unseen_paths: Array[String] = []
+	for p in paths:
+		if meta != null and meta.has_seen_timeline(p):
+			seen_paths.append(p)
+		else:
+			unseen_paths.append(p)
+	if allow_skip_prompt and meta != null and meta.attempt_count >= 1 and not seen_paths.is_empty():
+		_show_seen_story_skip_overlay(paths, seen_paths, unseen_paths, on_done)
+		return
+	_mark_timelines_seen(paths)
+	_play_story_paths(paths, on_done)
+
+
+func _mark_timelines_seen(paths: Array[String]) -> void:
+	if meta == null:
+		return
+	for p in paths:
+		meta.mark_timeline_seen(p)
+
+
+func _play_story_paths(paths: Array[String], on_done: Callable = Callable()) -> void:
+	if paths.is_empty():
+		if on_done.is_valid():
+			on_done.call()
+		return
+	if paths.size() == 1:
+		DialogicStoryBridge.play_timeline(paths[0], _dialogic_ctx(), on_done)
+	else:
+		DialogicStoryBridge.play_sequence(paths, _dialogic_ctx(), on_done)
+
+
+func _show_seen_story_skip_overlay(paths: Array[String], seen_paths: Array[String], unseen_paths: Array[String], on_done: Callable) -> void:
+	if page_root == null:
+		_mark_timelines_seen(paths)
+		_play_story_paths(paths, on_done)
+		return
+
+	var overlay := Control.new()
+	overlay.name = "SeenStorySkipOverlay"
+	overlay.z_index = 20
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	page_root.add_child(overlay)
+
+	var shade := ColorRect.new()
+	shade.name = "SeenStorySkipShade"
+	shade.color = Color(0.09, 0.18, 0.34, 0.48)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(shade)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+
+	var card := PanelContainer.new()
+	card.name = "SeenStorySkipCard"
+	card.theme_type_variation = "CardPanel"
+	card.custom_minimum_size = Vector2(620, 0)
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(card)
+	UIMotion.pop_modal(card)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	card.add_child(v)
+
+	var title := Label.new()
+	title.name = "SeenStorySkipTitle"
+	title.text = "已阅剧情跳过提示"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", UITheme.GOLD)
+	v.add_child(title)
+
+	var seen_lines: Array[String] = []
+	for p in seen_paths:
+		seen_lines.append("・" + _timeline_title(p))
+	var seen_list := Label.new()
+	seen_list.name = "SeenStoryList"
+	seen_list.text = "已观看过的剧情：\n" + "\n".join(seen_lines)
+	seen_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	seen_list.add_theme_font_size_override("font_size", 15)
+	seen_list.add_theme_color_override("font_color", UITheme.TEXT)
+	v.add_child(seen_list)
+
+	var prompt := Label.new()
+	prompt.text = "本段剧情已在之前的旅途中观看过，是否直接跳过剧情演出？"
+	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	prompt.add_theme_font_size_override("font_size", 15)
+	prompt.add_theme_color_override("font_color", UITheme.TEXT)
+	v.add_child(prompt)
+
+	if not unseen_paths.is_empty():
+		var mixed := Label.new()
+		mixed.name = "SeenStoryMixedHint"
+		mixed.text = "其中包含首次触发的新剧情，选择「直接跳过」仅跳过已看过的片段并立即进入新剧情。"
+		mixed.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mixed.add_theme_font_size_override("font_size", 14)
+		mixed.add_theme_color_override("font_color", UITheme.CYAN)
+		v.add_child(mixed)
+
+	var btns := HBoxContainer.new()
+	btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	btns.add_theme_constant_override("separation", 12)
+	v.add_child(btns)
+
+	var skip_btn := Button.new()
+	skip_btn.name = "SkipSeenBtn"
+	skip_btn.text = "直接跳过"
+	skip_btn.custom_minimum_size = Vector2(180, 44)
+	skip_btn.theme_type_variation = "AccentButton"
+	skip_btn.pressed.connect(func() -> void:
+		overlay.queue_free()
+		if not unseen_paths.is_empty():
+			_mark_timelines_seen(unseen_paths)
+			_play_story_paths(unseen_paths, on_done)
+		elif on_done.is_valid():
+			on_done.call()
+	)
+	btns.add_child(skip_btn)
+
+	var watch_btn := Button.new()
+	watch_btn.name = "WatchSeenBtn"
+	watch_btn.text = "观看演出"
+	watch_btn.custom_minimum_size = Vector2(180, 44)
+	watch_btn.theme_type_variation = "SecondaryButton"
+	watch_btn.pressed.connect(func() -> void:
+		overlay.queue_free()
+		_mark_timelines_seen(paths)
+		_play_story_paths(paths, on_done)
+	)
+	btns.add_child(watch_btn)
+
+
+## 已阅剧情中文标题映射：覆盖开场、羁绊、真相、员工三幕与三大结局。
+func _timeline_title(path: String) -> String:
+	var key := path.get_file().get_basename()
+	var titles := {
+		"opening": "序章 · 星塔启程",
+		"intro": "初遇 · 菈露",
+		"bond_lv1": "羁绊 LV1",
+		"bond_lv2": "羁绊 LV2",
+		"bond_lv3": "羁绊 LV3",
+		"bond_lv4": "羁绊 LV4",
+		"bond_lv5": "羁绊 LV5",
+		"truth_deja_vu": "特别事件 · 既视感的彼端",
+		"betty_ch1": "贝缇丽 · 第1章",
+		"betty_ch2": "贝缇丽 · 第2章",
+		"betty_ch3": "贝缇丽 · 第3章",
+		"portia_ch1": "波西亚 · 第1章",
+		"portia_ch2": "波西亚 · 第2章",
+		"portia_ch3": "波西亚 · 第3章",
+		"perna_ch1": "珀尔娜 · 第1章",
+		"perna_ch2": "珀尔娜 · 第2章",
+		"perna_ch3": "珀尔娜 · 第3章",
+		"vega_ch1": "维嘉尔 · 第1章",
+		"vega_ch2": "维嘉尔 · 第2章",
+		"vega_ch3": "维嘉尔 · 第3章",
+		"ending_01_normal": "结局 · 塔顶的风",
+		"ending_02_true": "结局 · 一起回去的地方",
+		"ending_03_special": "结局 · 未曾坠落的星轨",
+	}
+	return str(titles.get(key, key))
 
 func _after_run_end() -> void:
 	tower.enter_white_room(); run=tower.run; meta=tower.meta
-	var dv=tower.white_room.check_deja_vu(meta)
-	if bool(dv.get("triggered",false)) and not bool(dv.get("truth",false)): _favor_story(["既视感：白房的灯光再次为你亮起。"], "既视感")
-	if bool(dv.get("truth",false)) and not meta.truth_event_seen:
-		tower.white_room.mark_truth(meta)
-		show_story(["★ 特别事件：既视感的彼端","白房的门外，出现了上一次尝试留下的星光。","你终于想起来，这座塔已经见过你很多次。"],"既视感的彼端")
 	save_manager.save_meta_slot(current_slot,meta)
 	show_white_room()
 
@@ -386,9 +634,6 @@ func show_tutorial() -> void:
 func show_status() -> void:
 	if page_root.find_child("StatusPopup",true,false) != null: return
 	var p=load("res://src/scenes/components/status_popup.tscn").instantiate(); page_root.add_child(p); p.setup(self)
-
-func show_story_overlay_function(fn:String) -> Node:
-	var o=load("res://src/scenes/components/story_overlay.tscn").instantiate(); page_root.add_child(o); o.setup(self); o.play_function(fn,{"MASTER": run.master_name if run != null else pending_master_name}); return o
 
 func show_gambit_editor() -> void:
 	gambit_editor = show_page("res://src/scenes/gambit_editor_view.tscn", func(n): n.setup(self))
@@ -415,7 +660,7 @@ func close_modal() -> void:
 func show_presets() -> void:
 	open_modal("res://src/scenes/components/preset_popup.tscn","战术预设",Vector2(820,560),func(n): n.setup(self))
 func show_save_popup() -> void:
-	open_modal("res://src/scenes/components/save_popup.tscn", "保存进度", Vector2(680, 420), func(n): n.setup(self), false)
+	open_modal("res://src/scenes/components/save_popup.tscn", "保存进度", Vector2(720, 480), func(n): n.setup(self), false)
 
 func show_skill_picker(ri: int) -> void:
 	var on_pick := func(sid: int) -> void:

@@ -1,0 +1,38 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+join laru (serious) center [animation="Fade In Up" length="0.4" wait="true"]
+
+走到一半，菈露突然停下身来看着你，目光从你的手、你的肩，一路落到你下意识挡在她身前的那个位置。
+
+laru (serious): 「说起来，{master_name}你每次都能指挥我避开没见过的招式。」
+
+update laru (worried) center [move_time="0.35"]
+
+laru (worried): 「你替我挡下刚才那招魔法的时候，眼神不像第一次见我，倒像……[pause=0.3]已经见过很多次了。」
+
+你张了张嘴。她却先一步伸手，握住了你的双手。
+
+laru (serious): 「我观察你很久了，{master_name}。」
+
+laru (worried): 「那些“直觉”不像是第一次尝试该有的东西。」
+
+火光在她眼底晃了一下。她没有后退，反而把长枪横在身前。
+
+laru (serious): 「所以，你一直在重来，对吗？[pause=0.25]带着上一次、甚至可能是上上一次的记忆，一个人走回来。」
+
+你没有否认，也没有承认。只不过此时此刻，沉默就是一种默认。
+她低下头，笑了一声，声音有点哑，却没有半点退缩。
+update laru (soft) center [move_time="0.35"]
+
+laru (soft): 「{master_name}，我不知道你到底是何方神圣。」
+
+laru (talk): 「但是我们已经约定好了，所以——」
+
+laru (blush_happy): 「把你的后背、你的真相，都分我一半吧。」
+
+她抬起眼，长枪在地上轻轻一顿，像盖下一枚不会再褪色的章。
+update laru (happy) center [animation="Bounce" length="0.45"]
+
+laru (happy): 「放心吧，{master_name}——不会再有下一次了。」
+
+leave laru [animation="Fade Out" length="0.4"]

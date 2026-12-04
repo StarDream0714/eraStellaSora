@@ -1,0 +1,18 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_hall" fade="0.6"]
+
+最终 BOSS 倒下的那一刻，喧嚣与压迫感骤然抽离，整座星塔安静得近乎空旷。
+尽头的电梯缓缓打开，通向塔外的按钮缓缓亮起。
+join laru (soft) center [animation="Fade In Up" length="0.4" wait="true"]
+
+你们并肩站在光与影的交界线上，一时谁都没有急着先迈出那一步。
+仿佛只要再多停一秒，这一路并肩走过的路就不会这么快沦为一场醒来便淡去的记忆。
+
+maou (smile): 「回去吧。」
+
+菈露偏过头看了你一眼，轻轻点了点头。
+update laru (tender) center [move_time="0.35"]
+
+逆着明亮的灯光，她唇边浮起一个极淡的笑——那里面藏着某种你没能彻底看懂、她也没打算说出口的东西。
+update laru [animation="Heartbeat" length="0.5"]
+
+leave laru [animation="Fade Out" length="0.4"]

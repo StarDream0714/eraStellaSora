@@ -1,0 +1,24 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_store" fade="0.6"]
+
+你在便利店的旧书架旁偶遇了维嘉尔。
+join vega (normal) center [animation="Fade In Up" length="0.4" wait="true"]
+
+聊起货架上从未更新的商品，你随口提起珀尔娜曾给过你塔外换来的蛋糕。
+她唇边的笑意刹那僵住，随即轻咳一声恢复从容。
+update vega (awkward) center [animation="Shake X" length="0.35"]
+
+vega (awkward): 「咳咳……方才有些失态，回头再找她算账呢。」
+
+她岔开话题，抽出泛黄的《诺瓦地理志》，聊起松川温泉泡汤后叉腰喝牛奶与弹弹球的习俗时，红眸明显发亮。
+update vega (happy) center [move_time="0.35"]
+
+vega (soft): 「因为人家无法离开星塔，这本书便是我了解外面世界为数不多的窗口呢。」
+
+vega (smile): 「{master_name}大人下次方便的话，能帮我带几本新刊回来吗？」
+
+见你爽快应下，她欣喜地欠了欠身。
+update vega (happy) center [animation="Bounce" length="0.45"]
+
+vega (happy): 「身为{master_name}大人的仆人，我一定会为您准备满意的回礼哦~」
+
+leave vega [animation="Fade Out" length="0.4"]

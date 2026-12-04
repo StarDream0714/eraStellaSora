@@ -1,0 +1,76 @@
+{
+"@path": "res://addons/dialogic/Resources/character.gd",
+"@subpath": NodePath(""),
+&"_translation_id": "",
+&"color": Color(0.24, 0.62, 0.86, 1),
+&"custom_info": {},
+&"default_portrait": "normal",
+&"description": "",
+&"display_name": "贝缇丽",
+&"mirror": false,
+&"nicknames": [],
+&"offset": Vector2(0, 14),
+&"portraits": {
+"normal": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/normal.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"closed_eyes": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/closed_eyes.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"talk": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/talk.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"wink": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/wink.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"annoyed": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/annoyed.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"soft": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/soft.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"flustered": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/flustered.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"angry": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/angry.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"serious": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/serious.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"glare": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/betty/glare.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+}
+},
+&"scale": 0.95
+}

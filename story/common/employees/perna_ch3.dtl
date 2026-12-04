@@ -1,0 +1,23 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tea_room" fade="0.6"]
+
+这一次没有借口与交易，长桌上只摆着温热的塔外餐点与红茶。
+join perna (normal) center [animation="Fade In Up" length="0.4" wait="true"]
+
+珀尔娜为你拉开椅子，往日爱捉弄人的笑意里罕见地透出几分郑重。
+席间她像从前那样替你斟茶，笑着聊起影戏里的重逢。
+update perna (soft) center [move_time="0.35"]
+
+可等餐盘渐空，她却忽然安静下来，微倾过身，轻轻吹熄了桌上的黑色提灯。
+update perna (serious) center [move_time="0.35"]
+
+暖黄火光刹那隐没，昏暗里，唯有她近在咫尺的红眸亮得格外清晰。
+update perna (dark) center [move_time="0.35"]
+
+perna (dark): 「{master_name}大人，今天没有急性气球病，也没有善意的小谎言哦。」
+
+perna (serious): 「我离不开星塔，而您终究属于塔外。」
+
+perna (soft): 「可如果这一次不是玩笑——[pause=0.25]人家是真的，想把您留在身边呢。」
+
+昏暗随之静了下来，只余未散的茶香，和她不再躲闪的目光。
+leave perna [animation="Fade Out" length="0.4"]

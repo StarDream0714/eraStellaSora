@@ -1,69 +1,98 @@
 class_name StoryRunner
 extends RefCounted
 
-var data: EraDataRegistry
-var index: Dictionary = {}
-var current: Array = []
-var cursor: int = 0
-var context: Dictionary = {}
+## Godot 原生剧情索引（告别旧 era 口上）：按搭档 / 通用 / 员工分类的 .dtl 目录表。
+## 不再扫描 data/story_*.json，不再使用 KOJO_K1_* 或 %CALLNAME:1%。
 
-func _init(registry: EraDataRegistry) -> void:
-	data = registry; _load()
+## 公共剧情时间轴。
+const COMMON_TIMELINES := {
+	"opening": "res://story/common/opening.dtl",
+}
 
-func _load() -> void:
-	var dir := DirAccess.open("res://data")
-	if dir == null: return
-	dir.list_dir_begin(); var f := dir.get_next()
-	while f != "":
-		if f.begins_with("story_") and f.ends_with(".json"):
-			var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/" + f))
-			if raw is Dictionary:
-				for fn in raw.get("functions", []): index[str(fn.function)] = fn
-		f = dir.get_next()
-	dir.list_dir_end()
-	for fn in data.load_table("functions"):
-		if bool(fn.get("is_kojo", false)): index[str(fn.name)] = index.get(str(fn.name), {"function":fn.name,"lines":[],"choices":[]})
+## 员工剧情时间轴：员工 1..4 × 章节 1..3。
+const EMPLOYEE_TIMELINES := {
+	1: {
+		1: "res://story/common/employees/betty_ch1.dtl",
+		2: "res://story/common/employees/betty_ch2.dtl",
+		3: "res://story/common/employees/betty_ch3.dtl",
+	},
+	2: {
+		1: "res://story/common/employees/portia_ch1.dtl",
+		2: "res://story/common/employees/portia_ch2.dtl",
+		3: "res://story/common/employees/portia_ch3.dtl",
+	},
+	3: {
+		1: "res://story/common/employees/perna_ch1.dtl",
+		2: "res://story/common/employees/perna_ch2.dtl",
+		3: "res://story/common/employees/perna_ch3.dtl",
+	},
+	4: {
+		1: "res://story/common/employees/vega_ch1.dtl",
+		2: "res://story/common/employees/vega_ch2.dtl",
+		3: "res://story/common/employees/vega_ch3.dtl",
+	},
+}
 
-func has_function(fn: String) -> bool: return index.has(fn)
+## 搭档剧情时间轴：按搭档 ID 索引（未来新增搭档只需新增键）。
+const PARTNER_TIMELINES := {
+	"laru": {
+		"intro": "res://story/partners/laru/intro.dtl",
+		"bond_lv1": "res://story/partners/laru/bond_lv1.dtl",
+		"bond_lv2": "res://story/partners/laru/bond_lv2.dtl",
+		"bond_lv3": "res://story/partners/laru/bond_lv3.dtl",
+		"bond_lv4": "res://story/partners/laru/bond_lv4.dtl",
+		"bond_lv5": "res://story/partners/laru/bond_lv5.dtl",
+		"truth_deja_vu": "res://story/partners/laru/truth_deja_vu.dtl",
+		"ending_01_normal": "res://story/partners/laru/ending_01_normal.dtl",
+		"ending_02_true": "res://story/partners/laru/ending_02_true.dtl",
+		"ending_03_special": "res://story/partners/laru/ending_03_special.dtl",
+	},
+}
 
-func start_function(fn: String, ctx: Dictionary = {}) -> bool:
-	if not index.has(fn): return false
-	context = ctx.duplicate(true); current.clear(); cursor=0
-	var e: Dictionary = index[fn]
-	for ln in e.get("lines", []): current.append({"type":"LINE","speaker":"","text":format_text(str(ln.text),context),"raw":str(ln.text)})
-	for c in e.get("choices", []): current.append({"type":"CHOICE","speaker":"","text":format_text(str(c),context),"raw":str(c)})
-	return true
 
-func next_step() -> Dictionary:
-	if cursor >= current.size(): return {}
-	var s: Dictionary = current[cursor]; cursor += 1; return s
+func _init(_registry: Variant = null) -> void:
+	pass
 
-func play_all(fn: String, ctx: Dictionary = {}) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if not start_function(fn, ctx): return out
-	while cursor < current.size(): out.append(next_step())
+
+## 查询公共剧情时间轴路径；未命中返回空字符串。
+func get_common_timeline(key: String) -> String:
+	return str(COMMON_TIMELINES.get(key, ""))
+
+
+## 查询员工剧情时间轴路径；未命中返回空字符串。
+func get_employee_timeline(emp_id: int, ch: int) -> String:
+	var emp: Dictionary = EMPLOYEE_TIMELINES.get(emp_id, {})
+	return str(emp.get(ch, ""))
+
+
+## 查询搭档剧情时间轴路径；未命中返回空字符串。
+func get_partner_timeline(partner_id: String, key: String) -> String:
+	var p: Dictionary = PARTNER_TIMELINES.get(partner_id, {})
+	return str(p.get(key, ""))
+
+
+## 列出全部 23 个 .dtl 时间轴路径。
+func list_all_timelines() -> Array[String]:
+	var out: Array[String] = []
+	for k in COMMON_TIMELINES:
+		out.append(str(COMMON_TIMELINES[k]))
+	for pid in PARTNER_TIMELINES:
+		var p: Dictionary = PARTNER_TIMELINES[pid]
+		for k in p:
+			out.append(str(p[k]))
+	for eid in EMPLOYEE_TIMELINES:
+		var emp: Dictionary = EMPLOYEE_TIMELINES[eid]
+		for ch in emp:
+			out.append(str(emp[ch]))
 	return out
 
-func dispatch_kojo(char_id: int, scene: String, event: String, ctx: Dictionary = {}) -> Array[Dictionary]:
-	var prefix := "KOJO_K%d" % char_id
-	var candidates: Array[String] = []
-	if event != "": candidates.append("%s_EVT_%s" % [prefix,event])
-	if scene != "": candidates.append("%s_SCENE_%s" % [prefix,scene])
-	for fn in candidates:
-		if index.has(fn): return play_all(fn,ctx)
-	return []
 
+## 现代 Godot 占位符格式化：仅支持 {master_name} / {partner_name} / {floor} / {attempt} / {coins}。
 func format_text(raw: String, ctx: Dictionary = {}) -> String:
-	var c := ctx.duplicate(true)
-	c["MASTER"] = c.get("MASTER","魔王"); c["TARGET"] = c.get("TARGET","菈露")
-	c["NAME"] = c.get("NAME",c["TARGET"]); c["PARTNER"] = c.get("PARTNER",c["TARGET"])
 	var s := raw
-	s = s.replace("%CALLNAME:MASTER%", str(c["MASTER"])).replace("%CALLNAME:TARGET%", str(c["TARGET"]))
-	s = s.replace("%MASTER%", str(c["MASTER"])).replace("%TARGET%", str(c["TARGET"]))
-	s = s.replace("%NAME%", str(c["NAME"])).replace("%PARTNER%", str(c["PARTNER"]))
-	s = s.replace("{FLOOR}", str(c.get("FLOOR",1))).replace("{ATTEMPT}", str(c.get("ATTEMPT",0))).replace("{COINS}", str(c.get("COINS",0)))
-	var re := RegEx.new(); re.compile("%([A-Za-z0-9_]+)%")
-	for m in re.search_all(s):
-		var key := m.get_string(1)
-		if c.has(key): s = s.replace(m.get_string(0), str(c[key]))
+	s = s.replace("{master_name}", str(ctx.get("master_name", "魔王")))
+	s = s.replace("{partner_name}", str(ctx.get("partner_name", "菈露")))
+	s = s.replace("{floor}", str(ctx.get("floor", 1)))
+	s = s.replace("{attempt}", str(ctx.get("attempt", 0)))
+	s = s.replace("{coins}", str(ctx.get("coins", 0)))
 	return s

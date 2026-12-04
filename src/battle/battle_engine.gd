@@ -55,7 +55,7 @@ func start_battle(config: Dictionary) -> Array[BattleEvent]:
 	state.enemy_spd = int(enemy.get("spd", 0))
 	state.enemy_tier = "boss" if int(enemy.get("rank", 1)) == 3 else ("elite" if int(enemy.get("rank", 1)) == 2 else "normal")
 	var p: Dictionary = reg.load_table("player")
-	state.player_hp = int(p.get("hp", 300)); state.player_max_hp = state.player_hp
+	state.player_hp = int(p.get("hp", 500)); state.player_max_hp = state.player_hp
 	state.player_atk = int(p.get("atk", 40)); state.player_def = int(p.get("def", 10))
 	state.player_spd = int(p.get("spd", 10)); state.player_crit = int(p.get("crit", 5))
 	state.player_critdmg = int(p.get("critdmg", 150)); state.player_en_max = int(p.get("en_max", 190))
@@ -65,9 +65,15 @@ func start_battle(config: Dictionary) -> Array[BattleEvent]:
 	modifiers.setup(config)
 	state.command_points = int(config.get("command_points", 2 if modifiers.bond_lv >= 5 else 1))
 	state.player_shield = int(config.get("start_shield", 0))
+	var shield_before_start: int = state.player_shield
+	var energy_before_start: int = state.player_energy
 	modifiers.start(state)
+	var start_shield_gain: int = state.player_shield - shield_before_start
+	var start_energy_gain: int = state.player_energy - energy_before_start
+	var start_cp_gain: int = 0
 	if modifiers.has(27) and bool(config.get("enemy_fully_seen", false)):
 		state.command_points += 1
+		start_cp_gain = 1
 	state.extra_skill_ids.clear()
 	for v in config.get("extra_skills", []): state.extra_skill_ids.append(int(v))
 	rules.clear()
@@ -82,6 +88,14 @@ func start_battle(config: Dictionary) -> Array[BattleEvent]:
 	_default_action = int(enemy.get("default_action_id", 0))
 	_enemy_rule_cd_reset()
 	_emit("BATTLE_START", {"enemy": state.enemy_name, "hp": state.enemy_hp}, "战斗开始：%s" % state.enemy_name)
+	if modifiers.employee_ult_id == 1:
+		_emit("POTENTIAL_EFFECT", {"shield": start_shield_gain}, "【纯白护佑】开战获得 %d 护盾（20％最大HP）" % start_shield_gain)
+	if modifiers.bond_lv >= 2 and start_energy_gain > 0:
+		_emit("BUFF_EFFECT", {"energy": 20}, "【战前默契】开战获得 20 能量")
+	if modifiers.has(22) and start_energy_gain > 0:
+		_emit("POTENTIAL_EFFECT", {"energy": modifiers.lv(22) * 30, "damage_bonus": modifiers.lv(22) * 10}, "【先手必胜】开战获得 %d 能量，首次完整攻击终伤 +%d％" % [modifiers.lv(22) * 30, modifiers.lv(22) * 10])
+	if start_cp_gain > 0:
+		_emit("POTENTIAL_EFFECT", {"command_points": start_cp_gain}, "【镜面解析】洞察敌方全部行动，开战获得 1 魔王指令点")
 	_emit("TURN_START", {"turn": state.turn}, "第 %d 回合" % state.turn)
 	return events
 
@@ -134,8 +148,10 @@ func _damage_player_self(cost: int) -> void:
 func _check_low_hp_triggers() -> void:
 	if modifiers.has(19) and not modifiers.low_hp_triggered and state.player_hp > 0 and state.player_hp * 100 <= state.player_max_hp * 30:
 		modifiers.low_hp_triggered = true
-		state.player_shield += state.player_max_hp * modifiers.lv(19) * 10 / 100
+		var sh_gain: int = state.player_max_hp * modifiers.lv(19) * 10 / 100
+		state.player_shield += sh_gain
 		state.command_points += 1
+		_emit("POTENTIAL_EFFECT", {"shield": sh_gain}, "【重整旗鼓】触发！获得 %d 护盾，回复 1 魔王指令点" % sh_gain)
 
 func _apply_command(cmd: int) -> void:
 	if cmd < 1 or cmd > 3:
@@ -144,7 +160,13 @@ func _apply_command(cmd: int) -> void:
 		_emit("COMMAND_BLOCKED", {"cmd": cmd}, "指令点不足")
 		return
 	state.command_points -= 1
+	var cds_before_command: Dictionary = state.player_cd.duplicate()
 	modifiers.on_command(state)
+	if modifiers.has(18):
+		for k in state.player_cd.keys():
+			if int(state.player_cd[k]) < int(cds_before_command.get(k, state.player_cd[k])):
+				_emit("POTENTIAL_EFFECT", {"cd_reduced": modifiers.lv(18)}, "【指令超载】全部技能冷却 -%d" % modifiers.lv(18))
+				break
 	if modifiers.has(24):
 		var before_hp := state.player_hp
 		_heal_player(state.player_max_hp * 25 / 100, {"from_passive": true})
@@ -172,8 +194,11 @@ func _apply_command(cmd: int) -> void:
 
 func apply_turn_start_modifiers() -> void:
 	if modifiers.has(26):
+		var hp_before_contract: int = state.player_hp
 		_damage_player_self(maxi(1, state.player_hp * 5 / 100))
+		var hp_lost_contract: int = hp_before_contract - state.player_hp
 		_gain_player_energy(15)
+		_emit("POTENTIAL_EFFECT", {"hp_cost": hp_lost_contract, "energy": 15}, "【猩红契约】回合初扣 %d HP，回复 15 能量（全攻击终伤 +35％）" % hp_lost_contract)
 	modifiers.turn_start(state)
 
 func _resolve_current_turn() -> void:
@@ -204,10 +229,19 @@ func _resolve_current_turn() -> void:
 		_finish("DEFEAT"); return
 	if state.enemy_hp <= 0:
 		_finish("VICTORY"); return
-	modifiers.turn_end(state)
+	var field_raw: int = modifiers.turn_end(state)
+	if field_raw > 0 and state.enemy_hp > 0:
+		if state.staggered:
+			field_raw = field_raw * 150 / 100
+		var field_dealt: int = _deal_enemy_damage(field_raw, "field")
+		_emit("FIELD_DAMAGE", {"damage": field_dealt, "turns_left": state.field_turns}, "【雷域】回合末追加伤害 %d（剩余 %d 回合）" % [field_dealt, state.field_turns])
+		if state.enemy_hp <= 0:
+			_finish("VICTORY"); return
 	_end_turn()
 
 func _finish(p: String) -> void:
+	if not state.battle_end_payload.is_empty():
+		return
 	state.finish(p)
 	state.stats["turns"] = int(state.stats["turns"])
 	var payload: Dictionary = {"result": p, "stats": state.stats.duplicate(true)}
@@ -235,7 +269,9 @@ func _end_turn() -> void:
 	if state.enemy_atk_buff_turns == 0: state.enemy_atk_buff_pct = 0
 	state.enemy_charge_turns = maxi(0, state.enemy_charge_turns - 1)
 	state.enemy_reduce_turns = maxi(0, state.enemy_reduce_turns - 1)
+	if state.enemy_reduce_turns == 0: state.enemy_reduce_pct = 0
 	state.enemy_reflect_turns = maxi(0, state.enemy_reflect_turns - 1)
+	if state.enemy_reflect_turns == 0: state.enemy_reflect_pct = 0
 	state.turn += 1
 	state.phase = "AWAITING_COMMAND"
 
@@ -265,7 +301,9 @@ func _pick_rule() -> GambitRule:
 		if sid < 0 or sid > 20: continue
 		if int(state.player_cd.get(sid, 0)) > 0:
 			if r.chip_id == 3 and int(state.player_cd.get(sid,0)) == 1 and state.player_hp > 1:
+				var hp_before_force: int = state.player_hp
 				_damage_player_self(maxi(1, state.player_hp * 10 / 100))
+				_emit("CHIP_EFFECT", {"hp_cost": hp_before_force - state.player_hp}, "【空与花之诗】消耗 %d HP（10％）强行释放冷却中技能！" % (hp_before_force - state.player_hp))
 			else:
 				continue
 		if sid == 3 and state.player_energy < state.player_en_max: continue
@@ -277,19 +315,28 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule) -> void
 	state.current_sid = sid
 	state.current_rule_index = rules.find(rule)
 	state.current_rule_conditional = rule != null and (rule.cond1 > 0 or rule.cond2 > 0)
+	var flash_before: int = state.flash_stacks
+	var last_skill_before: int = modifiers.last_skill_id
+	var cds_before_skill: Dictionary = state.player_cd.duplicate()
 	if sid == 1 and modifiers.has(4):
 		var had_b: bool = state.enemy_atk_buff_turns > 0 or state.enemy_reduce_turns > 0 or state.enemy_reflect_turns > 0
 		if had_b:
 			state.enemy_atk_buff_turns = 0; state.enemy_reduce_turns = 0; state.enemy_reflect_turns = 0
 			state.skill_damage_bonus = 45
+			_emit("POTENTIAL_EFFECT", {"dispel": true, "damage_bonus": 45}, "【净蚀突刺】驱散敌方全部增益，本次终伤 +45％！")
 	if sid == 3 and _responding and modifiers.has(11):
+		var hp_before_core11: int = state.player_hp
 		state.skill_damage_bonus += 35
 		_heal_player(state.player_max_hp * 15 / 100, {"chip": state.current_chip, "responding": 1})
+		var healed_core11: int = state.player_hp - hp_before_core11
+		_emit("POTENTIAL_EFFECT", {"heal": healed_core11, "damage_bonus": 35}, "【瞬雷截击】响应释放：终伤 +35％，回复 %d HP" % healed_core11)
 	var hits: int = int(spec.get("hits", 1))
 	if sid == 18:
 		var had_dis: bool = state.enemy_atk_buff_turns > 0 or state.enemy_reduce_turns > 0 or state.enemy_reflect_turns > 0
 		state.enemy_atk_buff_turns = 0; state.enemy_reduce_turns = 0; state.enemy_reflect_turns = 0
-		if had_dis: _gain_player_energy(25)
+		if had_dis:
+			_gain_player_energy(25)
+			_emit("BUFF_EFFECT", {"dispel": true, "energy": 25}, "【净空驱散】驱散敌方全部增益，回复 25 能量")
 	var mults: Array = spec.get("hit_multipliers", [int(spec.get("multiplier", 100))])
 	var total: int = 0
 	var is_attack: bool = bool(spec.get("is_attack", hits > 0))
@@ -300,6 +347,7 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule) -> void
 	if modifiers.has(14) and state.current_rule_index == 0 and modifiers.slot1_used < modifiers.lv(14): pen += 30
 	if state.next_attack_pen > 0: pen = mini(100, pen + state.next_attack_pen)
 	var used_attack_cmd: bool = state.attack_cmd_ready
+	var chip7_shield_gain: int = 0
 	if is_attack:
 		for i in range(maxi(hits, 1)):
 			var m: int = int(mults[i] if i < mults.size() else mults[mults.size()-1])
@@ -309,7 +357,12 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule) -> void
 				dmg = dmg * 100 / 100
 			var dealt := _deal_enemy_damage(dmg, "player")
 			total += dealt
-			if chip == 7: state.player_shield += state.player_max_hp * 5 / 100
+			if chip == 7:
+				var sh7: int = state.player_max_hp * 5 / 100
+				state.player_shield += sh7
+				chip7_shield_gain += sh7
+		if chip7_shield_gain > 0:
+			_emit("CHIP_EFFECT", {"shield": chip7_shield_gain}, "【与骨共舞】命中叠加 %d 护盾" % chip7_shield_gain)
 		if sid == 3 and state.player_energy >= state.player_en_max:
 			state.player_energy = 0
 		if state.attack_cmd_ready:
@@ -320,27 +373,80 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule) -> void
 		else:
 			_emit("PLAYER_SKILL", {"skill_id": sid, "hits": hits, "damage": total}, "菈露发动【%s】，造成 %d 伤害" % [spec.get("name", ""), total])
 	else:
+		var hp_before_utility: int = state.player_hp
+		var shield_before_utility: int = state.player_shield
 		_apply_player_utility(sid, spec)
-		_emit("PLAYER_SKILL", {"skill_id": sid, "utility": true}, "菈露发动【%s】" % spec.get("name", ""))
+		var utility_heal: int = state.player_hp - hp_before_utility
+		var utility_shield: int = state.player_shield - shield_before_utility
+		var utility_text: String = "菈露发动【%s】" % spec.get("name", "")
+		match sid:
+			14: utility_text = "菈露发动【过载充能】：回复 55 能量，主/辅技冷却 -1"
+			15: utility_text = "菈露发动【铁壁反击】：获得 %d 护盾，本回合受击反伤 40％" % utility_shield
+			16: utility_text = "菈露发动【声东击西】：下次攻击无视 60％ 防御且必定暴击"
+			17: utility_text = "菈露发动【分散注意】：准备完全闪避下次敌方攻击（成功 +20 能量）"
+			20: utility_text = "菈露发动【应急处置】：回复 %d HP，回复 30 能量" % utility_heal
+		_emit("PLAYER_SKILL", {"skill_id": sid, "utility": true}, utility_text)
 	var gain: int = int(spec.get("energy_gain", spec.get("energy", 0)))
 	if gain > 0 and not _responding:
 		_gain_player_energy(gain)
 	if chip == 1:
 		_gain_player_energy(10)
+		_emit("CHIP_EFFECT", {"energy": 10}, "【刀与斧的铮鸣】释后回复 10 能量")
+	var core5_active: bool = sid == 1 and modifiers.has(5)
+	var core5_shield_before: int = state.player_shield
+	var core5_enemy_before: int = state.enemy_hp
+	var energy_before_after_skill: int = state.player_energy
 	modifiers.after_skill(sid, state, not _responding)
+	var switch_energy_gain: int = state.player_energy - energy_before_after_skill
+	if sid == 1 and modifiers.has(3):
+		_emit("POTENTIAL_EFFECT", {"field_turns": state.field_turns}, "【雷域展开】展开 2 回合雷域（每回合末追加攻击力 150％ 伤害）")
+	if sid == 0 and modifiers.has(0):
+		for k in [1,2,3]:
+			if int(state.player_cd.get(k, 0)) < int(cds_before_skill.get(k, 0)):
+				_emit("POTENTIAL_EFFECT", {"cd_reduced": 1}, "【连缀枪舞】最长默认技能冷却 -1")
+				break
+	if sid == 2 and modifiers.has(6):
+		_emit("POTENTIAL_EFFECT", {"response_cost_delta": -20, "response_amp": 25}, "【超导引流】本回合下次[响应]耗能 -20、终效 +25％")
+	if sid == 3 and modifiers.has(9) and flash_before > 0:
+		_emit("POTENTIAL_EFFECT", {"flash_stacks": flash_before, "multiplier_bonus": flash_before * 90}, "【闪点核爆】引爆 %d 层闪点（倍率 +%d％）" % [flash_before, flash_before * 90])
+	if sid == 3 and modifiers.has(10):
+		_emit("POTENTIAL_EFFECT", {"energy": 60}, "【余震循环】保留 60 能量，立即重置主技能与辅技能冷却！")
+	if modifiers.has(15) and last_skill_before >= 0 and sid != last_skill_before and switch_energy_gain > 0:
+		_emit("POTENTIAL_EFFECT", {"energy": switch_energy_gain}, "【行云流水】切换技能回复 %d 能量" % switch_energy_gain)
+	if core5_active:
+		if core5_shield_before > 0:
+			var burst_dmg: int = core5_enemy_before - state.enemy_hp
+			_emit("POTENTIAL_EFFECT", {"shield_burst": core5_shield_before, "damage": burst_dmg}, "【爆盾雷枪】引爆 %d 护盾，造成 %d 真实伤害！" % [core5_shield_before, burst_dmg])
+			if state.enemy_hp <= 0:
+				_finish("VICTORY")
+				return
+		else:
+			var core5_shield_gain: int = state.player_shield - core5_shield_before
+			_emit("POTENTIAL_EFFECT", {"shield": core5_shield_gain}, "【爆盾雷枪】获得 %d 护盾（18％最大HP）" % core5_shield_gain)
 	if sid == 0 and modifiers.has(1) and state.player_shield <= 0:
+		var shield_before_core1: int = state.player_shield
 		_grant_player_shield(state.player_max_hp * 8 / 100, {"rule_index": state.current_rule_index, "chip": state.current_chip})
+		var core1_shield_gain: int = state.player_shield - shield_before_core1
+		if core1_shield_gain > 0:
+			_emit("POTENTIAL_EFFECT", {"shield": core1_shield_gain}, "【蓄电枪舞】无护盾触发，获得 %d 护盾" % core1_shield_gain)
 	if sid == 2 and modifiers.has(7):
+		var shield_before_core7: int = state.player_shield
 		_grant_player_shield(state.player_max_hp * 20 / 100, {"rule_index": state.current_rule_index, "chip": state.current_chip})
 		state.enemy_next_attack_reduce = 25
+		var core7_shield_gain: int = state.player_shield - shield_before_core7
+		_emit("POTENTIAL_EFFECT", {"shield": core7_shield_gain, "enemy_reduce": 25}, "【雷幕护壁】获得 %d 护盾，敌方下次攻击终伤 -25％" % core7_shield_gain)
 	if sid == 2 and modifiers.has(8):
 		state.self_taken_up_turn = 15
+		var hp_before_core8: int = state.player_hp
 		_damage_player_self(state.player_hp * 8 / 100)
+		_emit("POTENTIAL_EFFECT", {"hp_cost": hp_before_core8 - state.player_hp, "self_taken_up": 15}, "【过载雷暴】反噬扣 %d HP，本回合自身受伤 +15％" % (hp_before_core8 - state.player_hp))
 	if sid == 0 and modifiers.has(2):
 		state.skill_damage_bonus = 30
+		_emit("POTENTIAL_EFFECT", {"damage_bonus": 30}, "【引雷点刺】下次主动或[响应]攻击终伤 +30％")
 	if chip == 2 and not state.chip2_used and state.enemy_hp > 0:
 		state.chip2_used = true
 		state.chip2_second = true
+		_emit("CHIP_EFFECT", {"second_cast": true}, "【星光的印记】连发触发！连续执行第 2 次！")
 		var r2 := GambitRule.new(); r2.chip_id = 0; r2.skill_id = sid
 		_execute_player_skill(sid, _skill_spec(sid), r2)
 	if int(spec.get("cd", 0)) > 0:
@@ -348,7 +454,9 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule) -> void
 	if sid == 19:
 		var t0: int = state.toughness
 		state.toughness = maxi(0, state.toughness - 25)
-		if t0 > 0 and state.toughness == 0: _gain_player_energy(25)
+		var broke: bool = t0 > 0 and state.toughness == 0
+		if broke: _gain_player_energy(25)
+		_emit("BUFF_EFFECT", {"toughness": 25, "broke": broke}, "【震荡破韧】额外削减 25 韧性" + ("，击破失衡回复 25 能量！" if broke else ""))
 	if is_attack and state.skill_damage_bonus > 0 and not (sid == 0 and modifiers.has(2)):
 		state.skill_damage_bonus = 0
 	if is_attack:
@@ -409,6 +517,7 @@ func _damage_player(mult: int, pen: int) -> int:
 		raw = raw * cd / 100
 		if modifiers.has(9):
 			state.flash_stacks = mini(5, state.flash_stacks + 1)
+			modifiers.flash_stacks = state.flash_stacks
 	if state.attack_cmd_ready: raw = raw * 160 / 100
 	if state.staggered: raw = raw * 150 / 100
 	if state.current_chip == 5: raw = raw * 125 / 100
@@ -504,6 +613,12 @@ func _enemy_act() -> void:
 		if state.guard_active and hits > 0 and guard_reduced_total > 0:
 			detail += "（防御指令减伤50％，减免 %d）" % guard_reduced_total
 			edata["guard_reduced"] = guard_reduced_total
+		if hits > 0 and state.enemy_next_attack_reduce > 0:
+			detail += "（雷幕护壁减伤 -25％）"
+			edata["next_attack_reduce"] = state.enemy_next_attack_reduce
+		if state.self_taken_up_turn > 0:
+			detail += "（过载易伤 +15％）"
+			edata["self_taken_up"] = state.self_taken_up_turn
 		_emit("ENEMY_DAMAGE", edata, detail)
 	if hits > 0: state.enemy_next_attack_reduce = 0
 	if total > int(state.stats["max_dmg"]):
@@ -555,7 +670,8 @@ func _enemy_damage(mult: int, pen: int, ignore_shield: bool) -> int:
 		atk += state.enemy_atk_buff_pct * state.enemy_atk / 100
 	if modifiers.employee_ult_id == 4:
 		atk = atk * 85 / 100
-	var raw: int = atk * mult / 100 - state.player_def * (100 - pen) / 100
+	var pdef: int = modifiers.player_def(state.player_def, state)
+	var raw: int = atk * mult / 100 - pdef * (100 - pen) / 100
 	raw = maxi(1, raw)
 	if state.guard_active:
 		var before_guard := raw
@@ -573,7 +689,11 @@ func _damage_player_hp(raw: int, ignore_shield: bool) -> int:
 		state.last_shield_absorbed = absorbed
 		state.player_shield -= absorbed
 		rem -= absorbed
+		var energy_before_absorb: int = state.player_energy
 		modifiers.on_shield_absorb(absorbed, state)
+		var energy_gained_absorb: int = state.player_energy - energy_before_absorb
+		if energy_gained_absorb > 0:
+			_emit("POTENTIAL_EFFECT", {"energy": energy_gained_absorb}, "【护盾吸收】吸收伤害转化为 +%d 能量" % energy_gained_absorb)
 		if state.player_shield <= 0 and absorbed > 0:
 			_try_response(0)
 	if rem <= 0: return 0
@@ -601,7 +721,10 @@ func _pick_enemy_rule() -> int:
 			best = i; break
 	if best >= 0:
 		state.enemy_rule_cd[best] = int(_enemy_rule_defs[best].get("cd", 0))
-		if modifiers.has(27): _gain_player_energy(20)
+		if modifiers.has(27):
+			var energy_before_rule: int = state.player_energy
+			_gain_player_energy(20)
+			_emit("POTENTIAL_EFFECT", {"energy": state.player_energy - energy_before_rule}, "【镜面解析】洞察敌方条件行动，回复 20 能量")
 	return best
 
 func _enemy_cond(c: int, a: int) -> bool:
@@ -635,7 +758,9 @@ func _try_response(resp_id: int) -> bool:
 		var cost: int = modifiers.response_cost(int(GambitEvaluator.RESPONSE_COST.get(cid, 999)))
 		if int(state.player_cd.get(sid, 0)) > 0:
 			if r.chip_id == 3 and int(state.player_cd.get(sid,0)) == 1 and state.player_hp > 1:
+				var hp_before_force: int = state.player_hp
 				_damage_player_self(maxi(1, state.player_hp * 10 / 100))
+				_emit("CHIP_EFFECT", {"hp_cost": hp_before_force - state.player_hp}, "【空与花之诗】消耗 %d HP（10％）强行释放冷却中技能！" % (hp_before_force - state.player_hp))
 			else:
 				state.stats["resp_cd"] = int(state.stats["resp_cd"]) + 1; continue
 		if sid == 3:
@@ -645,6 +770,7 @@ func _try_response(resp_id: int) -> bool:
 			if state.player_energy < cost:
 				if modifiers.try_bond_patch(cost - state.player_energy):
 					state.player_energy = 0
+					_emit("BUFF_EFFECT", {"response": cid}, "【默契补拍】耗尽残余能量强行响应！")
 				else:
 					state.stats["resp_noen"] = int(state.stats["resp_noen"]) + 1; continue
 			else:
@@ -654,18 +780,27 @@ func _try_response(resp_id: int) -> bool:
 		_responding = true
 		_execute_player_skill(sid, spec, r)
 		_responding = false
-		if modifiers.has(17): modifiers.seize_ready = true
-		if modifiers.has(24) and not state.first_response_done: _heal_player(state.player_max_hp * 15 / 100, {"from_passive": true})
-		if modifiers.has(25) and not state.first_response_done:
+		if modifiers.has(17):
+			modifiers.seize_ready = true
+			_emit("POTENTIAL_EFFECT", {"critdmg": modifiers.lv(17) * 20}, "【抓住时机】下次攻击必定暴击且暴伤 +%d％" % (modifiers.lv(17) * 20))
+		var first_resp: bool = not state.first_response_done
+		if modifiers.has(24) and first_resp:
+			var hp_before_24: int = state.player_hp
+			_heal_player(state.player_max_hp * 15 / 100, {"from_passive": true})
+			_emit("POTENTIAL_EFFECT", {"heal": state.player_hp - hp_before_24}, "【贝缇丽的急救手法】首次响应回复 %d HP" % (state.player_hp - hp_before_24))
+		if modifiers.has(25) and first_resp:
 			state.bonus_coins += 35; _gain_player_energy(20)
+			_emit("POTENTIAL_EFFECT", {"coins": 35, "energy": 20}, "【波西亚的摸鱼诀窍】首次响应获得 +35 辉光币、+20 能量")
 		state.first_response_done = true
-		if modifiers.has(24) and false: pass
 		if modifiers.employee_ult_id == 4:
 			var best: int = 0
 			for k in state.player_cd.keys(): best = maxi(best, int(state.player_cd[k]))
 			if best > 0:
 				for k in state.player_cd.keys():
-					if int(state.player_cd[k]) == best: state.player_cd[k] = best - 1; break
+					if int(state.player_cd[k]) == best:
+						state.player_cd[k] = best - 1
+						_emit("BUFF_EFFECT", {"cd_reduced": 1}, "【全知镜域】响应触发，最长技能冷却 -1")
+						break
 		state.response_amp = 0
 		modifiers.next_response_amp = 0
 		modifiers.next_response_cost_delta = 0
@@ -678,7 +813,11 @@ func _gain_player_energy(n: int) -> void:
 	state.player_energy = mini(state.player_en_max, state.player_energy + n)
 	var ovf: int = maxi(0, before + n - state.player_en_max)
 	if ovf > 0:
+		var shield_before_ovf: int = state.player_shield
 		var waste: int = modifiers.on_energy_overflow(state, ovf)
+		var converted_shield: int = state.player_shield - shield_before_ovf
+		if converted_shield > 0:
+			_emit("POTENTIAL_EFFECT", {"shield": converted_shield}, "【能量转换】溢出能量转化为 %d 护盾" % converted_shield)
 		state.stats["en_ovf"] = int(state.stats["en_ovf"]) + waste
 
 func _skill_spec(sid: int) -> Dictionary:

@@ -1,0 +1,76 @@
+{
+"@path": "res://addons/dialogic/Resources/character.gd",
+"@subpath": NodePath(""),
+&"_translation_id": "",
+&"color": Color(0.84, 0.28, 0.48, 1),
+&"custom_info": {},
+&"default_portrait": "normal",
+&"description": "",
+&"display_name": "珀尔娜",
+&"mirror": false,
+&"nicknames": [],
+&"offset": Vector2(0, 14),
+&"portraits": {
+"normal": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/normal.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"closed_eyes": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/closed_eyes.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"happy": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/happy.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"surprise": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/surprise.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"serious": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/serious.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"tease": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/tease.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"bright": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/bright.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"playful": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/playful.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"soft": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/soft.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+},
+"dark": {
+"export_overrides": {
+"image": "res://assets/portraits/expressions/perna/dark.png"
+},
+"scene": "res://story/styles/stella_portrait.tscn"
+}
+},
+&"scale": 0.95
+}

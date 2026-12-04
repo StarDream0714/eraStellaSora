@@ -1,0 +1,27 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_ruin" fade="0.6"]
+
+刚清空星骸，你靠着石柱小憩，睁眼却见一盏暖黄提灯晃在面前。
+join perna (closed_eyes) center [animation="Fade In Up" length="0.4" wait="true"]
+
+perna (closed_eyes): 「呵呵呵，{master_name}大人，睡着了都这么可爱~」
+
+珀尔娜凑近，一本正经地胡诌你得了急性气球病，白色房间又刚好在装修成纯白。
+update perna (tease) center [move_time="0.35"]
+
+她说只要陪她喝杯下午茶当作引路「钥匙」，便能送你回去。
+
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tea_room" fade="0.7"]
+
+阳伞下，她笑着喂你吃下托波西亚换来的塔外蛋糕，随即轻快地摊了牌。
+update perna (happy) center [move_time="0.35"]
+
+perna (soft): 「其实我只是……[pause=0.25]想把{master_name}大人永远留在星塔里。」
+
+update perna (playful) center [animation="Bounce" length="0.45"]
+
+perna (playful): 「骗你的，我只是想和{master_name}大人约会。」
+
+perna (bright): 「能喂您吃蛋糕，我已经很满足了，谢谢您今天陪我~」
+
+微风拂过，等你回神时，阳伞下只余温热红茶与她散不去的笑意。
+leave perna [animation="Fade Out" length="0.4"]

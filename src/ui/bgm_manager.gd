@@ -10,7 +10,8 @@ const TRACKS: Dictionary = {
 	"battle_normal": "res://assets/audio/bgm/battle_normal.mp3",
 	"battle_elite": "res://assets/audio/bgm/battle_elite.mp3",
 	"battle_boss": "res://assets/audio/bgm/battle_boss.mp3",
-	"white_room": "res://assets/audio/bgm/white_room.mp3"
+	"white_room": "res://assets/audio/bgm/white_room.mp3",
+	"story_opening": "res://assets/audio/bgm/story_opening.mp3"
 }
 
 var player: AudioStreamPlayer

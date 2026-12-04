@@ -105,10 +105,56 @@ func _initialize()->void:
 	ed.set_skill(18)
 	ck(c.run.gambit_rules[0].skill_id == 18, "gambit editor set_skill works")
 	spick.queue_free()
+	ck(GambitFormatter.enemy_tier_label(1) == "普通" and GambitFormatter.enemy_tier_label(2) == "精英" and GambitFormatter.enemy_tier_label(3) == "BOSS", "enemy tier labels cn/BOSS")
+	ck(GambitFormatter.enemy_cond_text(1, 0, 1) == "我方持有护盾" and GambitFormatter.enemy_cond_text(8, 80, 2) == "我方能量 ≥ 80％", "enemy condition text clear")
+	ck(GambitFormatter.enemy_action_summary(c.data, 2).contains("击破护盾"), "enemy action summary clear")
+	# Batch 3 regression: move_rule reorders cleanly and tracks the moved index.
+	var order_before: Array[int] = []
+	for gr in c.run.gambit_rules:
+		order_before.append(int(gr.skill_id))
+	var moved_skill := int(c.run.gambit_rules[0].skill_id)
+	ed.move_rule(0, 2)
+	ck(ed.selected == 2, "move_rule updates selected to target index")
+	ck(int(c.run.gambit_rules[2].skill_id) == moved_skill, "move_rule moves rule to target slot")
+	ck(int(c.run.gambit_rules[0].skill_id) == order_before[1] and int(c.run.gambit_rules[1].skill_id) == order_before[2], "move_rule shifts remaining rules cleanly")
+	# Batch 3 regression: public enemy rule text never prefixes a vague 若 clause.
+	var every3 := GambitFormatter.enemy_rule_text(c.data, 1, {"cond_type": 2, "cond_arg": 3, "action_id": 1, "cd": 2})
+	ck(every3.contains("每 3 回合"), "enemy rule text contains every-3-turns condition")
+	ck(not every3.begins_with("若 ") and not every3.contains("若 "), "enemy rule text has no 若 prefix")
+	# Batch 2 regression: reset-to-default needs secondary confirmation.
+	c.run.gambit_rules[0].skill_id = 0
+	c.run.gambit_rules[0].chip_id = 6
+	ed.request_reset_default()
+	ck(ed.confirm_reset == true, "reset default requests confirmation")
+	ed.cancel_reset_default()
+	ck(ed.confirm_reset == false and int(c.run.gambit_rules[0].skill_id) == 0, "reset default cancel keeps edits")
+	ed.request_reset_default()
+	ed.confirm_reset_default()
+	ck(ed.confirm_reset == false, "reset default confirm clears prompt")
+	ck(int(c.run.gambit_rules[0].skill_id) == 3 and int(c.run.gambit_rules[0].chip_id) == 0, "reset default restores defaults")
+	ck(ed.selected == 0, "reset default selects first rule")
+	# Batch B regression: owned core potential is surfaced under the current-rule panel.
+	c.run.potentials["6"] = 1
+	c.run.gambit_rules[0].skill_id = 2
+	ed.select_rule(0)
+	var core_box: Node = ed.find_child("CorePotentialBox", true, false)
+	ck(core_box != null, "core potential box shows when matching core owned")
+	ck(_has_label_text(core_box, "超导引流"), "core potential box shows 超导引流")
+	c.run.gambit_rules[0].skill_id = 0
+	ed.select_rule(0)
+	ck(ed.find_child("CorePotentialBox", true, false) == null, "core potential box hidden when no matching core")
 	_delete(tmp)
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_GAMBIT_PASS"); quit(0)
 	else: print("UI_GAMBIT_FAIL"); quit(1)
+
+func _has_label_text(root: Node, needle: String) -> bool:
+	if root == null:
+		return false
+	for node in root.find_children("*", "Label", true, false):
+		if str((node as Label).text).contains(needle):
+			return true
+	return false
 
 func _condition_button_count(popup: PanelContainer) -> int:
 	var root: Node = popup.get_child(0)

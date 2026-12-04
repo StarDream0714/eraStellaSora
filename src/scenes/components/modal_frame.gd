@@ -22,7 +22,7 @@ func _build(title: String) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var mask := ColorRect.new()
-	mask.color = Color(0, 0, 0, 0.72)
+	mask.color = Color(0.09, 0.18, 0.34, 0.44)
 	mask.set_anchors_preset(Control.PRESET_FULL_RECT)
 	mask.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(mask)
@@ -38,22 +38,32 @@ func _build(title: String) -> void:
 	card.clip_contents = true
 	center.add_child(card)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 10)
 	card.add_child(v)
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
 	v.add_child(header)
+	header.add_child(UIIcons.make_icon("star-four-points", 22, UITheme.GOLD_BRIGHT))
 	title_label = Label.new()
 	title_label.text = title
-	title_label.add_theme_font_size_override("font_size", 24)
+	title_label.add_theme_font_size_override("font_size", 22)
 	title_label.add_theme_color_override("font_color", UITheme.GOLD)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title_label)
 	close_button = Button.new()
 	close_button.text = "× 关闭"
-	close_button.custom_minimum_size = Vector2(88, 38)
+	close_button.custom_minimum_size = Vector2(92, 38)
 	close_button.theme_type_variation = "SecondaryButton"
+	close_button.set_meta("sfx_key", "cancel")
 	close_button.pressed.connect(close)
 	header.add_child(close_button)
+	var sep := ColorRect.new()
+	sep.color = Color("#D6E5F4")
+	sep.custom_minimum_size = Vector2(0, 1)
+	sep.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(sep)
+	UIMotion.pop_modal(card)
+	UISfx.play("open")
 	body = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
 	if _scrollable:

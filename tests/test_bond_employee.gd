@@ -44,13 +44,13 @@ func _initialize() -> void:
 	var k = _eng({"bond_favor":100}); ck(k.state.command_points == 2, "lv5 command2")
 	# employee 24 command heal / response heal / #23 half
 	var l = _eng({"potentials":{24:1}, "bond_favor":0, "rules":[{"cond1":20,"skill_id":0}]})
-	l.state.player_hp = 100; l._apply_command(1); ck(l.state.player_hp == 175, "24 command heal25")
+	l.state.player_hp = 100; l._apply_command(1); ck(l.state.player_hp == 225, "24 command heal25")
 	var l2 = _eng({"potentials":{24:1}, "rules":[{"cond1":20,"skill_id":0}]})
-	l2.state.player_hp=100; l2.state.player_energy=20; l2._try_response(0); ck(l2.state.player_hp == 145, "24 first response heal15")
+	l2.state.player_hp=100; l2.state.player_energy=20; l2._try_response(0); ck(l2.state.player_hp == 175, "24 first response heal15")
 	var l3 = _eng({"potentials":{24:1,23:1}, "rules":[{"cond1":20,"skill_id":0}]})
-	l3.state.player_hp=100; l3.state.player_energy=20; l3._try_response(0); ck(l3.state.player_hp < 145, "24 heal half with 23")
+	l3.state.player_hp=100; l3.state.player_energy=20; l3._try_response(0); ck(l3.state.player_hp < 175, "24 heal half with 23")
 	# ult1 shield + payload
-	var m = _eng({"employee_ult_id":1}); ck(m.state.player_shield == 60, "ult1 shield20")
+	var m = _eng({"employee_ult_id":1}); ck(m.state.player_shield == 100, "ult1 shield20")
 	var m2 = _eng({"employee_ult_id":1}); m2.state.enemy_hp=1; m2._finish("VICTORY"); ck(int(m2.state.battle_end_payload.get("post_battle_heal_pct",0))==20, "ult1 payload")
 	# 25 response
 	var p25 = _eng({"potentials":{25:1}, "rules":[{"cond1":20,"skill_id":0}]})

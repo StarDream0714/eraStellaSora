@@ -20,70 +20,65 @@ func _build() -> void:
 		remove_child(child)
 		child.queue_free()
 
-	var bg: ColorRect = ColorRect.new()
-	bg.name = "Background"
-	bg.color = UITheme.BG
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	StellaBackdrop.attach(self, "title")
 
 	var margins: MarginContainer = MarginContainer.new()
 	margins.name = "Margins"
 	margins.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margins.add_theme_constant_override("margin_left", 48)
-	margins.add_theme_constant_override("margin_right", 48)
-	margins.add_theme_constant_override("margin_top", 32)
-	margins.add_theme_constant_override("margin_bottom", 28)
+	margins.add_theme_constant_override("margin_left", 44)
+	margins.add_theme_constant_override("margin_right", 44)
+	margins.add_theme_constant_override("margin_top", 26)
+	margins.add_theme_constant_override("margin_bottom", 24)
 	add_child(margins)
 
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "SetupRow"
-	row.add_theme_constant_override("separation", 32)
+	row.add_theme_constant_override("separation", 28)
 	margins.add_child(row)
 
 	var card: PanelContainer = PanelContainer.new()
 	card.name = "CardPanel"
 	card.theme_type_variation = "CardPanel"
 	card.custom_minimum_size = Vector2(540, 0)
-	card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(card)
 
+	var card_scroll: ScrollContainer = ScrollContainer.new()
+	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.add_child(card_scroll)
+
 	var content: VBoxContainer = VBoxContainer.new()
-	content.add_theme_constant_override("separation", 14)
-	card.add_child(content)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 13)
+	card_scroll.add_child(content)
 
-	var title: Label = Label.new()
-	title.text = "魔王设定"
-	title.add_theme_font_size_override("font_size", 30)
-	title.add_theme_color_override("font_color", UITheme.GOLD)
-	content.add_child(title)
+	content.add_child(UIIcons.make_section_header("魔王设定", "crown", UITheme.GOLD, 30))
 
+	var prompt_row: HBoxContainer = HBoxContainer.new()
+	prompt_row.add_theme_constant_override("separation", 8)
+	content.add_child(prompt_row)
+	prompt_row.add_child(UIIcons.make_pill("启程之前", "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD))
 	var prompt: Label = Label.new()
 	prompt.text = "你是——"
 	prompt.add_theme_color_override("font_color", UITheme.MUTED)
-	content.add_child(prompt)
+	prompt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	prompt_row.add_child(prompt)
 
 	var gender_row: HBoxContainer = HBoxContainer.new()
 	gender_row.add_theme_constant_override("separation", 12)
 	content.add_child(gender_row)
 
-	_male_button = Button.new()
-	_male_button.text = "男性"
-	_male_button.custom_minimum_size = Vector2(220, 48)
-	_male_button.theme_type_variation = "SecondaryButton"
-	_male_button.pressed.connect(_on_gender_selected.bind("male"))
+	_male_button = _make_gender_button("男性", "魔王（男）", "human-male", "male")
 	gender_row.add_child(_male_button)
 
-	_female_button = Button.new()
-	_female_button.text = "女性"
-	_female_button.custom_minimum_size = Vector2(220, 48)
-	_female_button.theme_type_variation = "SecondaryButton"
-	_female_button.pressed.connect(_on_gender_selected.bind("female"))
+	_female_button = _make_gender_button("女性", "魔王（女）", "human-female", "female")
 	gender_row.add_child(_female_button)
 
 	var name_box: VBoxContainer = VBoxContainer.new()
 	name_box.name = "NameSection"
-	name_box.add_theme_constant_override("separation", 10)
+	name_box.add_theme_constant_override("separation", 9)
 	name_box.visible = false
 	content.add_child(name_box)
 	name_section = name_box
@@ -95,14 +90,15 @@ func _build() -> void:
 
 	name_input = LineEdit.new()
 	name_input.name = "NameInput"
-	name_input.placeholder_text = "输入名字（留空则默认为「魔王」）"
-	name_input.custom_minimum_size = Vector2(0, 42)
+	name_input.placeholder_text = "留空默认为「魔王」"
+	name_input.custom_minimum_size = Vector2(0, 44)
+	name_input.add_theme_font_size_override("font_size", 17)
 	name_input.text_submitted.connect(_on_name_submitted)
 	name_box.add_child(name_input)
 
 	var confirm: Button = Button.new()
 	confirm.text = "确认名称，选择搭档"
-	confirm.theme_type_variation = "PrimaryButton"
+	confirm.theme_type_variation = "AccentButton"
 	confirm.custom_minimum_size = Vector2(0, 46)
 	confirm.pressed.connect(_on_confirm_pressed)
 	name_box.add_child(confirm)
@@ -113,6 +109,11 @@ func _build() -> void:
 	default_name.custom_minimum_size = Vector2(0, 44)
 	default_name.pressed.connect(_on_default_name_pressed)
 	name_box.add_child(default_name)
+
+	var spacer: Control = Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.custom_minimum_size = Vector2(0, 6)
+	content.add_child(spacer)
 
 	var bottom: HBoxContainer = HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
@@ -125,23 +126,33 @@ func _build() -> void:
 	back.pressed.connect(_on_back_pressed)
 	bottom.add_child(back)
 
-	var right: Control = Control.new()
+	# Right luminous portrait showcase.
+	var right: PanelContainer = PanelContainer.new()
 	right.name = "PortraitArea"
+	right.theme_type_variation = "SubPanel"
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.clip_contents = true
+	right.add_theme_stylebox_override("panel", _showcase_style())
 	row.add_child(right)
+
+	var host: Control = Control.new()
+	host.name = "PortraitHost"
+	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	host.clip_contents = true
+	right.add_child(host)
 
 	portrait_box = Control.new()
 	portrait_box.name = "PortraitBox"
 	portrait_box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	portrait_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	right.add_child(portrait_box)
+	host.add_child(portrait_box)
 
 	var hint_center: CenterContainer = CenterContainer.new()
 	hint_center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hint_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	right.add_child(hint_center)
+	host.add_child(hint_center)
 
 	_portrait_hint = Label.new()
 	_portrait_hint.name = "PortraitHint"
@@ -149,10 +160,76 @@ func _build() -> void:
 	_portrait_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_portrait_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_portrait_hint.add_theme_color_override("font_color", UITheme.MUTED)
+	_portrait_hint.add_theme_font_size_override("font_size", 17)
 	_portrait_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint_center.add_child(_portrait_hint)
 
+	var badge_center: CenterContainer = CenterContainer.new()
+	badge_center.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	badge_center.offset_top = -58
+	badge_center.offset_bottom = -16
+	badge_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(badge_center)
+	badge_center.add_child(UIIcons.make_pill("星塔的魔王 · 启程", "sparkles", UITheme.AZURE_SOFT, UITheme.CYAN))
+
 	_refresh_gender_ui()
+	UIMotion.enter_page(self)
+
+func _make_gender_button(title: String, subtitle: String, icon_name: String, gender: String) -> Button:
+	var b: Button = Button.new()
+	b.name = "GenderMale" if gender == "male" else "GenderFemale"
+	b.theme_type_variation = "SecondaryButton"
+	b.custom_minimum_size = Vector2(240, 92)
+	b.pressed.connect(_on_gender_selected.bind(gender))
+
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(margin)
+
+	var h: HBoxContainer = HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 12)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(h)
+	h.add_child(UIIcons.make_icon(icon_name, 34, UITheme.CYAN))
+
+	var v: VBoxContainer = VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	var t: Label = Label.new()
+	t.text = title
+	t.add_theme_font_size_override("font_size", 20)
+	t.add_theme_color_override("font_color", UITheme.TEXT)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(t)
+	var s: Label = Label.new()
+	s.text = subtitle
+	s.add_theme_font_size_override("font_size", 13)
+	s.add_theme_color_override("font_color", UITheme.MUTED)
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(s)
+	return b
+
+func _showcase_style() -> StyleBoxFlat:
+	var s: StyleBoxFlat = StyleBoxFlat.new()
+	s.bg_color = UITheme.AZURE_SOFT
+	s.border_color = UITheme.BORDER
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(18)
+	s.shadow_size = 14
+	s.shadow_color = Color(0.18, 0.48, 0.94, 0.16)
+	s.shadow_offset = Vector2(0, 5)
+	s.content_margin_left = 8
+	s.content_margin_right = 8
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
+	return s
 
 func _on_gender_selected(gender: String) -> void:
 	selected_gender = gender
@@ -194,6 +271,8 @@ func _refresh_gender_ui() -> void:
 			PortraitLoader.apply_portrait(portrait_box, "mc_male", "魔王（男）", "")
 		elif selected_gender == "female":
 			PortraitLoader.apply_portrait(portrait_box, "mc_female", "魔王（女）", "")
+		if selected_gender != "":
+			UIMotion.pulse_node(portrait_box, Color(0.92, 0.97, 1.0, 1.0))
 
 	if selected_gender != "" and name_input != null:
 		name_input.grab_focus()

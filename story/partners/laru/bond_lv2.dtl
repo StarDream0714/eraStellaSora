@@ -1,0 +1,25 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_convenience_bench" fade="0.6"]
+
+便利店门前的长凳旁飘着薯条的香气。
+join laru (happy) center [animation="Fade In Up" length="0.4" wait="true"]
+
+菈露护食似的抱着一盒海盐薯条，嘴里念叨着这是她好不容易才找到的战利品，谁来都不分。
+可你伸手接过水瓶时，她半垂的视线忽然定格在了你磨破皮的手上。
+update laru (worried) center [move_time="0.35"]
+
+laru (worried): 「……真是的，你怎么连这点小伤都不管啊？」
+
+刚才还得意洋洋的人瞬间收了玩笑腔，从外套内袋翻出创可贴和棉片，拉过你的手低头处理起来。
+update laru (serious) center [move_time="0.35"]
+
+她动作出奇地轻，缠完最后一圈才没好气地敲了敲你的手背，
+update laru (pout) center [animation="Shake X" length="0.25"]
+
+laru (pout): 「下次再遇到这种事，你可别瞒着不说！」
+
+下一秒，那盒还冒着热气的薯条被整盒塞进了你怀里，她只给自己捏了两根。
+update laru (blush_happy) center [animation="Bounce" length="0.45"]
+
+laru (shy): 「喂，这可不是请客！算我提前投资搭档的状态，等出去了连本带利找你报销的哦！」
+
+leave laru [animation="Fade Out" length="0.4"]

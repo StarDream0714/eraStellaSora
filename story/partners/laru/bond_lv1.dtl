@@ -1,0 +1,25 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_tower_corridor" fade="0.6"]
+
+塔内休憩回廊的石壁渗着冰凉水雾，你刚穿过潮湿的通道，袖口和肩头就湿了大片。
+还没等你拧干衣角，一团暖烘烘的微光便先一步贴着你的手腕升起，带着淡淡的暖意把水汽迅速蒸干。
+转过头，菈露正举着指尖维持光芒魔法，自己那双白色过膝袜和海军蓝披风的下摆却还滴着水。
+join laru (shock) center [animation="Fade In Up" length="0.4" wait="true"]
+
+update laru [animation="Shake X" length="0.3"]
+
+laru (shock): 「干嘛这么盯着我？」
+
+她察觉到你的视线，顿时睁圆了眼睛，随即又故作镇定地移开目光，
+update laru (shy) right [move_time="0.35"]
+
+update laru (pout) right [animation="Shake X" length="0.25"]
+
+laru (pout): 「我只是顺手！你要是冻感冒了，效率变低，最后不还是耽误我早点下班嘛。」
+
+话虽说得理直气壮，她却等你的外套彻底干透了，才慢吞吞替自己烘干裙角和短靴。
+update laru (soft) center [move_time="0.35"]
+
+湿冷被驱散后的暖意留在胸口，你看着她微红的耳尖，没去拆穿这份早已习惯成自然的关照。
+update laru [animation="Heartbeat" length="0.5"]
+
+leave laru [animation="Fade Out" length="0.4"]

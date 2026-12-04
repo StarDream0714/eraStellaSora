@@ -1,0 +1,25 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_camp_day" fade="0.6"]
+
+join laru (smug) center [animation="Fade In Up" length="0.4" wait="true"]
+
+菈露鬼鬼祟祟地拽住你的袖口，确认四周无人，才从贴身口袋里掏出一张折得整整齐齐的旧纸。
+摊开一看，竟是一张手绘地图，密密麻麻标着埃摩城外的野钓秘境、哪家巷子的薯条最香，甚至还有三个用红圈画出来的“绝对不会被抓包的偷溜宝地”。
+
+laru (wink): 「嘘，小声点！」
+
+她把食指竖在唇边，耳尖却先一步染上浅红，
+update laru (shy) center [move_time="0.35"]
+
+laru (smug): 「这可是我攒了三年的绝密资产，连薇洛都没见过全本呢。」
+
+顺着她指尖看去，地图最不起眼的角落里，新添了一处画着小星徽的记号，旁边清清楚楚写着你的名字。
+update laru (flustered) center [animation="Shake X" length="0.35"]
+
+laru (flustered): 「算、算你提前入股了！」
+
+对上你带笑的目光，她立刻半垂下眼抿紧嘴唇，声音越说越虚，
+update laru (shy) center [move_time="0.35"]
+
+laru (shy): 「出去之后你要是不跟着我挨个去踩点，我就——[pause=0.25]总之必须和我一起去，听到没有？」
+
+leave laru [animation="Fade Out" length="0.4"]

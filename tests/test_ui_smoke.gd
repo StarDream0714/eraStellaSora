@@ -14,7 +14,7 @@ func _initialize()->void:
 	ck(main.get_node_or_null("UILayer")!=null,"main UILayer")
 	var c:GameController=main
 	var emp=load("res://src/scenes/employee_select.tscn").instantiate(); c.page_root.add_child(emp); emp.setup(c); ck(emp.grid!=null and emp.grid.get_child_count()==4,"employee 4 cards"); emp._refresh_cards(); ck(true,"employee refresh safe")
-	ck(not FileAccess.get_file_as_string("res://project.godot").contains("[dialogic]"),"dialogic disabled")
+	ck(FileAccess.get_file_as_string("res://project.godot").contains("[dialogic]"),"dialogic enabled")
 	ck(c.data!=null and c.save_manager!=null,"controller deps")
 	# new game onboarding flow / BGM
 	c.show_maou_setup()
@@ -31,6 +31,13 @@ func _initialize()->void:
 	ck(c.pending_master_name == "星旅者", "custom master name stored")
 	ck(c.pending_master_gender == "male", "male gender stored")
 	c.start_new_game(1); ck(c.run.current_floor==1 and c.run.phase=="BATTLE_PREP","new game 1F prep")
+	ck(c.bgm.current_track=="story_opening","new game opening bgm")
+	DialogicStoryBridge.skip_current_timeline()
+	await process_frame
+	await create_timer(0.15).timeout
+	DialogicStoryBridge.skip_current_timeline()
+	await create_timer(0.2).timeout
+	ck(c.bgm.current_track=="tower","opening skip -> 1F prep tower bgm")
 	ck(c.run.master_name == "星旅者" and c.run.master_gender == "male", "new game master persisted to run")
 	ck(c.next_fixed()=="5F 营火休整","next fixed 5F")
 	var hud=load("res://src/scenes/components/tower_hud.tscn").instantiate(); hud.setup(c); ck(hud.find_child("Floor",true,false).text.contains("1F"),"hud floor")

@@ -1,0 +1,33 @@
+[background scene="res://story/styles/stella_vn_backdrop.tscn" arg="bg_rest_shop" fade="0.6"]
+
+你在休息区角落的炸鸡店撞见贝缇丽，上前为上次的治疗道谢。
+join betty (normal) center [animation="Fade In Up" length="0.4" wait="true"]
+
+她冷着脸赶人，顺带教训你少吃不健康的食物、注意膳食平衡。
+
+betty (annoyed): 「没必要，工作罢了。」
+
+betty (normal): 「我不需要进食，只是在这里休息，别打扰我。」
+
+可你一眼瞧见她嘴角沾着炸鸡碎屑。
+她僵住否认，冷声威胁十秒内不消失就在你头上打针。
+update betty (flustered) center [animation="Shake X" length="0.35"]
+
+你转身退开，故意感叹炸鸡闻着一定酥脆又多汁。
+身后立刻传来她下意识的反驳。
+
+betty (flustered): 「……有啥好吃的，这家店做的炸鸡又柴又咸。」
+
+察觉说漏嘴，她顿时恼羞咂舌。
+update betty (angry) center [animation="Shake X" length="0.35"]
+
+betty (angry): 「啧——卑鄙小人。」
+
+betty (glare): 「下次你需要治疗的时候，我会把针头换成最大号的，给我记住了！」
+
+她瞬移消失在原地，
+leave betty [animation="Fade Out" length="0.3"]
+
+微风里却飘来一句极轻的低语。
+
+betty (soft): 「不过放心，无论发生什么，我都不会让你死在这里的。」
