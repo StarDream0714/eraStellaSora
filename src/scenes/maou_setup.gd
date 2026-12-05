@@ -164,14 +164,6 @@ func _build() -> void:
 	_portrait_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint_center.add_child(_portrait_hint)
 
-	var badge_center: CenterContainer = CenterContainer.new()
-	badge_center.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	badge_center.offset_top = -58
-	badge_center.offset_bottom = -16
-	badge_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.add_child(badge_center)
-	badge_center.add_child(UIIcons.make_pill("星塔的魔王 · 启程", "sparkles", UITheme.AZURE_SOFT, UITheme.CYAN))
-
 	_refresh_gender_ui()
 	UIMotion.enter_page(self)
 

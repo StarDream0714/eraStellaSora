@@ -12,7 +12,7 @@ func _initialize()->void:
 	ck(list.size()==30,"bestiary 30")
 	var e1:=wr.get_enemy_entry(1,meta)
 	ck(str(e1.state)=="UNMET" and bool(e1.greyed_out),"unmet grey")
-	ck(int(e1.hp)==312 and int(e1.atk)==42,"unmet panel")
+	ck(int(e1.hp)==378 and int(e1.atk)==51,"unmet panel")
 	ck(not bool(e1.rules[0].revealed),"unmet rules hidden")
 	meta.record_enemy_met(1); meta.record_enemy_rule(1,0)
 	var e2:=wr.get_enemy_entry(1,meta); ck(str(e2.state)=="MET","met state")

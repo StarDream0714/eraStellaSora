@@ -26,6 +26,20 @@ func setup(ctrl: GameController) -> void:
 func _pid() -> String:
 	return c.current_partner_id() if c != null else "laru"
 
+func _emp_ult_name(id: int) -> String:
+	var names := ["纯白护佑", "后门全开", "深红盛宴", "全知镜域"]
+	if id >= 1 and id <= 4:
+		return names[id - 1]
+	return "绝技"
+
+func _emp_ult_tip(id: int) -> String:
+	match id:
+		1: return "纯白护佑：开战获得 12％ 最大HP 护盾；战后回复 12％ 最大HP。"
+		2: return "后门全开：立即获得 260 辉光币 + 1 枚随机未满秘纹；商店永久 75 折。"
+		3: return "深红盛宴：全攻击终伤 +25％；战后回复 10％ 最大HP。"
+		4: return "全知镜域：敌方攻击 -15％；每次[响应]使最长冷却技能 CD -1。"
+	return ""
+
 func _pot_name(id: int) -> String:
 	for p in c.data.potentials_for_partner(_pid()):
 		var row: Dictionary = p
@@ -323,6 +337,8 @@ func _build_build_tab() -> void:
 			_mem_text = "记忆馈赠：已封存"
 			_mem_tip = "记忆馈赠已封存：本局不生效规则加减伤与出发赠币；不触发「既视感的彼端」；零战败重试满好感通关 20F 可触发结局 3「未曾坠落的星轨」。"
 	stats.add_child(UIIcons.make_pill(_mem_text, _mem_icon, _mem_bg, _mem_fg, Color(_mem_fg.r, _mem_fg.g, _mem_fg.b, 0.25), _mem_tip))
+	if r.employee_ult_id > 0:
+		stats.add_child(UIIcons.make_pill("绝技：%s" % _emp_ult_name(r.employee_ult_id), "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.90, 0.72, 0.20, 0.35), _emp_ult_tip(r.employee_ult_id)))
 
 	# ── Partner element overview (six-element break resonance + command synergy) ──
 	var player_elem := c.data.partner_element(_pid())
@@ -337,7 +353,7 @@ func _build_build_tab() -> void:
 	elem_panel.add_child(elem_row)
 	elem_row.add_child(UIIcons.make_element_pill(player_elem, false))
 	var elem_desc := Label.new()
-	elem_desc.text = "破韧共鸣 · %s（%s） ｜ 魔王指令协同 · %s" % [str(elem_spec["break_name"]), str(elem_spec["break_short"]), str(elem_spec["cmd_short"])]
+	elem_desc.text = "破韧效果 · %s ｜ 魔王指令协同 · %s" % [str(elem_spec["break_short"]), str(elem_spec["cmd_short"])]
 	elem_desc.tooltip_text = elem_tip
 	elem_desc.mouse_filter = Control.MOUSE_FILTER_STOP
 	elem_desc.add_theme_font_size_override("font_size", 13)

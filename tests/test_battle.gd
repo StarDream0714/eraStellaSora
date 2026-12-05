@@ -1,4 +1,4 @@
-﻿extends SceneTree
+extends SceneTree
 
 var failures: Array[String] = []
 var checks: int = 0
@@ -13,6 +13,22 @@ func has_event(evs: Array, t: String) -> bool:
 	for e in evs:
 		if str(e.type) == t: return true
 	return false
+
+func _action_order(p_spd: int, e_spd: int) -> String:
+	var e := BattleEngine.new()
+	e.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 0}], "player_spd": p_spd})
+	e.state.enemy_spd = e_spd
+	e.state.player_hp = 99999
+	e.state.player_max_hp = 99999
+	e.state.enemy_hp = 99999
+	e.state.enemy_max_hp = 99999
+	var evs := e.submit_command(0)
+	var out: Array[String] = []
+	for ev in evs:
+		var t := str(ev.type)
+		if t == "PLAYER_SKILL": out.append("P")
+		elif t == "ENEMY_ACTION": out.append("E")
+	return "".join(out)
 
 func _initialize() -> void:
 	var Data = load("res://src/core/data_registry.gd")
@@ -120,7 +136,7 @@ func _initialize() -> void:
 	ck(e14.state.player_energy >= 55 and int(e14.state.player_cd[1]) == 2 and int(e14.state.player_cd[2]) == 1, "skill14 energy/cd")
 	var e15 = Eng.new(); e15.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
 	e15._execute_player_skill(15, e15._skill_spec(15), e15.rules[0])
-	ck(e15.state.player_shield >= 75 and e15.state.player_reflect_pct == 40, "skill15 shield/reflect")
+	ck(e15.state.player_shield >= 61 and e15.state.player_reflect_pct == 40, "skill15 shield/reflect")
 	var e16 = Eng.new(); e16.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
 	e16._execute_player_skill(16, e16._skill_spec(16), e16.rules[0])
 	ck(e16.state.force_crit_next and e16.state.next_attack_damage_pct == 0, "skill16 mark")
@@ -194,9 +210,52 @@ func _initialize() -> void:
 	var b12 = BattleEngine.new(); b12.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":0},{"cond1":1,"arg1":50,"skill_id":0},{"enabled":false,"cond1":0,"skill_id":0}]})
 	ck(b12.modifiers.disabled_count == 6, "disabled count auto")
 	var b19 = BattleEngine.new(); b19.start_battle({"enemy_id":1,"seed":1,"potentials":{19:1}}); b19.state.player_hp=60; b19.state.player_max_hp=300; b19.state.player_shield=0; b19.state.command_points=0
-	b19._damage_player_hp(20,true); ck(b19.state.player_shield==30 and b19.state.command_points==1, "19 hit trigger")
+	b19._damage_player_hp(20,true); ck(b19.state.player_shield==18 and b19.state.command_points==1, "19 hit trigger")
 	var br = BattleEngine.new(); br.start_battle({"enemy_id":1,"seed":1}); br.state.player_hp=999; br.state.player_max_hp=999; br.state.player_reflect_turns=1; br.state.player_reflect_pct=40; var eh=br.state.enemy_hp; br._enemy_act(); ck(br.state.enemy_hp<eh, "reflect damage")
 	var b6 = BattleEngine.new(); b6.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":20,"skill_id":0}]}); b6.state.player_energy=100; b6.modifiers.next_response_cost_delta=-20; b6._try_response(0); ck(b6.modifiers.next_response_cost_delta==0, "6 cost delta cleared")
+
+	# 小禾延时企鹅玩偶引爆：韧性未归零不得误触发失衡
+	var px = Eng.new()
+	px.start_battle({"partner_id": "xiaohe", "enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	px.state.enemy_hp = 1000000; px.state.enemy_max_hp = 1000000; px.state.toughness = 63
+	px._detonate_penguin_doll(false)
+	ck(not px.state.staggered and px.state.toughness == 43, "penguin detonate no stagger at toughness 63")
+	var py = Eng.new()
+	py.start_battle({"partner_id": "xiaohe", "enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	py.state.enemy_hp = 1000000; py.state.enemy_max_hp = 1000000; py.state.toughness = 15
+	py._detonate_penguin_doll(false)
+	ck(py.state.staggered and py.state.toughness == 0, "penguin detonate staggers only at zero toughness")
+
+	# 敌人失衡：即使敌方速度 2-3 倍，本回合所有敌方行动也跳过，仅发一次日志
+	var st = Eng.new()
+	st.start_battle({"enemy_id": 130, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}], "player_spd": 6})
+	st.state.staggered = true; st.state.stagger_skip_done = false; st.state.stagger_recover_pending = false
+	st.state.toughness = 0
+	var st_hp: int = st.state.player_hp
+	var skip_evs := 0; var act_evs := 0
+	for e in st.submit_command(0):
+		if str(e.type) == "ENEMY_STAGGER_SKIP": skip_evs += 1
+		if str(e.type) == "ENEMY_ACTION": act_evs += 1
+	ck(skip_evs == 1 and act_evs == 0, "stagger skips all enemy actions (log once)")
+	ck(st.state.player_hp == st_hp, "stagger enemy dealt no damage")
+	ck(st.state.stagger_skip_done and st.state.stagger_recover_pending, "stagger skip flags set")
+	# 下一回合初韧性直接回满 100
+	var st2 = Eng.new()
+	st2.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
+	st2.state.enemy_hp = 1000000000; st2.state.enemy_max_hp = 1000000000
+	st2.state.staggered = true; st2.state.stagger_recover_pending = true; st2.state.stagger_skip_done = true
+	st2.state.toughness = 0
+	st2.submit_command(0)
+	ck(st2.state.toughness == 100 and not st2.state.staggered and not st2.state.stagger_recover_pending and not st2.state.stagger_skip_done, "stagger next turn full recovery to 100")
+
+	# 速度多动回合顺序
+	ck(_action_order(11, 10) == "PE", "speed order 11v10 = PE")
+	ck(_action_order(10, 10) == "PE", "speed order 10v10 tie = PE")
+	ck(_action_order(20, 10) == "PEP", "speed order 20v10 = PEP")
+	ck(_action_order(50, 12) == "PEPP", "speed order 50v12 cap3 = PEPP")
+	ck(_action_order(10, 20) == "EPE", "speed order 10v20 = EPE")
+	ck(_action_order(10, 35) == "EPEE", "speed order 10v35 cap3 = EPEE")
+
 	print("CHECKS ", checks, " FAILURES ", failures.size())
 	if failures.is_empty():
 		print("BATTLE_TESTS_PASS")

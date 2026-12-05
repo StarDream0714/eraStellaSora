@@ -46,12 +46,20 @@ func apply(run: RunState, opt: int, _tower: TowerEngine) -> Dictionary:
 func _with_ult(run: RunState, res: Dictionary) -> Dictionary:
 	if run.employee_step == 3 and run.employee_ult_id == 0:
 		run.employee_ult_id = run.selected_employee_id
-		_unlock_ult(run); res["ult_unlocked"] = run.employee_ult_id
+		res["ult_unlocked"] = run.employee_ult_id
+		var ult_bonus: Dictionary = _unlock_ult(run)
+		if not ult_bonus.is_empty():
+			res.merge(ult_bonus, true)
 	return res
 
-func _unlock_ult(run: RunState) -> void:
+func _unlock_ult(run: RunState) -> Dictionary:
+	var out: Dictionary = {}
 	match run.employee_ult_id:
 		2:
 			run.coins += 260
+			out["ult_bonus_coins"] = 260
 			var opts := draft.draft_chips(run)
-			if opts.size()>0: draft.take_chip(run, opts[0])
+			if opts.size() > 0:
+				draft.take_chip(run, opts[0])
+				out["ult_bonus_chip_id"] = int(opts[0])
+	return out

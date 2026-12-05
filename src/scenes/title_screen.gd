@@ -85,7 +85,6 @@ func _build() -> void:
 	var top_row: HBoxContainer = HBoxContainer.new()
 	top_row.add_theme_constant_override("separation", 8)
 	v.add_child(top_row)
-	top_row.add_child(UIIcons.make_pill("星塔旅人 · STELLA SORA", "star-four-points", UITheme.AZURE_SOFT, UITheme.CYAN))
 	var top_spacer: Control = Control.new()
 	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_row.add_child(top_spacer)
@@ -111,7 +110,8 @@ func _build() -> void:
 	v.add_child(title)
 
 	var ver: Label = Label.new()
-	ver.text = "v0.9.2"
+	var app_ver: String = str(ProjectSettings.get_setting("application/config/version", "0.9.6")).strip_edges()
+	ver.text = app_ver if app_ver.begins_with("v") else "v%s" % app_ver
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ver.add_theme_font_size_override("font_size", 15)
 	ver.add_theme_color_override("font_color", UITheme.GOLD)
@@ -164,8 +164,220 @@ func _build() -> void:
 	bottom_spacer.custom_minimum_size = Vector2(0, 8)
 	v.add_child(bottom_spacer)
 
+	# Lightweight fan-work notice anchored at the bottom of the menu card.
+	var disclaimer_footer: VBoxContainer = VBoxContainer.new()
+	disclaimer_footer.name = "DisclaimerFooter"
+	disclaimer_footer.add_theme_constant_override("separation", 6)
+	v.add_child(disclaimer_footer)
+
+	var footer_divider: ColorRect = ColorRect.new()
+	footer_divider.name = "DisclaimerFooterDivider"
+	footer_divider.color = Color(0.76, 0.86, 0.95, 0.55)
+	footer_divider.custom_minimum_size = Vector2(0, 1)
+	disclaimer_footer.add_child(footer_divider)
+
+	var copyright_row: HBoxContainer = HBoxContainer.new()
+	copyright_row.name = "DisclaimerFooterRow"
+	copyright_row.add_theme_constant_override("separation", 8)
+	copyright_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	disclaimer_footer.add_child(copyright_row)
+
+	var micro_notice: Label = Label.new()
+	micro_notice.name = "CopyrightMicroNotice"
+	micro_notice.text = "本作为《星塔旅人》个人非商业同人作品，与 Yostar 无关联。"
+	micro_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	micro_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	micro_notice.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	micro_notice.add_theme_font_size_override("font_size", 12)
+	micro_notice.add_theme_color_override("font_color", UITheme.MUTED)
+	copyright_row.add_child(micro_notice)
+
+	var disclaimer_btn: Button = Button.new()
+	disclaimer_btn.name = "DisclaimerBtn"
+	disclaimer_btn.text = "创作声明"
+	disclaimer_btn.theme_type_variation = "SecondaryButton"
+	disclaimer_btn.custom_minimum_size = Vector2(96, 32)
+	disclaimer_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	disclaimer_btn.add_theme_font_size_override("font_size", 12)
+	disclaimer_btn.pressed.connect(_open_disclaimer_modal)
+	copyright_row.add_child(disclaimer_btn)
+
 	UIMotion.enter_page(self)
 	UIMotion.stagger_children(buttons, 0.05)
+
+func _open_disclaimer_modal() -> void:
+	if get_node_or_null("DisclaimerOverlay") != null:
+		return
+
+	var overlay: Control = Control.new()
+	overlay.name = "DisclaimerOverlay"
+	overlay.z_index = 30
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var shade: ColorRect = ColorRect.new()
+	shade.name = "DisclaimerShade"
+	shade.color = Color(0.09, 0.18, 0.34, 0.52)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var center: CenterContainer = CenterContainer.new()
+	center.name = "DisclaimerCenter"
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var card: PanelContainer = PanelContainer.new()
+	card.name = "DisclaimerCard"
+	card.theme_type_variation = "CardPanel"
+	card.custom_minimum_size = Vector2(820, 560)
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(card)
+	UIMotion.pop_modal(card)
+
+	var body: VBoxContainer = VBoxContainer.new()
+	body.name = "DisclaimerBody"
+	body.add_theme_constant_override("separation", 12)
+	card.add_child(body)
+
+	var title_row: HBoxContainer = HBoxContainer.new()
+	title_row.name = "DisclaimerTitleRow"
+	title_row.add_theme_constant_override("separation", 10)
+	body.add_child(title_row)
+
+	var star: Label = UIIcons.make_icon("star-four-points", 28, UITheme.GOLD)
+	star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_row.add_child(star)
+
+	var title: Label = Label.new()
+	title.name = "DisclaimerTitle"
+	title.text = "《星塔旅人》同人游戏创作声明"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", UITheme.GOLD)
+	title_row.add_child(title)
+
+	var top_close: Button = Button.new()
+	top_close.name = "DisclaimerCloseTopBtn"
+	top_close.text = "关闭"
+	top_close.theme_type_variation = "SecondaryButton"
+	top_close.custom_minimum_size = Vector2(76, 32)
+	top_close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top_close.add_theme_font_size_override("font_size", 12)
+	top_close.pressed.connect(_close_disclaimer_modal.bind(overlay))
+	title_row.add_child(top_close)
+
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.name = "DisclaimerScroll"
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	body.add_child(scroll)
+
+	var content: VBoxContainer = VBoxContainer.new()
+	content.name = "DisclaimerContent"
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 10)
+	scroll.add_child(content)
+
+	var summary: PanelContainer = PanelContainer.new()
+	summary.name = "DisclaimerSummary"
+	summary.theme_type_variation = "SubPanel"
+	content.add_child(summary)
+	var summary_v: VBoxContainer = VBoxContainer.new()
+	summary_v.name = "DisclaimerSummaryBody"
+	summary_v.add_theme_constant_override("separation", 5)
+	summary.add_child(summary_v)
+	var summary_title: Label = Label.new()
+	summary_title.name = "DisclaimerSummaryTitle"
+	summary_title.text = "核心要点"
+	summary_title.add_theme_font_size_override("font_size", 15)
+	summary_title.add_theme_color_override("font_color", UITheme.GOLD)
+	summary_v.add_child(summary_title)
+	var summary_points: Array[String] = [
+		"作品名：eraStellaSora",
+		"性质：严格非商业、完全免费的同人作品",
+		"开源仓库：https://github.com/StarDream0714/eraStellaSora",
+		"原创代码：MIT License（不覆盖官方素材与第三方素材）",
+		"官方素材权利：归 Yostar 及相关权利人所有",
+		"权利人联络：2468599729@qq.com",
+	]
+	for point in summary_points:
+		summary_v.add_child(_disclaimer_body_label(point))
+
+	var sections: Array[Dictionary] = [
+		{
+			"title": "一、非官方性质",
+			"body": "《eraStellaSora》是由个人创作者 StarDream0714 独立制作的非商业同人衍生游戏，与《星塔旅人》（Stella Sora）著作权人 Yostar 及其关联方之间不存在隶属、合作、赞助或背书关系。本作不代表官方立场，也不应被误认为官方作品或官方授权产品。",
+		},
+		{
+			"title": "二、原作权利归属",
+			"body": "《星塔旅人》及其角色、名称、美术、音乐、文本等内容的著作权及相关权利，均归 Yostar 及关联权利人所有。本作仅基于对原作世界观与角色的喜爱进行非商业同人创作，不对上述权利主张任何所有权。",
+		},
+		{
+			"title": "三、素材使用说明",
+			"body": "本作包含源自《星塔旅人》的角色立绘、表情差分、Logo、背景图、秘纹卡面、技能／潜能／道具图标、怪物立绘与 BGM 等官方素材。该等素材仅用于本作的非商业同人展示与游玩，不构成对任何素材的再许可或独立使用授权；禁止从本作中分离、提取、转载或挪作其他用途。",
+		},
+		{
+			"title": "四、非商业与开源分发边界",
+			"body": "本作完全免费，不设置付费下载、内购、广告、赞助分成或周边销售。MIT License 仅适用于 StarDream0714 原创的源代码、数据结构配置与原创同人剧情文本，不适用于任何官方素材或第三方素材。任何 Fork 或再分发者不得依据 MIT License 对官方素材主张任何权利或许可。",
+		},
+		{
+			"title": "五、权利人通知与移除机制",
+			"body": "如权利人认为本作使用了其享有权利的素材，请通过本声明所列联络方式提供必要的权利证明与具体素材位置。制作方将在核实后尽快移除或替换相关素材，并在必要时停止分发包含该素材的版本。",
+		},
+		{
+			"title": "六、规则遵循",
+			"body": "本作遵循 Yostar 发布的《星塔旅人》二次创作规则、TapTap《星塔旅人》社区规则及特定素材配布规则。若上述规则之间存在冲突，本作按更严格的要求执行；如规则更新，制作方将据此调整相关内容。",
+		},
+		{
+			"title": "七、联系方式",
+			"body": "权利人通知及一般联络：2468599729@qq.com。也可通过 GitHub 仓库 Issues（https://github.com/StarDream0714/eraStellaSora/issues）与制作方联系。",
+		},
+	]
+	for section in sections:
+		var section_head: Label = Label.new()
+		section_head.text = str(section["title"])
+		section_head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		section_head.add_theme_font_size_override("font_size", 15)
+		section_head.add_theme_color_override("font_color", UITheme.CYAN)
+		content.add_child(section_head)
+		content.add_child(_disclaimer_body_label(str(section["body"])))
+
+	var close_row: HBoxContainer = HBoxContainer.new()
+	close_row.name = "DisclaimerCloseRow"
+	close_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	body.add_child(close_row)
+
+	var close_btn: Button = Button.new()
+	close_btn.name = "DisclaimerCloseBtn"
+	close_btn.text = "我已知晓"
+	close_btn.theme_type_variation = "PrimaryButton"
+	close_btn.custom_minimum_size = Vector2(180, 40)
+	close_btn.pressed.connect(_close_disclaimer_modal.bind(overlay))
+	close_row.add_child(close_btn)
+
+
+func _disclaimer_body_label(text: String) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", UITheme.TEXT)
+	return label
+
+
+func _close_disclaimer_modal(overlay: Control) -> void:
+	UISfx.play("click")
+	if is_instance_valid(overlay):
+		overlay.queue_free()
+
 
 func _portrait_frame_style() -> StyleBoxFlat:
 	var s: StyleBoxFlat = StyleBoxFlat.new()
@@ -215,6 +427,21 @@ func _show_slots(parent: VBoxContainer) -> void:
 	box.name = "Slots"
 	box.add_theme_constant_override("separation", 6)
 	parent.add_child(box)
+	var auto_run: RunState = c.save_manager.load_run(0)
+	var _auto_meta: MetaProfile = c.save_manager.load_meta_slot(0)
+	var auto_btn: Button = Button.new()
+	auto_btn.name = "AutoSaveSlotBtn"
+	if auto_run != null:
+		auto_btn.text = "自动存档：%dF ｜ HP %d/%d ｜ %d 币" % [auto_run.current_floor, auto_run.hp, auto_run.max_hp, auto_run.coins]
+		auto_btn.theme_type_variation = "PrimaryButton"
+		auto_btn.pressed.connect(_on_slot_pressed.bind(0))
+	else:
+		auto_btn.text = "自动存档：暂无（每层开始时自动保存）"
+		auto_btn.disabled = true
+		auto_btn.theme_type_variation = "SecondaryButton"
+	auto_btn.custom_minimum_size = Vector2(340, 40)
+	auto_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(auto_btn)
 	for i in range(1, 4):
 		var loaded_run: RunState = c.save_manager.load_run(i)
 		var loaded_meta: MetaProfile = c.save_manager.load_meta_slot(i)

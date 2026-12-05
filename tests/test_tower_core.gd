@@ -85,9 +85,13 @@ func _initialize() -> void:
 	ck(bool(sess.buy_item(4)["ok"]) and sdrun.favor==31 and sdrun.bond_lv==1, "gift favor/bond")
 	sdrun.potentials["25"]=1; shop.refresh_discount(); ck(shop.discount_pct==85, "poxia 85")
 	sdrun.employee_ult_id=2; shop.refresh_discount(); ck(shop.discount_pct==75, "poxia 75")
-	var sp1:=sess.buy_spirit(0); ck(bool(sp1["ok"]) and sdrun.max_hp==440, "spirit hp")
+	var sp1:=sess.buy_spirit(0); ck(bool(sp1["ok"]) and sdrun.max_hp==470, "spirit hp")
 	var p1:=int(sp1["price"]); var sp2:=sess.buy_spirit(0); ck(p1 == 56 and int(sp2["price"]) == 75, "spirit price step")
 	ck(not bool(sess.buy_spirit(0)["ok"]), "spirit limit2")
+	var base_def := sdrun.def; var base_crit := sdrun.crit; var base_critdmg := sdrun.critdmg
+	var sp_def := sess.buy_spirit(2); ck(bool(sp_def["ok"]) and sdrun.def == base_def + 6, "spirit def +6")
+	var sp_crit := sess.buy_spirit(4); ck(bool(sp_crit["ok"]) and sdrun.crit == base_crit + 4, "spirit crit +4")
+	var sp_critdmg := sess.buy_spirit(5); ck(bool(sp_critdmg["ok"]) and sdrun.critdmg == base_critdmg + 15, "spirit critdmg +15")
 	var before_sp:=int(sdrun.spirit_buy_counts["0"]); ck(bool(sess.reset_stock()["ok"]) and int(sdrun.spirit_buy_counts["0"])==before_sp, "reset keeps counts")
 	sdrun.shop_reset_used=3; ck(not bool(sess.reset_stock()["ok"]), "reset limit3")
 	# tower

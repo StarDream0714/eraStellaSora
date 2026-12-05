@@ -7578,7 +7578,7 @@
     "function": "TWR_EMP_ULT_GRANT",
     "line": 3,
     "kind": "say",
-    "text": "　【纯白护佑】解锁：每战胜利回复20％最大HP；开战首回合获得20％最大HP护盾。"
+    "text": "　【纯白护佑】解锁：每战胜利回复20％最大HP；开战首回合获得12％最大HP护盾。"
   },
   {
     "file": "ERB/TOWER_V052.ERB",
@@ -8586,7 +8586,7 @@
     "function": "TUTORIAL_C3",
     "line": 8,
     "kind": "printl",
-    "text": "【防御指令】：耗1点，回复15能量，获得15％最大HP护盾，本回合最终受伤-50％。"
+    "text": "【防御指令】：耗1点，回复15能量，获得9％最大HP护盾，本回合最终受伤-50％。"
   },
   {
     "file": "ERB/TUTORIAL_V052.ERB",

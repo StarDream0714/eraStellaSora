@@ -108,7 +108,11 @@ func start_battle(config: Dictionary) -> Array[BattleEvent]:
 	if ElementSystem.matches_weakness(state.player_element, state.enemy_weaknesses):
 		_emit("ELEMENT_MATCH", {"element": state.player_element, "weaknesses": state.enemy_weaknesses}, "属性克制生效：我方【%s】匹配敌方弱点，削韧效率 +35％！" % state.player_element)
 	if modifiers.employee_ult_id == 1:
-		_emit("POTENTIAL_EFFECT", {"shield": start_shield_gain}, "【纯白护佑】开战获得 %d 护盾（20％最大HP）" % start_shield_gain)
+		_emit("POTENTIAL_EFFECT", {"shield": start_shield_gain}, "【纯白护佑】开战获得 %d 护盾（12％最大HP）" % start_shield_gain)
+	if modifiers.employee_ult_id == 3:
+		_emit("POTENTIAL_EFFECT", {}, "【深红盛宴】全攻击终伤 +25％，战后回复 10％ 最大HP")
+	if modifiers.employee_ult_id == 4:
+		_emit("POTENTIAL_EFFECT", {}, "【全知镜域】敌方攻击 -15％，每次[响应]使最长冷却技能 CD -1")
 	if modifiers.bond_lv >= 2 and start_energy_gain > 0:
 		_emit("BUFF_EFFECT", {"energy": 20}, "【战前默契】开战获得 20 能量")
 	if modifiers.has(22) and start_energy_gain > 0:
@@ -171,7 +175,7 @@ func _damage_player_self(cost: int) -> void:
 func _check_low_hp_triggers() -> void:
 	if modifiers.has(19) and not modifiers.low_hp_triggered and state.player_hp > 0 and state.player_hp * 100 <= state.player_max_hp * 30:
 		modifiers.low_hp_triggered = true
-		var sh_gain: int = state.player_max_hp * modifiers.lv(19) * 10 / 100
+		var sh_gain: int = state.player_max_hp * modifiers.lv(19) * 6 / 100
 		state.player_shield += sh_gain
 		state.command_points += 1
 		_emit("POTENTIAL_EFFECT", {"shield": sh_gain}, "【重整旗鼓】触发！获得 %d 护盾，回复 1 魔王指令点" % sh_gain)
@@ -199,10 +203,10 @@ func _apply_command(cmd: int) -> void:
 		1:
 			state.player_energy = mini(state.player_en_max, state.player_energy + 15)
 			var sh_before := state.player_shield
-			_grant_player_shield(state.player_max_hp * 15 / 100, {"source":"command"})
+			_grant_player_shield(state.player_max_hp * 9 / 100, {"source":"command"})
 			var sh_gain := state.player_shield - sh_before
 			state.guard_active = true
-			_emit("COMMAND_USED", {"cmd": "defend", "energy": 15, "shield": sh_gain}, "【魔王指令】防御指令：+15 能量，获得 %d 护盾（15％），本回合受击减伤 50％" % sh_gain)
+			_emit("COMMAND_USED", {"cmd": "defend", "energy": 15, "shield": sh_gain}, "【魔王指令】防御指令：+15 能量，获得 %d 护盾（9％），本回合受击减伤 50％" % sh_gain)
 		2:
 			state.dodge_ready = true
 			state.dodge_energy_reward = 50
@@ -216,7 +220,7 @@ func _apply_command(cmd: int) -> void:
 			_emit("COMMAND_USED", {"cmd": "attack", "energy": 30}, "【魔王指令】攻击指令：+30 能量，下次完整攻击伤害 +60％")
 	_apply_command_element_synergy()
 
-# ===================== 六属性：魔王指令协同 / 破韧共鸣 / 削韧统一 =====================
+# ===================== 六属性：魔王指令协同 / 破韧效果 / 削韧统一 =====================
 
 func _apply_command_element_synergy() -> void:
 	var elem: String = ElementSystem.normalize(state.player_element)
@@ -224,26 +228,26 @@ func _apply_command_element_synergy() -> void:
 		"光":
 			_gain_player_energy(15)
 			state.next_attack_crit_bonus += 25
-			_emit("ELEMENT_SYNERGY", {"element": "光", "energy": 15, "crit_bonus": 25}, "【魔王指令协同 · 耀光】回复 15 能量，下一次攻击暴击率 +25％")
+			_emit("ELEMENT_SYNERGY", {"element": "光", "energy": 15, "crit_bonus": 25}, "【魔王指令协同 · 光】回复 15 能量，下一次攻击暴击率 +25％")
 		"暗":
 			state.enemy_vuln_pct = maxi(state.enemy_vuln_pct, 15)
 			state.enemy_vuln_turns = maxi(state.enemy_vuln_turns, 2)
-			_emit("ELEMENT_SYNERGY", {"element": "暗", "vuln": 15}, "【魔王指令协同 · 暗蚀】施加 2 回合 15％ 易伤")
+			_emit("ELEMENT_SYNERGY", {"element": "暗", "vuln": 15}, "【魔王指令协同 · 暗】施加 2 回合 15％ 易伤")
 		"水":
 			state.enemy_soak_turns = maxi(state.enemy_soak_turns, 1)
 			var hp_before_water: int = state.player_hp
 			_heal_player(state.player_max_hp * 6 / 100, {"from_passive": true})
-			_emit("ELEMENT_SYNERGY", {"element": "水", "heal": state.player_hp - hp_before_water}, "【魔王指令协同 · 激流】施加 1 回合【水浸】，回复 6％ 最大HP")
+			_emit("ELEMENT_SYNERGY", {"element": "水", "heal": state.player_hp - hp_before_water}, "【魔王指令协同 · 水】施加 1 回合【水浸】，回复 6％ 最大HP")
 		"火":
 			state.enemy_burn_dmg = _calc_burn_dmg()
 			state.enemy_burn_turns = maxi(state.enemy_burn_turns, 2)
 			state.next_attack_bonus_dmg_pct += 20
-			_emit("ELEMENT_SYNERGY", {"element": "火", "burn": state.enemy_burn_dmg, "bonus_dmg": 20}, "【魔王指令协同 · 灼炎】施加 2 回合【灼烧】，下一次攻击终伤 +20％")
+			_emit("ELEMENT_SYNERGY", {"element": "火", "burn": state.enemy_burn_dmg, "bonus_dmg": 20}, "【魔王指令协同 · 火】施加 2 回合【灼烧】，下一次攻击终伤 +20％")
 		"地":
-			var sh_earth: int = state.player_max_hp * 10 / 100
+			var sh_earth: int = state.player_max_hp * 6 / 100
 			state.player_shield += sh_earth
 			state.next_attack_extra_toughness += 15
-			_emit("ELEMENT_SYNERGY", {"element": "地", "shield": sh_earth, "extra_toughness": 15}, "【魔王指令协同 · 岩垒】获得 %d 护盾，下一次攻击额外削韧 15" % sh_earth)
+			_emit("ELEMENT_SYNERGY", {"element": "地", "shield": sh_earth, "extra_toughness": 15}, "【魔王指令协同 · 地】获得 %d 护盾，下一次攻击额外削韧 15" % sh_earth)
 		"风":
 			var best_cd: int = 0
 			var bk: int = -1
@@ -255,7 +259,7 @@ func _apply_command_element_synergy() -> void:
 			state.next_attack_bonus_dmg_pct += 15
 			state.player_spd_buff_val = maxi(state.player_spd_buff_val, 3)
 			state.player_spd_buff_turns = maxi(state.player_spd_buff_turns, 2)
-			_emit("ELEMENT_SYNERGY", {"element": "风", "bonus_dmg": 15, "spd": 3}, "【魔王指令协同 · 疾风】最长冷却技能 CD -1，下一次攻击终伤 +15％，2 回合速度 +3")
+			_emit("ELEMENT_SYNERGY", {"element": "风", "bonus_dmg": 15, "spd": 3}, "【魔王指令协同 · 风】最长冷却技能 CD -1，下一次攻击终伤 +15％，2 回合速度 +3")
 
 func _calc_burn_dmg() -> int:
 	var eff_atk: int = modifiers.player_atk(state.player_atk, state)
@@ -300,30 +304,30 @@ func _trigger_element_break_resonance() -> void:
 			_gain_player_energy(25)
 			state.resonance_next_crit = true
 			state.resonance_next_pierce = maxi(state.resonance_next_pierce, 30)
-			_emit("ELEMENT_BREAK", {"element": "光", "energy": 25, "crit": true, "pierce": 30}, "【破韧共鸣 · 耀光爆裂】回复 25 能量，下一次攻击必定暴击并无视 30％ 防御")
+			_emit("ELEMENT_BREAK", {"element": "光", "energy": 25, "crit": true, "pierce": 30}, "【破韧效果 · 光】回复 25 能量，下一次攻击必定暴击并无视 30％ 防御")
 		"暗":
 			state.enemy_vuln_pct = maxi(state.enemy_vuln_pct, 20)
 			state.enemy_vuln_turns = maxi(state.enemy_vuln_turns, 2)
 			var true_dmg: int = clampi(int(round(float(state.enemy_max_hp) * 0.06)), 1, int(round(float(eff_atk) * 2.20)))
 			state.enemy_hp = maxi(0, state.enemy_hp - true_dmg)
-			_emit("ELEMENT_BREAK", {"element": "暗", "vuln": 20, "true_damage": true_dmg}, "【破韧共鸣 · 暗蚀侵染】施加 2 回合 20％ 易伤，并造成 %d 真实伤害" % true_dmg)
+			_emit("ELEMENT_BREAK", {"element": "暗", "vuln": 20, "true_damage": true_dmg}, "【破韧效果 · 暗】施加 2 回合 20％ 易伤，并造成 %d 真实伤害" % true_dmg)
 		"水":
 			state.enemy_soak_turns = maxi(state.enemy_soak_turns, 2)
 			state.enemy_def_reduce_pct = maxi(state.enemy_def_reduce_pct, 25)
 			state.enemy_def_reduce_turns = maxi(state.enemy_def_reduce_turns, 2)
-			_emit("ELEMENT_BREAK", {"element": "水", "soak": 2, "def_reduce": 25}, "【破韧共鸣 · 激流浸润】施加 2 回合【水浸】，2 回合敌方防御 -25％")
+			_emit("ELEMENT_BREAK", {"element": "水", "soak": 2, "def_reduce": 25}, "【破韧效果 · 水】施加 2 回合【水浸】，2 回合敌方防御 -25％")
 		"火":
 			state.enemy_burn_dmg = _calc_burn_dmg()
 			state.enemy_burn_turns = maxi(state.enemy_burn_turns, 3)
 			state.enemy_vuln_pct = maxi(state.enemy_vuln_pct, 15)
 			state.enemy_vuln_turns = maxi(state.enemy_vuln_turns, 2)
-			_emit("ELEMENT_BREAK", {"element": "火", "burn": state.enemy_burn_dmg, "vuln": 15}, "【破韧共鸣 · 灼炎引燃】施加 3 回合【灼烧】（%d）与 2 回合 15％ 易伤" % state.enemy_burn_dmg)
+			_emit("ELEMENT_BREAK", {"element": "火", "burn": state.enemy_burn_dmg, "vuln": 15}, "【破韧效果 · 火】施加 3 回合【灼烧】（%d）与 2 回合 15％ 易伤" % state.enemy_burn_dmg)
 		"地":
-			var sh_earth: int = state.player_max_hp * 14 / 100
+			var sh_earth: int = state.player_max_hp * 8 / 100
 			state.player_shield += sh_earth
 			state.player_def_buff_pct = maxi(state.player_def_buff_pct, 25)
 			state.player_def_buff_turns = maxi(state.player_def_buff_turns, 2)
-			_emit("ELEMENT_BREAK", {"element": "地", "shield": sh_earth, "def_buff": 25}, "【破韧共鸣 · 岩垒回响】获得 %d 护盾，2 回合自身防御 +25％" % sh_earth)
+			_emit("ELEMENT_BREAK", {"element": "地", "shield": sh_earth, "def_buff": 25}, "【破韧效果 · 地】获得 %d 护盾，2 回合自身防御 +25％" % sh_earth)
 		"风":
 			for k in state.player_cd.keys():
 				if int(state.player_cd[k]) > 0:
@@ -332,9 +336,9 @@ func _trigger_element_break_resonance() -> void:
 			state.player_spd_buff_turns = maxi(state.player_spd_buff_turns, 2)
 			state.element_dmg_buff_pct = maxi(state.element_dmg_buff_pct, 15)
 			state.element_dmg_buff_turns = maxi(state.element_dmg_buff_turns, 2)
-			_emit("ELEMENT_BREAK", {"element": "风", "spd": 4, "dmg_buff": 15}, "【破韧共鸣 · 疾风迅捷】全部冷却技能 CD -1，2 回合【迅风】（速度 +4、终伤 +15％）")
+			_emit("ELEMENT_BREAK", {"element": "风", "spd": 4, "dmg_buff": 15}, "【破韧效果 · 风】全部冷却技能 CD -1，2 回合【迅风】（速度 +4、终伤 +15％）")
 
-## 把「破韧共鸣 · 耀光爆裂」的“下一次攻击”buff 落地到真正的 next-attack 字段，
+## 把「破韧效果 · 光」的“下一次攻击”buff 落地到真正的 next-attack 字段，
 ## 放在技能/领域结算末尾调用，避免被本次攻击末尾的 next-attack 清零逻辑误清。
 func _flush_resonance_next_attack() -> void:
 	if state.resonance_next_crit:
@@ -377,9 +381,9 @@ func _settle_skill_post_effects(sid: int, spec: Dictionary, is_attack: bool, chi
 		if state.player_hp > hp_before26:
 			_emit("BUFF_EFFECT", {"heal": state.player_hp - hp_before26}, "【破势终结】敌方失衡或持有异常，回复 6％ 最大HP")
 	if chip == 14 and (_responding or state.player_hp * 100 < state.player_max_hp * 60):
-		var sh14: int = state.player_max_hp * 12 / 100
+		var sh14: int = state.player_max_hp * 7 / 100
 		state.player_shield += sh14
-		_emit("CHIP_EFFECT", {"shield": sh14}, "【紧急救援】获得 12％ 最大HP护盾")
+		_emit("CHIP_EFFECT", {"shield": sh14}, "【紧急救援】获得 7％ 最大HP护盾")
 	if chip == 11:
 		var best_cd: int = 0
 		var bk: int = -1
@@ -415,21 +419,31 @@ func _resolve_current_turn() -> void:
 	if state.player_hp <= 0:
 		_finish("DEFEAT"); return
 	apply_turn_start_modifiers()
-	var player_first: bool = modifiers.player_spd(state.player_spd, state) >= state.enemy_spd
-	if player_first:
-		_player_act()
-		if state.enemy_hp <= 0:
-			_finish("VICTORY"); return
-		_enemy_act()
+	# 速度比多动回合顺序：双方每回合至少各动 1 次，较快者按整数倍速比最多行动 3 次，
+	# 较慢者的 1 次行动插入到前两次较快者行动之间。
+	var p_spd: int = maxi(1, modifiers.player_spd(state.player_spd, state))
+	var e_spd: int = maxi(1, state.enemy_spd)
+	var player_first: bool = p_spd >= e_spd
+	var fast_spd: int = p_spd if player_first else e_spd
+	var slow_spd: int = e_spd if player_first else p_spd
+	var fast_actions: int = clampi(fast_spd / slow_spd, 1, 3)
+	var order: Array[bool] = []
+	if fast_actions == 1:
+		order = [true, false]
+	elif fast_actions == 2:
+		order = [true, false, true]
 	else:
-		_enemy_act()
+		order = [true, false, true, true]
+	for is_fast in order:
+		var actor_is_player: bool = (is_fast and player_first) or (not is_fast and not player_first)
+		if actor_is_player:
+			_player_act()
+		else:
+			_enemy_act()
 		if state.player_hp <= 0:
 			_finish("DEFEAT"); return
-		_player_act()
-	if state.player_hp <= 0:
-		_finish("DEFEAT"); return
-	if state.enemy_hp <= 0:
-		_finish("VICTORY"); return
+		if state.enemy_hp <= 0:
+			_finish("VICTORY"); return
 	if state.partner_id == "laru":
 		var field_raw: int = modifiers.turn_end(state)
 		if field_raw > 0 and state.enemy_hp > 0:
@@ -649,7 +663,7 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule) -> void
 						xiaohe_lifesteal += stolen
 						state.player_hp = mini(state.player_max_hp, state.player_hp + stolen)
 				if chip == 7:
-					var sh7: int = state.player_max_hp * 5 / 100
+					var sh7: int = state.player_max_hp * 3 / 100
 					state.player_shield += sh7
 					chip7_shield_gain += sh7
 		if chip7_shield_gain > 0:
@@ -718,17 +732,17 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule) -> void
 				return
 		else:
 			var core5_shield_gain: int = state.player_shield - core5_shield_before
-			_emit("POTENTIAL_EFFECT", {"shield": core5_shield_gain}, "【爆盾雷枪】获得 %d 护盾（18％最大HP）" % core5_shield_gain)
+			_emit("POTENTIAL_EFFECT", {"shield": core5_shield_gain}, "【爆盾雷枪】获得 %d 护盾（11％最大HP）" % core5_shield_gain)
 	if state.partner_id == "laru":
 		if sid == 0 and modifiers.has(1) and state.player_shield <= 0:
 			var shield_before_core1: int = state.player_shield
-			_grant_player_shield(state.player_max_hp * 8 / 100, {"rule_index": state.current_rule_index, "chip": state.current_chip})
+			_grant_player_shield(state.player_max_hp * 5 / 100, {"rule_index": state.current_rule_index, "chip": state.current_chip})
 			var core1_shield_gain: int = state.player_shield - shield_before_core1
 			if core1_shield_gain > 0:
 				_emit("POTENTIAL_EFFECT", {"shield": core1_shield_gain}, "【蓄电枪舞】无护盾触发，获得 %d 护盾" % core1_shield_gain)
 		if sid == 2 and modifiers.has(7):
 			var shield_before_core7: int = state.player_shield
-			_grant_player_shield(state.player_max_hp * 20 / 100, {"rule_index": state.current_rule_index, "chip": state.current_chip})
+			_grant_player_shield(state.player_max_hp * 12 / 100, {"rule_index": state.current_rule_index, "chip": state.current_chip})
 			state.enemy_next_attack_reduce = 25
 			var core7_shield_gain: int = state.player_shield - shield_before_core7
 			_emit("POTENTIAL_EFFECT", {"shield": core7_shield_gain, "enemy_reduce": 25}, "【雷幕护壁】获得 %d 护盾，敌方下次攻击终伤 -25％" % core7_shield_gain)
@@ -778,7 +792,7 @@ func _apply_player_utility(sid: int, _spec: Dictionary) -> void:
 			state.player_cd[1] = maxi(0, int(state.player_cd.get(1,0)) - 1)
 			state.player_cd[2] = maxi(0, int(state.player_cd.get(2,0)) - 1)
 		15:
-			_grant_player_shield(state.player_max_hp * 25 / 100, {"chip": state.current_chip, "rule_index": state.current_rule_index})
+			_grant_player_shield(state.player_max_hp * 15 / 100, {"chip": state.current_chip, "rule_index": state.current_rule_index})
 			state.player_reflect_pct = 40
 			state.player_reflect_turns = 1
 		16:
@@ -796,7 +810,7 @@ func _apply_player_utility(sid: int, _spec: Dictionary) -> void:
 		20:
 			_heal_player(state.player_max_hp * 22 / 100, {"chip": state.current_chip, "responding": 1 if _responding else 0})
 		23:
-			_grant_player_shield(state.player_max_hp * 15 / 100, {"chip": state.current_chip, "rule_index": state.current_rule_index})
+			_grant_player_shield(state.player_max_hp * 9 / 100, {"chip": state.current_chip, "rule_index": state.current_rule_index})
 			if state.field_turns > 0:
 				state.field_turns = mini(5, state.field_turns + 1)
 				modifiers.field_turns = state.field_turns
@@ -1232,7 +1246,8 @@ func _gain_wind_chant(n: int) -> void:
 		_emit("BUFF_EFFECT", {"wind_fury_turns": 2}, "【风怒】风吟叠满！2 回合内技能终伤 +30％、速度 +4、回合初 +15 能量！")
 
 func _check_stagger() -> void:
-	_trigger_stagger(0)
+	if state.toughness <= 0 and not state.staggered:
+		_trigger_stagger(0)
 
 func _apply_extra_toughness(amount: int) -> void:
 	_apply_toughness_damage(amount, state.current_chip)
@@ -1250,7 +1265,6 @@ func _detonate_penguin_doll(early: bool = false) -> int:
 	var dmg := _damage_player(mult, pen)
 	var dealt := _deal_enemy_damage(dmg, "player")
 	_apply_toughness_damage(20, 0)
-	_check_stagger()
 	var vuln: int = 30 if modifiers.has(3) else 20
 	state.enemy_vuln_pct = maxi(state.enemy_vuln_pct, vuln)
 	state.enemy_vuln_turns = 2
@@ -1300,18 +1314,18 @@ func _execute_xiaohe_bingo(pen: int, chip: int) -> int:
 				if modifiers.has(7):
 					state.last_bingo_result = "pure_heart"
 					_heal_player(state.player_max_hp * 18 / 100, {"chip": chip, "responding": 1 if _responding else 0})
-					_grant_player_shield(state.player_max_hp * 14 / 100, {"chip": chip, "rule_index": state.current_rule_index})
+					_grant_player_shield(state.player_max_hp * 8 / 100, {"chip": chip, "rule_index": state.current_rule_index})
 					var dmg := _damage_player(180, pen)
 					total += _deal_enemy_damage(dmg, "player")
 					modifiers.next_response_cost_delta = -999
-					_emit("POTENTIAL_EFFECT", {"roll": "纯爱心(强化)", "heal": 18, "shield": 14}, "【缤果奇缘】摇出强化纯爱心：回复18％+14％护盾+180％攻击，本回合[响应]耗能归零")
+					_emit("POTENTIAL_EFFECT", {"roll": "纯爱心(强化)", "heal": 18, "shield": 8}, "【缤果奇缘】摇出强化纯爱心：回复18％+8％护盾+180％攻击，本回合[响应]耗能归零")
 				else:
 					state.last_bingo_result = "pure_heart"
 					_heal_player(state.player_max_hp * 14 / 100, {"chip": chip, "responding": 1 if _responding else 0})
-					_grant_player_shield(state.player_max_hp * 12 / 100, {"chip": chip, "rule_index": state.current_rule_index})
+					_grant_player_shield(state.player_max_hp * 7 / 100, {"chip": chip, "rule_index": state.current_rule_index})
 					var dmg := _damage_player(130, pen)
 					total += _deal_enemy_damage(dmg, "player")
-					_emit("POTENTIAL_EFFECT", {"roll": "纯爱心", "heal": 14, "shield": 12}, "【缤果奇缘】摇出纯爱心：回复14％+12％护盾+130％攻击")
+					_emit("POTENTIAL_EFFECT", {"roll": "纯爱心", "heal": 14, "shield": 7}, "【缤果奇缘】摇出纯爱心：回复14％+7％护盾+130％攻击")
 			3:
 				state.last_bingo_result = "mixed"
 				for i in range(3):
@@ -1348,7 +1362,7 @@ func _caramel_skill_post(sid: int, spec: Dictionary) -> void:
 		if modifiers.has(2) and state.field_turns > 0:
 			state.field_turns = mini(4, state.field_turns + 1)
 			modifiers.field_turns = state.field_turns
-			var sh: int = state.player_max_hp * 8 / 100
+			var sh: int = state.player_max_hp * 5 / 100
 			state.player_shield += sh
 			_emit("POTENTIAL_EFFECT", {"shield": sh, "field_turns": state.field_turns}, "【回声拨弦】恶魔音响延长至 %d 回合，获得 %d 护盾" % [state.field_turns, sh])
 		if state.field_turns > 0 and state.enemy_hp > 0:
@@ -1368,9 +1382,9 @@ func _caramel_skill_post(sid: int, spec: Dictionary) -> void:
 			state.force_crit_next = true
 			state.next_attack_critdmg_bonus = 35
 		if modifiers.has(4):
-			var sh: int = state.player_max_hp * 22 / 100
+			var sh: int = state.player_max_hp * 13 / 100
 			state.player_shield += sh
-			_emit("POTENTIAL_EFFECT", {"shield": sh}, "【噪音护罩】获得 %d 护盾（22％最大HP）" % sh)
+			_emit("POTENTIAL_EFFECT", {"shield": sh}, "【噪音护罩】获得 %d 护盾（13％最大HP）" % sh)
 		_emit("BUFF_EFFECT", {"field_turns": state.field_turns}, "【恶魔音响】架设 %d 回合" % state.field_turns)
 	elif sid == 2:
 		var vuln: int = 30 if modifiers.has(6) else 15
@@ -1408,7 +1422,7 @@ func _caramel_skill_post(sid: int, spec: Dictionary) -> void:
 		if modifiers.has(11):
 			state.field_turns = 3
 			modifiers.field_turns = 3
-			var sh: int = state.player_max_hp * 20 / 100
+			var sh: int = state.player_max_hp * 12 / 100
 			state.player_shield += sh
 			_emit("POTENTIAL_EFFECT", {"field_turns": 3, "shield": sh}, "【地下回响】自动架设 3 回合恶魔音响，获得 %d 护盾" % sh)
 
@@ -1454,7 +1468,7 @@ func _chitose_skill_post(sid: int, spec: Dictionary, is_attack: bool, field_was_
 		modifiers.field_turns = state.field_turns
 		if modifiers.has(7):
 			_gain_water_blade(2)
-			var sh: int = state.player_max_hp * 16 / 100
+			var sh: int = state.player_max_hp * 10 / 100
 			state.player_shield += sh
 			_emit("POTENTIAL_EFFECT", {"shield": sh, "stacks": 2}, "【镜花水月】获得 2 层水刃势与 %d 护盾" % sh)
 		_emit("BUFF_EFFECT", {"field_turns": state.field_turns}, "【镜影分身】展开 %d 回合" % state.field_turns)
@@ -1474,14 +1488,14 @@ func _natsuka_skill_post(sid: int, spec: Dictionary) -> void:
 	if sid == 0:
 		_gain_wind_chant(2 if modifiers.has(0) else 1)
 		if modifiers.has(1):
-			var sh: int = state.player_max_hp * 10 / 100
+			var sh: int = state.player_max_hp * 6 / 100
 			_grant_player_shield(sh, {"chip": state.current_chip, "rule_index": state.current_rule_index})
 			if state.field_turns > 0:
 				var heal_amt: int = state.player_max_hp * 4 / 100
 				_heal_player(heal_amt, {"chip": state.current_chip, "responding": 1 if _responding else 0})
-				_emit("POTENTIAL_EFFECT", {"shield": sh, "heal": heal_amt}, "【林间庇护】获得 10％ 护盾，花海期间回复 4％ 最大HP")
+				_emit("POTENTIAL_EFFECT", {"shield": sh, "heal": heal_amt}, "【林间庇护】获得 6％ 护盾，花海期间回复 4％ 最大HP")
 			else:
-				_emit("POTENTIAL_EFFECT", {"shield": sh}, "【林间庇护】获得 10％ 最大HP护盾")
+				_emit("POTENTIAL_EFFECT", {"shield": sh}, "【林间庇护】获得 6％ 最大HP护盾")
 		if modifiers.has(2):
 			state.enemy_next_attack_reduce = maxi(state.enemy_next_attack_reduce, 20)
 			var best := -1; var bi := -1
@@ -1516,9 +1530,9 @@ func _natsuka_skill_post(sid: int, spec: Dictionary) -> void:
 			_gain_wind_chant(1)
 		if modifiers.has(8):
 			_heal_player(state.player_max_hp * 12 / 100, {"chip": state.current_chip, "responding": 1 if _responding else 0})
-			_grant_player_shield(state.player_max_hp * 12 / 100, {"chip": state.current_chip, "rule_index": state.current_rule_index})
+			_grant_player_shield(state.player_max_hp * 7 / 100, {"chip": state.current_chip, "rule_index": state.current_rule_index})
 			modifiers.next_response_cost_delta -= 20
-			_emit("POTENTIAL_EFFECT", {"heal": 12, "shield": 12, "response_cost_delta": -20}, "【清风拂面】回复 12％ 最大HP + 12％ 护盾，下次[响应]耗能 -20")
+			_emit("POTENTIAL_EFFECT", {"heal": 12, "shield": 7, "response_cost_delta": -20}, "【清风拂面】回复 12％ 最大HP + 7％ 护盾，下次[响应]耗能 -20")
 		_emit("BUFF_EFFECT", {"field_turns": 3}, "【花海领域】展开 3 回合")
 	elif sid == 3:
 		state.tornado_turns = 4 if modifiers.has(9) else 3
@@ -1540,7 +1554,7 @@ func _xiaohe_skill_post(sid: int, spec: Dictionary, xiaohe_empty_reload: bool) -
 			var en: int = 30 if modifiers.has(0) else 20
 			_gain_player_energy(en)
 			if modifiers.has(2):
-				_grant_player_shield(state.player_max_hp * 12 / 100, {"chip": state.current_chip, "rule_index": state.current_rule_index})
+				_grant_player_shield(state.player_max_hp * 7 / 100, {"chip": state.current_chip, "rule_index": state.current_rule_index})
 				_heal_player(state.player_max_hp * 5 / 100, {"chip": state.current_chip, "responding": 1 if _responding else 0})
 			_emit("POTENTIAL_EFFECT", {"flash_stacks": 6, "energy": en}, "【空匣巧装】装填 6 发弩箭，回复 %d 能量" % en)
 	elif sid == 1:
@@ -1549,9 +1563,9 @@ func _xiaohe_skill_post(sid: int, spec: Dictionary, xiaohe_empty_reload: bool) -
 		state.field_turns = 2
 		modifiers.field_turns = 2
 		if modifiers.has(5):
-			var sh: int = state.player_max_hp * 20 / 100
+			var sh: int = state.player_max_hp * 12 / 100
 			_grant_player_shield(sh, {"chip": state.current_chip, "rule_index": state.current_rule_index})
-			_emit("POTENTIAL_EFFECT", {"shield": sh}, "【软绵绵守护】获得 20％ 最大HP护盾")
+			_emit("POTENTIAL_EFFECT", {"shield": sh}, "【软绵绵守护】获得 12％ 最大HP护盾")
 		_emit("BUFF_EFFECT", {"field_turns": 2}, "【延时企鹅玩偶】部署 2 回合倒计时")
 	elif sid == 3:
 		if state.field_turns > 0 and state.enemy_hp > 0:

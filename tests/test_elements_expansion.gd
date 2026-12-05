@@ -202,10 +202,10 @@ func _test_break_resonance() -> void:
     ck(fire_hp0 - fire.state.enemy_hp == burn, "break 火 burn tick actually damages")
     ck(_has_event(fire, "BURN_TICK"), "break 火 emits BURN_TICK")
 
-    # 地：18％ 最大 HP 护盾 & 2 回合防 +25％
+    # 地：8％ 最大 HP 护盾 & 2 回合防 +25％
     var earth := _res("地")
     earth._trigger_stagger(0)
-    ck(int(earth.state.player_shield) == earth.state.player_max_hp * 14 / 100, "break 地 shield 14% max hp")
+    ck(int(earth.state.player_shield) == earth.state.player_max_hp * 8 / 100, "break 地 shield 8% max hp")
     ck(int(earth.state.player_def_buff_pct) == 25 and int(earth.state.player_def_buff_turns) == 2, "break 地 def +25/2")
 
     # 风：冷却中技能 CD -1 & 2 回合迅风（速度 +4、终伤 +15％）
@@ -247,7 +247,7 @@ func _test_command_synergy() -> void:
 
     var earth := _cmd_engine("地")
     earth._apply_command(2)
-    ck(int(earth.state.player_shield) == earth.state.player_max_hp * 10 / 100, "cmd 地 shield 10% max hp")
+    ck(int(earth.state.player_shield) == earth.state.player_max_hp * 6 / 100, "cmd 地 shield 6% max hp")
     ck(int(earth.state.next_attack_extra_toughness) == 15, "cmd 地 next extra toughness 15")
 
     var wind := _cmd_engine("风")
@@ -296,7 +296,7 @@ func _test_boss_variants(reg: EraDataRegistry) -> void:
         ck(rules_ok, "boss %d all rule actions exist" % eid)
         ck(int(wr.get_enemy_entry(eid, meta).get("act", 0)) == int(boss_act[eid]), "boss %d white room act" % eid)
 
-        var battle := _eng(eid, {"player_hp": 99999, "player_max_hp": 99999, "player_atk": 80, "player_spd": 9999})
+        var battle := _eng(eid, {"player_hp": 99999, "player_max_hp": 99999, "player_atk": 80, "player_spd": 20})
         var steps := 0
         for i in range(5):
             if battle.state.phase != "AWAITING_COMMAND":
@@ -480,13 +480,13 @@ func _test_chip_mechanics() -> void:
     c13._execute_player_skill(13, c13._skill_spec(13), c13.rules[0])
     ck(c13.state.player_hp - c13hp0 == c13.state.player_max_hp * 4 / 100, "chip13 heals 4% max hp on debuffed target")
 
-    # 秘纹 14：低血 / 响应时终效 +35％ 并获 12％ 最大 HP 护盾
+    # 秘纹 14：低血 / 响应时终效 +35％ 并获 7％ 最大 HP 护盾
     var c14 := _eng(1)
     c14.state.player_hp = c14.state.player_max_hp * 50 / 100
     c14.state.player_shield = 0
     c14.rules[0].chip_id = 14
     c14._execute_player_skill(13, c14._skill_spec(13), c14.rules[0])
-    ck(int(c14.state.player_shield) >= c14.state.player_max_hp * 12 / 100, "chip14 low hp grants 12% max hp shield")
+    ck(int(c14.state.player_shield) >= c14.state.player_max_hp * 7 / 100, "chip14 low hp grants 7% max hp shield")
 
 func _test_extra_skill_mechanics() -> void:
     # 21 弱点狙击：匹配时额外削韧 20 且终伤 +35％
@@ -538,7 +538,7 @@ func _test_extra_skill_mechanics() -> void:
     s23._execute_player_skill(23, s23._skill_spec(23), s23.rules[0])
     ck(int(s23.state.field_turns) == 3, "skill23 field_turns +1")
     ck(int(s23.state.player_energy) >= 30, "skill23 energy +30")
-    ck(int(s23.state.player_shield) >= s23.state.player_max_hp * 15 / 100, "skill23 shield 15% max hp")
+    ck(int(s23.state.player_shield) >= s23.state.player_max_hp * 9 / 100, "skill23 shield 9% max hp")
 
     # 24 炽焰烙印：3 回合灼烧 + 2 回合 15％ 易伤
     var s24 := _eng(1)
@@ -617,11 +617,23 @@ func _test_tutorial(reg: EraDataRegistry) -> void:
     var all_text := ""
     for ch in tut.get("chapters", []):
         all_text += str(ch.get("title", "")) + " " + " ".join(ch.get("lines", [])) + " "
+    var all_tooltips := ""
     for e in ElementSystem.ELEMENTS:
         ck(all_text.contains(e), "tutorial mentions element %s" % e)
-    ck(all_text.contains("破韧共鸣"), "tutorial mentions 破韧共鸣")
+        all_tooltips += ElementSystem.build_element_tooltip(e) + "\n"
+        all_tooltips += ElementSystem.build_weakness_tooltip([e], e) + "\n"
+        all_tooltips += ElementSystem.build_weakness_tooltip(["光"], e) + "\n"
+    var summary := ElementSystem.build_all_elements_summary()
+    ck(all_text.contains("破韧效果"), "tutorial mentions 破韧效果")
     ck(all_text.contains("魔王指令"), "tutorial mentions 魔王指令")
     ck(all_text.contains("破甲斩击"), "tutorial mentions 破甲斩击")
+    ck(all_tooltips.contains("破韧效果"), "element tooltip mentions 破韧效果")
+    ck(summary.contains("六属性破韧效果与魔王指令协同速查"), "element summary title synced")
+    var banned: Array[String] = ["无任何负面惩罚", "无任何惩罚", "零负面惩罚", "耀光爆裂", "暗蚀侵染", "激流浸润", "灼炎引燃", "岩垒回响", "疾风迅捷", "破韧共鸣"]
+    for phrase in banned:
+        ck(not all_tooltips.contains(phrase), "element tooltip has no legacy phrase %s" % phrase)
+        ck(not summary.contains(phrase), "element summary has no legacy phrase %s" % phrase)
+        ck(not all_text.contains(phrase), "tutorial has no legacy phrase %s" % phrase)
 
 func _test_gallery() -> void:
     var tmp := "user://elements_expansion_%d" % Time.get_ticks_usec()

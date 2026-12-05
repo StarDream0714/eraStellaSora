@@ -192,7 +192,7 @@ func _test_caramel(_reg: EraDataRegistry) -> void:
 	var p11 := _make_engine("caramel", {11: 1})
 	_exec(p11, 3)
 	ck(p11.state.field_turns == 3, "caramel pot11 绝招后自动架设 3 回合音响")
-	ck(p11.state.player_shield >= p11.state.player_max_hp * 20 / 100, "caramel pot11 获得 20% 最大HP护盾")
+	ck(p11.state.player_shield >= p11.state.player_max_hp * 12 / 100, "caramel pot11 获得 12% 最大HP护盾")
 	var sp11: Dictionary = p11.modifiers.modify_skill(3, p11._skill_spec(3), p11.state)
 	ck(int(sp11.get("hits", 0)) == 3, "caramel pot11 绝招改为 220%×3 连斩")
 

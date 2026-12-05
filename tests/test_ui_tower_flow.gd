@@ -8,8 +8,11 @@ func ck(ok:bool,m:String)->void:
 func _initialize()->void:
 	for p in ["res://src/scenes/components/story_overlay.tscn","res://src/scenes/shop_view.tscn","res://src/scenes/campfire_view.tscn","res://src/scenes/event_view.tscn","res://src/scenes/employee_view.tscn"]:
 		var ps=load(p); ck(ps!=null,"load %s"%p); if ps: var i=ps.instantiate(); ck(i!=null,"inst %s"%p); i.queue_free()
+	var tmp_save := "user://r4_ui_tower_flow_%d" % Time.get_ticks_usec()
 	var main=load("res://src/scenes/main.tscn").instantiate(); get_root().add_child(main); await process_frame
-	var c:GameController=main; c.start_new_game(1)
+	var c:GameController=main
+	c.save_manager = SaveManager.new(tmp_save)
+	c.start_new_game(1)
 	# story overlay（轻量纯文本弹窗，零 %CALLNAME）
 	var so=load("res://src/scenes/components/story_overlay.tscn").instantiate(); c.page_root.add_child(so); so.setup(c)
 	var lines: Array[String] = ["{master_name}与{partner_name}","第二行"]
@@ -33,7 +36,7 @@ func _initialize()->void:
 	c.run.potentials["25"]=1; ck(c.shop_discount_text().contains("85"),"shop 85")
 	ck(c.shop_item_price(1)==510,"shop item 85 price")
 	c.run.employee_ult_id=2; ck(c.shop_discount_text().contains("75"),"shop 75")
-	var old_hp=c.run.max_hp; var sp=c.buy_spirit(0); ck(bool(sp.ok) and c.run.max_hp==old_hp+30,"shop spirit")
+	var old_hp=c.run.max_hp; var sp=c.buy_spirit(0); ck(bool(sp.ok) and c.run.max_hp==old_hp+60,"shop spirit")
 	var shop_page=c.page_root.get_child(0); ck(shop_page.has_method("setup"),"shop rebuild")
 	# chip buy -> loot -> return shop
 	c.run.coins=5000; var before_floor=c.run.current_floor
@@ -62,6 +65,21 @@ func _initialize()->void:
 	# employee
 	c.run.phase="EMPLOYEE_ACTIVE"; c.run.selected_employee_id=1; c.run.employee_step=0; c.tower.current_event_id=-1; c.tower.employee_system.enter(c.run,c.tower.meta); c.show_employee(); ck(c.page_root.get_child_count()>0,"employee page")
 	var er2=c.employee_action(1); ck(bool(er2.get("ok",false)),"employee option")
+	# employee ch3 ult popup
+	c.run.phase="EMPLOYEE_ACTIVE"; c.run.selected_employee_id=1; c.run.employee_step=3; c.run.employee_ult_id=0; c.tower.current_draft_kind=""
+	var er3:=c.employee_action(1)
+	ck(int(er3.get("ult_unlocked",0))==1 and c.run.employee_ult_id==1,"employee ch3 ult_unlocked")
+	var emp_ov: Node = c.page_root.find_child("EmployeeUltOverlay", true, false)
+	ck(emp_ov != null, "employee ult overlay appears")
+	ck(_has_label_text(emp_ov, "员工绝技解锁"), "employee ult title present")
+	ck(_has_label_text(emp_ov, "纯白护佑"), "employee ult name present")
+	var emp_close = emp_ov.find_child("EmployeeUltCloseBtn", true, false) if emp_ov != null else null
+	ck(emp_close != null, "employee ult close button exists")
+	if emp_close != null:
+		emp_close.pressed.emit()
+	await process_frame
+	await process_frame
+	ck(c.page_root.find_child("EmployeeUltOverlay", true, false) == null, "employee ult overlay clears after closing")
 	# mirror fail
 	c.run.phase="EMPLOYEE_ACTIVE"; c.run.selected_employee_id=4; c.run.is_mirror_battle=true; c.run.hp=50; c.tower.pre_battle_hp=50; c.run.phase="BATTLE_PREP"; c.tower.current_enemy_id=1; c.start_battle(); c.battle.state.phase="DEFEAT"; c.tower._finish_battle(); ck(c.run.hp==50 and not c.run.had_defeat_or_retry,"mirror safe")
 	# retry must keep the tower shell and its HUD alive
@@ -164,9 +182,7 @@ func _initialize()->void:
 	for ev in be3.state.battle_log:
 		if ev.format().contains("闪避指令生效"): dodge_logged = true
 	ck(dodge_logged, "dodge command logged")
-	# Save popup modal saves cleanly to slot 2 in isolated temp dir
-	var tmp_save := "user://r4_save_popup_%d" % Time.get_ticks_usec()
-	c.save_manager = SaveManager.new(tmp_save)
+	# Save popup modal saves cleanly to slot 2 in the test's isolated temp dir.
 	var spop = load("res://src/scenes/components/save_popup.tscn").instantiate()
 	c.page_root.add_child(spop)
 	spop.setup(c)
@@ -384,15 +400,25 @@ func _initialize()->void:
 	emp_tw.run.employee_done_in_act["3"] = true
 	emp_tw._roll_routes()
 	ck(not _has_kind(emp_tw.route_options, "employee"), "act3 no fourth employee")
-	var dtmp := DirAccess.open(tmp_save)
-	if dtmp != null:
-		dtmp.list_dir_begin(); var fn := dtmp.get_next()
-		while fn != "":
-			dtmp.remove(fn); fn = dtmp.get_next()
-		dtmp.list_dir_end(); DirAccess.remove_absolute(tmp_save)
+	_delete_dir(tmp_save)
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_TOWER_FLOW_PASS"); quit(0)
 	else: print("UI_TOWER_FLOW_FAIL"); quit(1)
+
+func _delete_dir(path: String) -> void:
+	var d := DirAccess.open(path)
+	if d == null:
+		return
+	d.list_dir_begin()
+	var f := d.get_next()
+	while f != "":
+		if d.current_is_dir():
+			_delete_dir(path.path_join(f))
+		else:
+			d.remove(f)
+		f = d.get_next()
+	d.list_dir_end()
+	DirAccess.remove_absolute(path)
 
 func _has_label_text(root: Node, needle: String) -> bool:
 	if root == null:

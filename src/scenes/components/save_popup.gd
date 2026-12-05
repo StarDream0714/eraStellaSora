@@ -39,11 +39,30 @@ func _build() -> void:
 	status_label.add_theme_color_override("font_color", status_color)
 	root.add_child(status_label)
 
+	root.add_child(_build_auto_save_banner())
+
 	if pending_action != "" and pending_slot > 0:
 		root.add_child(_build_confirm_panel())
 
 	for i in range(1, 4):
 		root.add_child(_build_slot_row(i))
+
+func _build_auto_save_banner() -> PanelContainer:
+	var auto_run: RunState = c.save_manager.load_run(0)
+	var auto_meta: MetaProfile = c.save_manager.load_meta_slot(0)
+	var panel := PanelContainer.new()
+	panel.name = "AutoSaveBanner"
+	panel.theme_type_variation = "SubPanel"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var label := Label.new()
+	var detail := _slot_detail(auto_run, auto_meta) if auto_run != null else "暂无"
+	label.text = "自动存档（每层开始自动保存）：%s" % detail
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", UITheme.MUTED)
+	panel.add_child(label)
+	return panel
 
 func _build_confirm_panel() -> PanelContainer:
 	var is_delete := pending_action == "delete"

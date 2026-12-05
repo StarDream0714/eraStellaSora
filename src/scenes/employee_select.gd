@@ -2,7 +2,7 @@ extends Control
 
 const EMPLOYEE_NAMES: Array[String] = ["贝缇丽", "波西亚", "珀尔娜", "维嘉尔"]
 const EMPLOYEE_ROLES: Array[String] = ["守护 · 回复", "商谈 · 能量", "强攻 · 血契", "解析 · 指令"]
-const EMPLOYEE_ULT_NAMES: Array[String] = ["生命共鸣", "后门全开", "猩红绽放", "镜像推演"]
+const EMPLOYEE_ULT_NAMES: Array[String] = ["纯白护佑", "后门全开", "深红盛宴", "全知镜域"]
 
 var c: GameController
 var selected: int = 1

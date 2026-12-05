@@ -1,0 +1,45 @@
+# License Scope & Exclusions / 适用范围与排除条款
+
+Copyright (c) 2025-2026 StarDream0714
+
+本仓库同时包含制作方原创内容、源自《星塔旅人》（Stella Sora）的官方素材，以及第三方开源组件。为避免权利边界产生歧义，本 MIT 许可证的适用范围严格限定如下。
+
+## 一、本 MIT 许可证覆盖的范围
+
+本 MIT 许可证仅适用于制作方（StarDream0714）原创的源代码、数据结构配置与原创同人剧情文本，主要位于 `src/`、`data/`、`story/`、`tests/` 目录，以及仓库中由制作方原创的脚本与着色器。
+
+## 二、明确排除的官方素材
+
+本 MIT 许可证**明确不适用于** `assets/` 目录中源自《星塔旅人》（Stella Sora）的官方角色立绘、表情差分、Logo、背景图、秘纹卡面、技能／潜能／道具图标、怪物立绘及背景音乐（BGM）等官方素材。该等素材著作权归 Yostar 及相关权利人所有，详见 `DISCLAIMER.md` 与 `assets/COPYRIGHT_NOTICE.md`。
+
+## 三、明确排除的第三方组件
+
+本 MIT 许可证**明确不适用于** `addons/` 目录中的第三方插件、字体与依赖库。该等组件适用各自原始开源协议，详见 `THIRD_PARTY_NOTICES.md` 及各插件目录内随附的许可证文件。
+
+## 四、补充说明
+
+本许可证不授予任何超出制作方原创内容范围的权利，也不构成对官方素材、角色形象、商标、音乐或其他第三方权利的任何许可、授权或放弃。任何 Fork、再分发或衍生使用均应自行确认并遵守相应权利人的规则与许可要求。
+
+---
+
+MIT License
+
+Copyright (c) 2025-2026 StarDream0714
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

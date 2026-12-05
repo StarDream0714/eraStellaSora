@@ -50,7 +50,7 @@ func _initialize() -> void:
 	var l3 = _eng({"potentials":{24:1,23:1}, "rules":[{"cond1":20,"skill_id":0}]})
 	l3.state.player_hp=100; l3.state.player_energy=20; l3._try_response(0); ck(l3.state.player_hp < 136, "24 heal half with 23")
 	# ult1 shield + payload
-	var m = _eng({"employee_ult_id":1}); ck(m.state.player_shield == 82, "ult1 shield20")
+	var m = _eng({"employee_ult_id":1}); ck(m.state.player_shield == 49, "ult1 shield12")
 	var m2 = _eng({"employee_ult_id":1}); m2.state.enemy_hp=1; m2._finish("VICTORY"); ck(int(m2.state.battle_end_payload.get("post_battle_heal_pct",0))==12, "ult1 payload")
 	# 25 response
 	var p25 = _eng({"potentials":{25:1}, "rules":[{"cond1":20,"skill_id":0}]})
@@ -59,7 +59,7 @@ func _initialize() -> void:
 	# 26 turn loss/energy and ult payload
 	var p26 = _eng({"potentials":{26:1}})
 	p26.state.player_hp=100; p26.state.player_energy=0; p26.apply_turn_start_modifiers(); ck(p26.state.player_hp==95 and p26.state.player_energy==15, "26 turn cost/gain")
-	var p26b = _eng({"potentials":{26:1,19:1}}); p26b.state.player_hp=60; p26b.state.player_max_hp=300; p26b.state.player_shield=0; p26b.state.command_points=0; p26b.apply_turn_start_modifiers(); ck(p26b.state.player_shield==30, "26 self triggers 19")
+	var p26b = _eng({"potentials":{26:1,19:1}}); p26b.state.player_hp=60; p26b.state.player_max_hp=300; p26b.state.player_shield=0; p26b.state.command_points=0; p26b.apply_turn_start_modifiers(); ck(p26b.state.player_shield==18, "26 self triggers 19")
 	var p26c = _eng({"employee_ult_id":3}); p26c.state.enemy_hp=1; p26c._finish("VICTORY"); ck(int(p26c.state.battle_end_payload.get("post_battle_heal_pct",0))==10, "ult3 payload")
 	# 27 fully seen command / enemy rule energy / ult atk reduce
 	var p27 = _eng({"potentials":{27:1}, "enemy_fully_seen":true}); ck(p27.state.command_points==2, "27 seen +1")
@@ -88,6 +88,32 @@ func _initialize() -> void:
 	var per2 = _eng({"enemy_id":5}); per2.state.turn=2; ck(per2._enemy_cond(2,0), "enemy5 every2")
 	var per3 = _eng({"enemy_id":2}); per3.state.turn=2; ck(not per3._enemy_cond(2,0), "enemy2 not turn2")
 	per3.state.turn=3; ck(per3._enemy_cond(2,0), "enemy2 turn3")
+
+	# 员工第 3 章绝技链路：4 位员工 ult_unlocked 正确返回
+	var emp_reg := EraDataRegistry.new()
+	for _eid in range(1, 5):
+		var _etw := TowerEngine.new(emp_reg, RandomNumberGenerator.new())
+		_etw.start_new_run(_eid, 7)
+		for _k in range(3): _etw.employee_system.enter(_etw.run, _etw.meta)
+		var _eres := _etw.employee_system.apply(_etw.run, 1, _etw)
+		ck(int(_eres.get("ult_unlocked", 0)) == _eid and _etw.run.employee_ult_id == _eid, "emp%d ult_unlocked == %d" % [_eid, _eid])
+	# 波西亚：即时奖励详情返回（260 辉光币 + 1 枚随机未满秘纹）+ 商店 75 折
+	var emp2_tw := TowerEngine.new(emp_reg, RandomNumberGenerator.new())
+	emp2_tw.start_new_run(2, 7)
+	for _k in range(3): emp2_tw.employee_system.enter(emp2_tw.run, emp2_tw.meta)
+	var emp2_res := emp2_tw.employee_system.apply(emp2_tw.run, 2, emp2_tw)
+	ck(int(emp2_res.get("ult_unlocked", 0)) == 2 and emp2_tw.run.employee_ult_id == 2, "emp2 ult_unlocked == 2")
+	ck(int(emp2_res.get("ult_bonus_coins", 0)) == 260, "emp2 ult_bonus_coins == 260")
+	ck(int(emp2_res.get("ult_bonus_chip_id", 0)) > 0, "emp2 ult_bonus_chip_id present")
+	ck(emp2_tw.run.coins == 520, "emp2 chapter3 coins 520 (option + ult)")
+	var shop2 := ShopSystem.new(emp_reg)
+	var shop2_run := RunState.create(1, 2); shop2_run.employee_ult_id = 2
+	shop2.begin_session(shop2_run)
+	ck(shop2.discount_pct == 75, "emp2 shop 75 discount")
+	# 珀尔娜：全攻击终伤 +25%（战后回血 10% 已在上面 ult3 payload 覆盖）
+	var emp3_dmg := _eng({"employee_ult_id": 3})
+	ck(emp3_dmg.modifiers.damage_player(100, emp3_dmg.state, 0) == 125, "emp3 +25% final damage")
+
 	print("CHECKS ", n, " FAILURES ", fail.size())
 	if fail.is_empty(): print("BOND_EMPLOYEE_PASS"); quit(0)
 	else: print("BOND_EMPLOYEE_FAIL"); quit(1)

@@ -29,3 +29,5 @@ proxy-*.log
 .ohmygame/
 dist/
 build/
+saves/
+*.sav

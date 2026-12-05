@@ -149,10 +149,34 @@ func _build() -> void:
 		b.custom_minimum_size = Vector2(0, 44)
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.theme_type_variation = "PrimaryButton" if idx == selected else "SecondaryButton"
-		if GambitEvaluator.is_response(rule.cond1):
-			b.add_theme_color_override("font_color", Color("#FFF3C4") if idx == selected else UITheme.YELLOW)
+		if not rule.enabled:
+			var dis_col := Color("#7F93AD") if idx == selected else UITheme.DISABLED
+			b.add_theme_color_override("font_color", dis_col)
+			b.add_theme_color_override("font_hover_color", dis_col)
+			b.add_theme_color_override("font_pressed_color", dis_col)
+			b.add_theme_color_override("font_focus_color", dis_col)
+		elif GambitEvaluator.is_response(rule.cond1):
+			if idx == selected:
+				b.add_theme_color_override("font_color", Color("#9A3412"))
+				b.add_theme_color_override("font_hover_color", Color("#7C2D12"))
+				b.add_theme_color_override("font_pressed_color", Color("#7C2D12"))
+				b.add_theme_color_override("font_focus_color", Color("#7C2D12"))
+			else:
+				b.add_theme_color_override("font_color", Color("#C2410C"))
+				b.add_theme_color_override("font_hover_color", Color("#9A3412"))
+				b.add_theme_color_override("font_pressed_color", Color("#7C2D12"))
+				b.add_theme_color_override("font_focus_color", Color("#9A3412"))
 		else:
-			b.add_theme_color_override("font_color", UITheme.TEXT if rule.enabled else UITheme.DISABLED)
+			if idx == selected:
+				b.add_theme_color_override("font_color", Color("#6E3B00"))
+				b.add_theme_color_override("font_hover_color", Color("#4E2900"))
+				b.add_theme_color_override("font_pressed_color", Color("#4E2900"))
+				b.add_theme_color_override("font_focus_color", Color("#6E3B00"))
+			else:
+				b.add_theme_color_override("font_color", UITheme.TEXT)
+				b.add_theme_color_override("font_hover_color", UITheme.CYAN)
+				b.add_theme_color_override("font_pressed_color", Color("#1450B0"))
+				b.add_theme_color_override("font_focus_color", UITheme.CYAN)
 		b.pressed.connect(func() -> void: select_rule(idx))
 		row.add_child(b)
 		var cf := GambitEvaluator.check_conflict(rule.cond1, rule.arg1, rule.cond2, rule.arg2)

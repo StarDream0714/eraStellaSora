@@ -4,6 +4,8 @@ extends Node
 signal page_changed(name: String)
 
 const BondRewardOverlayScript = preload("res://src/scenes/components/bond_reward_overlay.gd")
+const EmployeeUltOverlayScript = preload("res://src/scenes/components/employee_ult_overlay.gd")
+const AUTO_SAVE_SLOT: int = 0
 
 var data: EraDataRegistry
 var save_manager: SaveManager
@@ -23,6 +25,7 @@ var departing: bool = false
 var depart_coins: int = 0
 var depart_sealed: bool = false
 var current_slot: int = 1
+var _last_autosave_key: String = ""
 var shell: Node = null
 var current_battle_view: Node = null
 var bgm: BgmManager
@@ -176,6 +179,8 @@ func start_new_game(employee_id: int) -> void:
 		tower.meta.master_gender = pending_master_gender
 	run = tower.run; battle = tower.battle_engine
 	tower.begin_floor()
+	_last_autosave_key = ""
+	auto_save_floor()
 	var intro_path: String = story.get_partner_timeline(pending_partner_id, "intro")
 	if intro_path == "":
 		intro_path = "res://story/partners/%s/intro.dtl" % pending_partner_id
@@ -198,6 +203,8 @@ func start_new_game(employee_id: int) -> void:
 
 func continue_floor() -> void:
 	if tower == null: return
+	if _is_floor_start_state():
+		auto_save_floor()
 	if run.phase == "ROUTE_SELECT": show_content("res://src/scenes/route_view.tscn", func(n): n.setup(self))
 	elif run.phase == "BATTLE_PREP": show_content("res://src/scenes/battle_prep_view.tscn", func(n): n.setup(self))
 	elif run.phase == "SHOP": show_content("res://src/scenes/shop_view.tscn", func(n): n.setup(self))
@@ -287,6 +294,31 @@ func abandon_run() -> void:
 	if tower != null: tower.abandon_run(); run=tower.run
 	finish_run()
 
+func _is_floor_start_state() -> bool:
+	if run == null:
+		return false
+	if run.current_floor in [1, 6, 13, 20]:
+		return run.phase == "BATTLE_PREP"
+	if run.current_floor in [5, 12, 19]:
+		return run.phase == "CAMPFIRE"
+	return run.phase == "ROUTE_SELECT"
+
+func auto_save_floor() -> bool:
+	if run == null or tower == null or save_manager == null:
+		return false
+	if not _is_floor_start_state():
+		return false
+	var key := "%d:%d" % [run.run_seed, run.current_floor]
+	if key == _last_autosave_key:
+		return true
+	var m: MetaProfile = tower.meta if tower.meta != null else meta
+	if m == null:
+		return false
+	var ok := save_manager.save_run(AUTO_SAVE_SLOT, run) and save_manager.save_meta_slot(AUTO_SAVE_SLOT, m)
+	if ok:
+		_last_autosave_key = key
+	return ok
+
 func save_game(slot: int = 1) -> bool:
 	if run == null: return false
 	current_slot=slot
@@ -302,12 +334,24 @@ func delete_save(slot: int) -> bool:
 func load_game(slot: int = 1) -> bool:
 	var r := save_manager.load_run(slot); var m := save_manager.load_meta_slot(slot)
 	if m == null: m = save_manager.load_meta()
-	current_slot=slot
+	current_slot = 1 if slot == AUTO_SAVE_SLOT else slot
 	if r == null or m == null: return false
 	run=r; meta=m
-	tower = TowerEngine.new(data, RandomNumberGenerator.new()); tower.run=r; tower.meta=m; tower.battle_engine=BattleEngine.new(); tower.battle_engine.load_data()
+	var load_rng := RandomNumberGenerator.new()
+	load_rng.seed = int(r.run_seed) + int(r.current_floor) * 97
+	tower = TowerEngine.new(data, load_rng); tower.run=r; tower.meta=m; tower.battle_engine=BattleEngine.new(); tower.battle_engine.load_data()
 	battle=tower.battle_engine
-	if run.phase != "RUN_FAILED" and run.phase != "RUN_VICTORY": continue_floor()
+	_last_autosave_key = "%d:%d" % [r.run_seed, r.current_floor]
+	if run.phase != "RUN_FAILED" and run.phase != "RUN_VICTORY":
+		if run.phase in ["ROUTE_SELECT", "BATTLE_PREP", "CAMPFIRE"] and tower.route_options.is_empty() and tower.current_enemy_id == 0:
+			tower.begin_floor()
+		elif run.phase == "SHOP" and tower.shop_session == null:
+			tower.shop_session = tower.shop.begin_session(run)
+		elif run.phase == "EVENT_ACTIVE" and tower.current_event_id < 0:
+			tower.current_event_id = tower.event_system.draw_event(run)
+		elif run.phase == "EMPLOYEE_ACTIVE":
+			tower.begin_floor()
+		continue_floor()
 	else: show_white_room()
 	return true
 
@@ -315,6 +359,86 @@ func show_story(lines: Array[String], title: String = "", banner: String = "") -
 	var o=load("res://src/scenes/components/story_overlay.tscn").instantiate(); page_root.add_child(o); o.setup(self)
 	if title!="": o.play_lines(title,lines,banner)
 	return o
+
+func request_return_to_title() -> Node:
+	if page_root == null:
+		show_title()
+		return null
+	var existing := page_root.get_node_or_null("ReturnTitleConfirmOverlay")
+	if existing != null:
+		return existing
+	var overlay := Control.new()
+	overlay.name = "ReturnTitleConfirmOverlay"
+	overlay.z_index = 25
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	page_root.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0.09, 0.18, 0.34, 0.48)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var card := PanelContainer.new()
+	card.theme_type_variation = "CardPanel"
+	card.custom_minimum_size = Vector2(500, 0)
+	center.add_child(card)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	card.add_child(v)
+
+	var title := Label.new()
+	title.text = "返回标题画面"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", UITheme.GOLD)
+	v.add_child(title)
+
+	var body := Label.new()
+	body.text = "确认返回标题画面？\n每层开始时会自动保存进度；若正在层内推进，建议先点击「保存进度」手动存档。"
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_font_size_override("font_size", 15)
+	body.add_theme_color_override("font_color", UITheme.TEXT)
+	v.add_child(body)
+
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 12)
+	v.add_child(buttons)
+
+	var cancel_btn := Button.new()
+	cancel_btn.name = "CancelReturnTitleBtn"
+	cancel_btn.text = "继续探索"
+	cancel_btn.theme_type_variation = "SecondaryButton"
+	cancel_btn.custom_minimum_size = Vector2(150, 42)
+	cancel_btn.pressed.connect(func() -> void:
+		UISfx.play("cancel")
+		overlay.queue_free()
+	)
+	buttons.add_child(cancel_btn)
+
+	var confirm_btn := Button.new()
+	confirm_btn.name = "ConfirmReturnTitleBtn"
+	confirm_btn.text = "确认返回标题"
+	confirm_btn.theme_type_variation = "DangerButton"
+	confirm_btn.custom_minimum_size = Vector2(170, 42)
+	confirm_btn.pressed.connect(func() -> void:
+		UISfx.play("click")
+		overlay.queue_free()
+		show_title()
+	)
+	buttons.add_child(confirm_btn)
+
+	UIMotion.pop_modal(card)
+	return overlay
 
 func show_shop() -> void:
 	show_content("res://src/scenes/shop_view.tscn", func(n): n.setup(self))
@@ -396,10 +520,16 @@ func show_employee() -> void:
 
 func employee_action(opt:int) -> Dictionary:
 	var res:=tower.choose_employee_option(opt); run=tower.run
+	var ult_id := int(res.get("ult_unlocked", 0))
 	if bool(res.get("mirror",false)):
-		open_prep(); return res
-	if str(tower.current_draft_kind)!="": manual_draft_kind=tower.current_draft_kind; show_loot(); return res
-	continue_floor(); return res
+		open_prep()
+	elif str(tower.current_draft_kind)!="":
+		manual_draft_kind=tower.current_draft_kind; show_loot()
+	else:
+		continue_floor()
+	if ult_id > 0:
+		show_employee_ult_overlay(ult_id, res)
+	return res
 
 func _favor_story(events: Array, _title: String = "羁绊解锁") -> void:
 	var ev_copy: Array = events.duplicate()
@@ -473,6 +603,20 @@ func show_bond_reward_overlay(bond_levels: Array[int], on_closed: Callable = Cal
 	page_root.add_child(overlay)
 	overlay.set("z_index", 20)
 	overlay.call("setup", self, bond_levels, on_closed)
+	return overlay
+
+
+## 员工第 3 章绝技解锁结算弹窗：挂载到 page_root，与羁绊奖励弹窗一致。
+func show_employee_ult_overlay(emp_id: int, unlock_info: Dictionary = {}, on_closed: Callable = Callable()) -> Node:
+	if page_root == null:
+		if on_closed.is_valid():
+			on_closed.call()
+		return null
+	var overlay: Node = EmployeeUltOverlayScript.new()
+	overlay.name = "EmployeeUltOverlay"
+	page_root.add_child(overlay)
+	overlay.set("z_index", 20)
+	overlay.call("setup", self, emp_id, unlock_info, on_closed)
 	return overlay
 
 
@@ -708,7 +852,7 @@ func close_modal() -> void:
 func show_presets() -> void:
 	open_modal("res://src/scenes/components/preset_popup.tscn","战术预设",Vector2(820,560),func(n): n.setup(self))
 func show_save_popup() -> void:
-	open_modal("res://src/scenes/components/save_popup.tscn", "保存进度", Vector2(720, 480), func(n): n.setup(self), false)
+	open_modal("res://src/scenes/components/save_popup.tscn", "保存进度", Vector2(720, 540), func(n): n.setup(self), false)
 
 func show_skill_picker(ri: int) -> void:
 	var on_pick := func(sid: int) -> void:

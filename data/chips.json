@@ -74,12 +74,12 @@
   {
     "id": 7,
     "name": "与骨共舞",
-    "short_desc": "每段获5％护盾",
-    "full_desc": "攻击技能每段命中获得5％最大HP护盾",
+    "short_desc": "每段获3％护盾",
+    "full_desc": "攻击技能每段命中获得3％最大HP护盾",
     "max_own": 3,
     "is_bond_exclusive": false,
     "effect": {
-      "shield_per_hit_pct_max_hp": 5
+      "shield_per_hit_pct_max_hp": 3
     }
   },
   {
@@ -159,12 +159,12 @@
     "id": 14,
     "name": "紧急救援",
     "short_desc": "响应/低血终效+35％盾",
-    "full_desc": "本条为[响应]规则或自身HP低于60％时，最终效果+35％并获12％最大HP护盾",
+    "full_desc": "本条为[响应]规则或自身HP低于60％时，最终效果+35％并获7％最大HP护盾",
     "max_own": 3,
     "is_bond_exclusive": false,
     "effect": {
       "response_or_low_hp_final_amp_pct": 35,
-      "response_or_low_hp_shield_pct_max_hp": 12
+      "response_or_low_hp_shield_pct_max_hp": 7
     }
   }
 ]

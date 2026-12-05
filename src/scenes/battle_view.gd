@@ -254,7 +254,7 @@ func _build() -> void:
 	cmd.add_child(cmd_points_card)
 
 	var defs: Array = c.commands()
-	var subs: Array[String] = ["+15 能 · 15％ 盾 · 减伤 50％", "完全闪避 · 成功 +50 能", "+30 能 · 下次攻击 +60％"]
+	var subs: Array[String] = ["+15 能 · 9％ 盾 · 减伤 50％", "完全闪避 · 成功 +50 能", "+30 能 · 下次攻击 +60％"]
 	var cmd_icons: Array[String] = ["shield", "flash", "sword-cross"]
 	var cmd_colors: Array[Color] = [UITheme.CYAN, UITheme.GREEN, UITheme.RED]
 	for i in range(3):
@@ -307,18 +307,6 @@ func _build_cmd_points_card() -> PanelContainer:
 	cmd_points_value.add_theme_font_size_override("font_size", 26)
 	cmd_points_value.add_theme_color_override("font_color", UITheme.GOLD)
 	val_row.add_child(cmd_points_value)
-	# 属性协同紧凑徽标（悬停查看完整协同效果）。
-	var elem := c.data.partner_element(c.current_partner_id())
-	var es := ElementSystem.spec(elem)
-	var sfg: Color = es["fg"]
-	var synergy := Label.new()
-	synergy.text = "%s协同：%s" % [str(es["name"]), str(es["cmd_short"])]
-	synergy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	synergy.add_theme_font_size_override("font_size", 11)
-	synergy.add_theme_color_override("font_color", sfg)
-	synergy.mouse_filter = Control.MOUSE_FILTER_STOP
-	synergy.tooltip_text = "魔王指令属性协同（%s）：\n%s" % [str(es["name"]), str(es["cmd_desc"])]
-	v.add_child(synergy)
 	return p
 
 func _build_command_button(title: String, sub: String, tip: String, icon_name: String, accent: Color, cmd_id: int) -> Button:
@@ -564,7 +552,7 @@ func _refresh_player_status(s: BattleState) -> void:
 		eff_spd = c.battle.modifiers.player_spd(s.player_spd, s)
 	player_status_row.add_child(UIIcons.make_pill("攻 %d" % eff_atk, "sword-cross", UITheme.RED_SOFT, UITheme.RED, Color(0.84, 0.21, 0.27, 0.28), "攻击力 %d（基础 %d）\n暴击 %d％ / 暴伤 %d％" % [eff_atk, c.run.atk, s.player_crit, s.player_critdmg]))
 	player_status_row.add_child(UIIcons.make_pill("防 %d" % eff_def, "shield", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.28), "防御力 %d（基础 %d）\n与减伤状态共同决定最终承伤。" % [eff_def, c.run.def]))
-	player_status_row.add_child(UIIcons.make_pill("速 %d" % eff_spd, "flash", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.28), "速度 %d（基础 %d）\n影响行动顺序与先手判定。" % [eff_spd, c.run.spd]))
+	player_status_row.add_child(UIIcons.make_pill("速 %d" % eff_spd, "flash", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.28), "速度 %d（基础 %d）\n速度较快者先手（同速我方先手）；按速比每回合最多行动 3 次（较慢者穿插于前两次之间）。" % [eff_spd, c.run.spd]))
 
 	# Player BUFFs
 	if s.guard_active:
@@ -681,13 +669,13 @@ func _refresh_player_status(s: BattleState) -> void:
 			any_status = true
 			player_status_row.add_child(UIIcons.make_pill("猩红契约", "heart-pulse", Color("#FFF0F3"), UITheme.RED, Color(0.84, 0.21, 0.27, 0.30), "【增益】珀尔娜的猩红契约：全攻击终伤 +35％，每回合初扣 5％ 当前HP并回 15 能量。"))
 
-	# 批次 B：六属性破韧共鸣 / 魔王指令协同 通用增益徽章。
+	# 批次 B：六属性破韧效果 / 魔王指令协同 通用增益徽章。
 	if s.player_def_buff_turns > 0:
 		any_status = true
-		player_status_row.add_child(UIIcons.make_pill("岩垒增防 +%d％(%d回合)" % [s.player_def_buff_pct, s.player_def_buff_turns], "shield", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【增益】岩垒回响：我方防御力 +%d％（剩余 %d 回合）。" % [s.player_def_buff_pct, s.player_def_buff_turns]))
+		player_status_row.add_child(UIIcons.make_pill("防御提升 +%d％(%d回合)" % [s.player_def_buff_pct, s.player_def_buff_turns], "shield", UITheme.AZURE_SOFT, UITheme.CYAN, Color(0.18, 0.48, 0.94, 0.30), "【增益】地属性破韧效果：我方防御力 +%d％（剩余 %d 回合）。" % [s.player_def_buff_pct, s.player_def_buff_turns]))
 	if s.player_spd_buff_turns > 0:
 		any_status = true
-		player_status_row.add_child(UIIcons.make_pill("迅风 速+%d(%d回合)" % [s.player_spd_buff_val, s.player_spd_buff_turns], "flash", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】疾风迅捷：我方速度 +%d（剩余 %d 回合）。" % [s.player_spd_buff_val, s.player_spd_buff_turns]))
+		player_status_row.add_child(UIIcons.make_pill("迅风 速+%d(%d回合)" % [s.player_spd_buff_val, s.player_spd_buff_turns], "flash", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】风属性破韧效果：我方速度 +%d（剩余 %d 回合）。" % [s.player_spd_buff_val, s.player_spd_buff_turns]))
 	if s.player_atk_buff_turns > 0 and pid != "xiaohe" and pid != "chitose":
 		any_status = true
 		player_status_row.add_child(UIIcons.make_pill("攻击增益 +%d％(%d回合)" % [s.player_atk_buff_pct, s.player_atk_buff_turns], "sword-cross", Color("#FFF0E8"), Color("#C25A12"), Color(0.88, 0.42, 0.18, 0.32), "【增益】我方攻击力 +%d％（剩余 %d 回合）。" % [s.player_atk_buff_pct, s.player_atk_buff_turns]))
@@ -696,13 +684,13 @@ func _refresh_player_status(s: BattleState) -> void:
 		player_status_row.add_child(UIIcons.make_pill("属性增伤 +%d％(%d回合)" % [s.element_dmg_buff_pct, s.element_dmg_buff_turns], "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】属性增伤：我方最终伤害 +%d％（剩余 %d 回合）。" % [s.element_dmg_buff_pct, s.element_dmg_buff_turns]))
 	if s.next_attack_crit_bonus > 0:
 		any_status = true
-		player_status_row.add_child(UIIcons.make_pill("下击暴击 +%d％" % s.next_attack_crit_bonus, "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】下一次攻击暴击率 +%d％（魔王指令协同 · 耀光）。" % s.next_attack_crit_bonus))
+		player_status_row.add_child(UIIcons.make_pill("下击暴击 +%d％" % s.next_attack_crit_bonus, "star-four-points", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】下一次攻击暴击率 +%d％（魔王指令协同 · 光）。" % s.next_attack_crit_bonus))
 	if s.next_attack_bonus_dmg_pct > 0:
 		any_status = true
 		player_status_row.add_child(UIIcons.make_pill("下击终伤 +%d％" % s.next_attack_bonus_dmg_pct, "sword-cross", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】下一次攻击最终伤害 +%d％（魔王指令协同）。" % s.next_attack_bonus_dmg_pct))
 	if s.next_attack_extra_toughness > 0:
 		any_status = true
-		player_status_row.add_child(UIIcons.make_pill("下击削韧 +%d" % s.next_attack_extra_toughness, "lightning-bolt", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】下一次攻击额外削韧 +%d（魔王指令协同 · 岩垒）。" % s.next_attack_extra_toughness))
+		player_status_row.add_child(UIIcons.make_pill("下击削韧 +%d" % s.next_attack_extra_toughness, "lightning-bolt", UITheme.GOLD_SOFT, UITheme.GOLD, Color(0.76, 0.45, 0.03, 0.30), "【增益】下一次攻击额外削韧 +%d（魔王指令协同 · 地）。" % s.next_attack_extra_toughness))
 
 	# Player DEBUFFs
 	if s.self_taken_up_turn > 0:

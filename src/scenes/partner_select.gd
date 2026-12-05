@@ -281,7 +281,7 @@ func _refresh_portrait() -> void:
 
 	if footer_info != null:
 		_clear_children(footer_info)
-		footer_info.add_child(UIIcons.make_element_pill(ElementSystem.normalize(str(p.get("element", ""))), true))
+		footer_info.visible = false
 
 func _populate_details() -> void:
 	if details_content == null or c == null:
@@ -303,10 +303,8 @@ func _populate_details() -> void:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_box.add_child(name_label)
 	var element := ElementSystem.normalize(str(p.get("element", "")))
-	header.add_child(UIIcons.make_element_pill(element, true))
-	header.add_child(UIIcons.make_pill("武器 · %s" % str(p.get("weapon", "")), "sword", UITheme.GOLD_SOFT, UITheme.GOLD))
 
-	# 属性协同卡片：醒目但紧凑的属性徽章 + 破韧共鸣 / 魔王指令协同 两行说明（悬停整块看详情）。
+	# 属性协同卡片：醒目但紧凑的属性徽章 + 破韧效果 / 魔王指令协同 两行说明（悬停整块看详情）。
 	var elem_spec := ElementSystem.spec(element)
 	var elem_bg: Color = elem_spec["bg"]
 	var elem_border: Color = elem_spec["border"]
@@ -328,7 +326,7 @@ func _populate_details() -> void:
 	ecol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ecol.add_theme_constant_override("separation", 2)
 	ecrow.add_child(ecol)
-	var el1 := _make_label("破韧共鸣 · %s —— %s" % [str(elem_spec["break_name"]), str(elem_spec["break_short"])], elem_fg, 13)
+	var el1 := _make_label("破韧效果 —— %s" % str(elem_spec["break_short"]), elem_fg, 13)
 	el1.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ecol.add_child(el1)
 	var el2 := _make_label("魔王指令协同 —— %s" % str(elem_spec["cmd_short"]), elem_fg, 12)

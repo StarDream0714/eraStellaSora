@@ -89,7 +89,7 @@ func start(state: BattleState) -> void:
 	if has(27) and config_all_seen:
 		state.command_points += 1
 	if employee_ult_id == 1:
-		state.player_shield += state.player_max_hp * 20 / 100
+		state.player_shield += state.player_max_hp * 12 / 100
 	if partner_id == "xiaohe":
 		state.flash_stacks = 6
 		flash_stacks = 6
@@ -354,7 +354,7 @@ func after_skill(sid: int, state: BattleState, active: bool) -> void:
 			field_turns = 2; state.field_turns = 2
 		if sid == 1 and has(5):
 			if state.player_shield <= 0:
-				state.player_shield += state.player_max_hp * 18 / 100
+				state.player_shield += state.player_max_hp * 11 / 100
 			else:
 				var sh: int = state.player_shield; state.player_shield = 0
 				state.enemy_hp = maxi(0, state.enemy_hp - sh * 140 / 100)
@@ -381,7 +381,7 @@ func on_shield_absorb(absorbed: int, state: BattleState) -> void:
 
 func on_energy_overflow(state: BattleState, overflow: int) -> int:
 	if has(20) and overflow > 0:
-		var sg: int = overflow * lv(20) * 50 / 100
+		var sg: int = overflow * lv(20) * 30 / 100
 		state.player_shield += sg
 		return maxi(0, overflow - sg)
 	return overflow

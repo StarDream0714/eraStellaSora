@@ -38,7 +38,7 @@ func _initialize() -> void:
 	g.start(gs)
 	ck(gs.player_energy == 90, "general 22 start energy")
 	g.on_energy_overflow(gs, 100)
-	ck(gs.player_shield == 100, "general 20 overflow shield")
+	ck(gs.player_shield == 60, "general 20 overflow shield")
 	gs.player_hp = 100
 	ck(g.player_atk(40, gs) == 56 and g.player_spd(10, gs) == 14, "general 23 low hp stats")
 	# chip 4/6
@@ -63,7 +63,7 @@ func _initialize() -> void:
 	var e1 = load("res://src/battle/battle_engine.gd").new(); e1.start_battle({"enemy_id":1,"seed":1,"potentials":{1:1},"rules":[{"cond1":0,"skill_id":0}]})
 	e1.state.player_energy = 0; e1.state.player_shield = 0
 	e1._execute_player_skill(0, e1._skill_spec(0), e1.rules[0])
-	ck(e1.state.player_energy >= 40 and e1.state.player_shield >= 24, "core1 energy/shield")
+	ck(e1.state.player_energy >= 40 and e1.state.player_shield >= 20, "core1 energy/shield")
 	var e2 = load("res://src/battle/battle_engine.gd").new(); e2.start_battle({"enemy_id":1,"seed":1,"potentials":{2:1},"rules":[{"cond1":0,"skill_id":0}]})
 	var spec2 = e2.modifiers.modify_skill(0, e2._skill_spec(0), e2.state)
 	ck(int(spec2.get("ignore_def_pct",0)) == 50 and spec2.hits == 1, "core2 pierce")
@@ -78,7 +78,7 @@ func _initialize() -> void:
 	ck(e6.modifiers.next_response_cost_delta == -20 and e6.modifiers.next_response_amp == 25, "core6 response amp")
 	var e7 = load("res://src/battle/battle_engine.gd").new(); e7.start_battle({"enemy_id":1,"seed":1,"potentials":{7:1},"rules":[{"cond1":0,"skill_id":2}]})
 	e7._execute_player_skill(2, e7._skill_spec(2), e7.rules[0])
-	ck(e7.state.player_shield >= 60, "core7 shield")
+	ck(e7.state.player_shield >= 49, "core7 shield")
 	var e8 = load("res://src/battle/battle_engine.gd").new(); e8.start_battle({"enemy_id":1,"seed":1,"potentials":{8:1},"rules":[{"cond1":0,"skill_id":2}]})
 	e8.state.player_hp = 300; e8._execute_player_skill(2, e8._skill_spec(2), e8.rules[0])
 	ck(e8.state.player_hp == 276 and e8.state.player_energy >= 85, "core8 self cost/energy")
@@ -100,7 +100,7 @@ func _initialize() -> void:
 	var ch6 = load("res://src/battle/battle_engine.gd").new(); ch6.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":0,"chip_id":6}]})
 	var s6 = ch6.modifiers.modify_skill(0, ch6._skill_spec(0), ch6.state); ck(s6.hit_multipliers[0] == 50, "chip6 base spec")
 	var ch7 = load("res://src/battle/battle_engine.gd").new(); ch7.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":2,"chip_id":7}]})
-	ch7.state.player_shield = 0; ch7._execute_player_skill(2, ch7._skill_spec(2), ch7.rules[0]); ck(ch7.state.player_shield >= 60, "chip7 shield")
+	ch7.state.player_shield = 0; ch7._execute_player_skill(2, ch7._skill_spec(2), ch7.rules[0]); ck(ch7.state.player_shield >= 48, "chip7 shield")
 	for cid in range(12):
 		var cm = M.new(); cm.setup({"potentials": {cid:1}})
 		var cs = S.new()
@@ -127,7 +127,7 @@ func _initialize() -> void:
 	var e8m = load("res://src/battle/battle_engine.gd").new(); e8m.start_battle({"enemy_id":1,"seed":1,"potentials":{8:1},"rules":[{"cond1":0,"skill_id":2}]})
 	e8m._execute_player_skill(2, e8m._skill_spec(2), e8m.rules[0]); ck(e8m.state.self_taken_up_turn == 15, "core8 self +15")
 	var c5 = load("res://src/battle/battle_engine.gd").new(); c5.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":15,"chip_id":5}]})
-	c5.state.current_chip = 5; c5._apply_player_utility(15, {}); ck(c5.state.player_shield >= 93, "chip5 shield +25")
+	c5.state.current_chip = 5; c5._apply_player_utility(15, {}); ck(c5.state.player_shield >= 76, "chip5 shield +25")
 	# generic potentials
 	var g12 = load("res://src/battle/battle_modifiers.gd").new(); g12.setup({"potentials":{12:3},"disabled_rules":2})
 	var st12 = load("res://src/core/models/battle_state.gd").new(); st12.player_hp=300; st12.player_max_hp=300
@@ -147,10 +147,10 @@ func _initialize() -> void:
 	var g18 = load("res://src/battle/battle_modifiers.gd").new(); g18.setup({"potentials":{18:3}})
 	var st18 = load("res://src/core/models/battle_state.gd").new(); st18.player_cd[1]=5; g18.on_command(st18); ck(st18.player_cd[1]==2, "generic18 cd -3")
 	var e19 = load("res://src/battle/battle_engine.gd").new(); e19.start_battle({"enemy_id":1,"seed":1,"potentials":{19:3}})
-	e19.state.player_hp=60; e19.state.player_max_hp=300; e19.state.command_points=0; e19._check_low_hp_triggers(); ck(e19.state.player_shield==90 and e19.state.command_points==1, "generic19 shield/point")
+	e19.state.player_hp=60; e19.state.player_max_hp=300; e19.state.command_points=0; e19._check_low_hp_triggers(); ck(e19.state.player_shield==54 and e19.state.command_points==1, "generic19 shield/point")
 	var g20 = load("res://src/battle/battle_modifiers.gd").new(); g20.setup({"potentials":{20:2}})
 	var st20 = load("res://src/core/models/battle_state.gd").new(); st20.player_shield=0
-	ck(g20.on_energy_overflow(st20,100)==0 and st20.player_shield==100, "generic20 overflow shield")
+	ck(g20.on_energy_overflow(st20,100)==40 and st20.player_shield==60, "generic20 overflow shield")
 	var g21 = load("res://src/battle/battle_modifiers.gd").new(); g21.setup({"potentials":{21:3}})
 	var st21 = load("res://src/core/models/battle_state.gd").new(); st21.player_energy=0; st21.player_en_max=190; g21.on_shield_absorb(100, st21); ck(st21.player_energy==60, "generic21 shield to energy")
 	var g23 = load("res://src/battle/battle_modifiers.gd").new(); g23.setup({"potentials":{23:3}})
@@ -172,14 +172,14 @@ func _initialize() -> void:
 		gm.setup({"potentials":{18:lv}}); sm.player_cd[1]=5; gm.on_command(sm); ck(int(sm.player_cd[1]) == 5-lv, "g18 lv%d" % lv)
 		gm.setup({"potentials":{20:lv}}); sm.player_shield=0
 		var waste = gm.on_energy_overflow(sm,100)
-		ck(sm.player_shield == 50*lv and waste == (0 if lv>=2 else 50), "g20 lv%d" % lv)
+		ck(sm.player_shield == 30*lv and waste == 100 - 30*lv, "g20 lv%d" % lv)
 		gm.setup({"potentials":{21:lv}}); sm.player_energy=0; sm.player_en_max=300; gm.on_shield_absorb(100,sm); ck(sm.player_energy == 20*lv, "g21 lv%d" % lv)
 		gm.setup({"potentials":{22:lv}}); sm.player_energy=0; sm.player_en_max=300; sm.player_hp=300; sm.player_max_hp=300
 		gm.start(sm); ck(sm.player_energy == 30*lv, "g22 lv%d" % lv)
 		gm.setup({"potentials":{23:lv}}); sm.player_hp=100; sm.player_max_hp=300
 		ck(gm.player_atk(40,sm) == 40 + 8*lv, "g23 lv%d" % lv)
 	var e19a = load("res://src/battle/battle_engine.gd").new(); e19a.start_battle({"enemy_id":1,"seed":1,"potentials":{19:1}})
-	e19a.state.player_hp=60; e19a.state.player_max_hp=300; e19a.state.command_points=0; e19a._check_low_hp_triggers(); ck(e19a.state.player_shield==30 and e19a.state.command_points==1, "generic19 lv1")
+	e19a.state.player_hp=60; e19a.state.player_max_hp=300; e19a.state.command_points=0; e19a._check_low_hp_triggers(); ck(e19a.state.player_shield==18 and e19a.state.command_points==1, "generic19 lv1")
 	# end-to-end #22 and chip6
 	var base22 = load("res://src/battle/battle_engine.gd").new(); base22.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":2}]})
 	base22.state.player_crit=0; base22.state.enemy_hp=1000; var eb0=base22.state.enemy_hp; base22._execute_player_skill(2,base22._skill_spec(2),base22.rules[0]); var d0=eb0-base22.state.enemy_hp
@@ -198,12 +198,12 @@ func _initialize() -> void:
 	var h0 = load("res://src/battle/battle_engine.gd").new(); h0.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":20}]})
 	h0.state.player_hp=100; h0.state.player_max_hp=300; h0._execute_player_skill(20,h0._skill_spec(20),h0.rules[0]); ck(h0.state.player_hp==166, "e2e 20 heal base 22%")
 	var s12 = load("res://src/battle/battle_engine.gd").new(); s12.start_battle({"enemy_id":1,"seed":1,"potentials":{12:1},"disabled_rules":6,"rules":[{"cond1":0,"skill_id":15}]})
-	s12.state.player_shield=0; s12._execute_player_skill(15,s12._skill_spec(15),s12.rules[0]); ck(s12.state.player_shield==132, "e2e 12 shield +30")
+	s12.state.player_shield=0; s12._execute_player_skill(15,s12._skill_spec(15),s12.rules[0]); ck(s12.state.player_shield==79, "e2e 12 shield +30")
 	var s14 = load("res://src/battle/battle_engine.gd").new(); s14.start_battle({"enemy_id":1,"seed":1,"potentials":{14:1},"rules":[{"cond1":0,"skill_id":15}]})
-	s14.state.player_shield=0; s14._execute_player_skill(15,s14._skill_spec(15),s14.rules[0]); ck(s14.state.player_shield==112, "e2e 14 shield +10")
+	s14.state.player_shield=0; s14._execute_player_skill(15,s14._skill_spec(15),s14.rules[0]); ck(s14.state.player_shield==67, "e2e 14 shield +10")
 	var p19 = load("res://src/battle/battle_engine.gd").new(); p19.start_battle({"enemy_id":1,"seed":1,"potentials":{19:1},"rules":[{"cond1":0,"skill_id":0}]})
 	p19.state.player_hp=100; p19.state.player_max_hp=300; p19.state.player_shield=0; p19.state.command_points=0; p19._damage_player_self(20)
-	ck(p19.state.player_shield==30 and p19.state.command_points==1, "e2e 19 self damage trigger")
+	ck(p19.state.player_shield==18 and p19.state.command_points==1, "e2e 19 self damage trigger")
 	var c17 = load("res://src/battle/battle_engine.gd").new(); c17.start_battle({"enemy_id":1,"seed":1,"potentials":{17:1},"rules":[{"cond1":0,"skill_id":0}]})
 	c17.state.player_crit=0; c17.modifiers.seize_ready=true; c17.state.enemy_def=0; var before17=c17.state.enemy_hp; c17._execute_player_skill(0,c17._skill_spec(0),c17.rules[0]); ck(c17.state.enemy_hp < before17 and not c17.modifiers.seize_ready, "e2e 17 seize crit")
 	var r7 = load("res://src/battle/battle_engine.gd").new(); r7.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":0}]})
@@ -229,7 +229,7 @@ func _initialize() -> void:
 	var e18 = load("res://src/battle/battle_engine.gd").new(); e18.start_battle({"enemy_id":1,"seed":1,"potentials":{18:1},"rules":[{"cond1":0,"skill_id":0}]})
 	e18.state.player_cd[1]=3; e18._apply_command(1); ck(int(e18.state.player_cd[1])==2, "e2e 18 command cd")
 	var e19e = load("res://src/battle/battle_engine.gd").new(); e19e.start_battle({"enemy_id":1,"seed":1,"potentials":{19:1},"rules":[{"cond1":0,"skill_id":0}]})
-	e19e.state.player_hp=80; e19e.state.player_max_hp=300; e19e.state.player_shield=0; e19e._check_low_hp_triggers(); ck(e19e.state.player_shield==30, "e2e 19 low hp")
+	e19e.state.player_hp=80; e19e.state.player_max_hp=300; e19e.state.player_shield=0; e19e._check_low_hp_triggers(); ck(e19e.state.player_shield==18, "e2e 19 low hp")
 	var c2r = load("res://src/battle/battle_engine.gd").new(); c2r.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":20,"skill_id":0,"chip_id":2}]})
 	c2r.state.player_energy=15; c2r._try_response(0); ck(c2r.state.player_energy==0, "e2e chip2 response one cost")
 	var c3n = load("res://src/battle/battle_engine.gd").new(); c3n.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":0,"chip_id":3}]})
@@ -242,7 +242,7 @@ func _initialize() -> void:
 	c22.state.first_attack_pending=false; c22.state.player_crit=0; c22.state.enemy_def=0; var b22=c22.state.enemy_hp; c22._execute_player_skill(0,c22._skill_spec(0),c22.rules[0]); ck(c22.state.enemy_hp < b22, "e2e 22 consumed no bonus")
 	# ---- Batch 2 regression: core 3 雷域 field damage + lethal finishing blow
 	var ly = load("res://src/battle/battle_engine.gd").new(); ly.start_battle({"enemy_id":1,"seed":1,"potentials":{3:1},"rules":[{"cond1":0,"skill_id":20}]})
-	ly.state.player_crit=0; ly.state.player_spd=99; ly.state.toughness=999999; ly.state.toughness_remainder=0
+	ly.state.player_crit=0; ly.state.player_spd=10; ly.state.enemy_spd=9; ly.state.toughness=999999; ly.state.toughness_remainder=0
 	ly._execute_player_skill(1,ly._skill_spec(1),ly.rules[0])
 	ck(ly.state.field_turns==2, "core3 leiyu field active")
 	ly.state.enemy_hp=1000; ly.state.enemy_max_hp=1000
@@ -256,7 +256,7 @@ func _initialize() -> void:
 	ck(ly_field != null and int((ly_field.data as Dictionary).get("damage",0))==ly_expect, "core3 leiyu field damage = atk*150/100")
 	ck(ly_before - ly.state.enemy_hp == ly_expect, "core3 leiyu enemy hp drop")
 	var ly2 = load("res://src/battle/battle_engine.gd").new(); ly2.start_battle({"enemy_id":1,"seed":1,"potentials":{3:1},"rules":[{"cond1":0,"skill_id":20}]})
-	ly2.state.player_crit=0; ly2.state.player_spd=99; ly2.state.toughness=999999; ly2.state.toughness_remainder=0
+	ly2.state.player_crit=0; ly2.state.player_spd=10; ly2.state.enemy_spd=9; ly2.state.toughness=999999; ly2.state.toughness_remainder=0
 	ly2._execute_player_skill(1,ly2._skill_spec(1),ly2.rules[0])
 	ly2.state.enemy_hp=10
 	ly2._resolve_current_turn()

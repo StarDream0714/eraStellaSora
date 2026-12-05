@@ -61,7 +61,9 @@ func _build() -> void:
 	row.add_child(bgm_btn)
 
 	row.add_child(_nav_button("保存进度", func() -> void: c.show_save_popup()))
-	row.add_child(_nav_button("返回标题", func() -> void: c.show_title()))
+	var return_title_btn: Button = _nav_button("返回标题", func() -> void: c.request_return_to_title())
+	return_title_btn.name = "ReturnTitleBtn"
+	row.add_child(return_title_btn)
 
 	# Row 2: Partner name + iconized stats (no redundant HP text!) + coin icon at 辉光币 + heart icon at 好感 + HP bar
 	var row2: HBoxContainer = HBoxContainer.new()

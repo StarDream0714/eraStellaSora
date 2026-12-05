@@ -48,7 +48,7 @@
       "id": 0,
       "name": "骇浪精魄",
       "shop_slot": 6,
-      "effect_desc": "最大HP+30并回30",
+      "effect_desc": "最大HP+60并回60",
       "base_price": 75,
       "price_step": 25,
       "limit_per_shop": 2
@@ -66,7 +66,7 @@
       "id": 2,
       "name": "巨像精魄",
       "shop_slot": 8,
-      "effect_desc": "防+3",
+      "effect_desc": "防+6",
       "base_price": 75,
       "price_step": 25,
       "limit_per_shop": 2
@@ -84,7 +84,7 @@
       "id": 4,
       "name": "煌冠精魄",
       "shop_slot": 10,
-      "effect_desc": "暴击率+8％",
+      "effect_desc": "暴击率+4％",
       "base_price": 75,
       "price_step": 25,
       "limit_per_shop": 2
@@ -93,7 +93,7 @@
       "id": 5,
       "name": "孽华精魄",
       "shop_slot": 11,
-      "effect_desc": "暴击伤害+30％",
+      "effect_desc": "暴击伤害+15％",
       "base_price": 75,
       "price_step": 25,
       "limit_per_shop": 2

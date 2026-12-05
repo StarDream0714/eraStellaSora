@@ -55,12 +55,12 @@ class ShopSession extends RefCounted:
 		shop.run.coins -= price; spirit_stock[id] = int(spirit_stock[id]) - 1
 		shop.run.spirit_buy_counts[str(id)] = int(shop.run.spirit_buy_counts.get(str(id),0)) + 1
 		match id:
-			0: shop.run.max_hp += 30; shop.run.hp = mini(shop.run.max_hp, shop.run.hp + 30)
+			0: shop.run.max_hp += 60; shop.run.hp = mini(shop.run.max_hp, shop.run.hp + 60)
 			1: shop.run.atk += 4
-			2: shop.run.def += 3
+			2: shop.run.def += 6
 			3: shop.run.spd += 3
-			4: shop.run.crit += 8
-			5: shop.run.critdmg += 30
+			4: shop.run.crit += 4
+			5: shop.run.critdmg += 15
 		return {"ok":true,"error":"","id":id,"price":price}
 	func reset_stock() -> Dictionary:
 		var cfg: Dictionary = shop.data.load_table("economy").shop.refresh

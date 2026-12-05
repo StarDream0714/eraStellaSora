@@ -428,7 +428,7 @@ func _make_element_synergy_row(player_elem: String) -> PanelContainer:
 	card.add_child(h)
 	h.add_child(UIIcons.make_element_pill(player_elem, false))
 	var l := Label.new()
-	l.text = "破韧共鸣 · %s ｜ 协同 · %s" % [str(es["break_name"]), str(es["cmd_short"])]
+	l.text = "破韧效果 · %s ｜ 协同 · %s" % [str(es["break_short"]), str(es["cmd_short"])]
 	l.add_theme_font_size_override("font_size", 12)
 	l.add_theme_color_override("font_color", fg)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -188,6 +188,28 @@ func _initialize()->void:
 	c.run.gambit_rules[0].skill_id = 0
 	ed.select_rule(0)
 	ck(ed.find_child("CorePotentialBox", true, false) == null, "core potential box hidden when no matching core")
+	# Regression: selected & unselected response rules must maintain high contrast on PrimaryButton / SecondaryButton.
+	c.run.gambit_rules[0].enabled = true
+	c.run.gambit_rules[0].cond1 = 27
+	c.run.gambit_rules[0].arg1 = 0
+	c.run.gambit_rules[1].enabled = true
+	c.run.gambit_rules[1].cond1 = 20
+	c.run.gambit_rules[1].arg1 = 0
+	ed.select_rule(0)
+	var resp_sel_btn: Button = null
+	var resp_unsel_btn: Button = null
+	for btn in ed.find_children("*", "Button", true, false):
+		if btn.get("rule_index") == 0:
+			resp_sel_btn = btn as Button
+		elif btn.get("rule_index") == 1:
+			resp_unsel_btn = btn as Button
+	ck(resp_sel_btn != null and resp_unsel_btn != null, "found selected and unselected response rule buttons")
+	if resp_sel_btn != null:
+		var col_sel: Color = resp_sel_btn.get_theme_color("font_color")
+		ck(col_sel != Color("#FFF3C4") and col_sel.get_luminance() < 0.35, "selected response rule uses dark high-contrast text")
+	if resp_unsel_btn != null:
+		var col_unsel: Color = resp_unsel_btn.get_theme_color("font_color")
+		ck(col_unsel.get_luminance() < 0.45, "unselected response rule uses dark readable text")
 	_delete(tmp)
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_GAMBIT_PASS"); quit(0)
