@@ -103,22 +103,42 @@ func _build() -> void:
 		tips.add_theme_constant_override("separation", 6)
 		tip_scroll.add_child(tips)
 		var lines: Array = ch.get("lines", [])
-		for line in lines:
-			var text := str(line)
+		var important_set: Dictionary = {}
+		for raw_idx in ch.get("important_indices", []):
+			important_set[int(raw_idx)] = true
+		for i in range(lines.size()):
+			var text := str(lines[i])
 			if text == str(ch.get("title", "")):
 				continue
+			var is_important: bool = important_set.has(i)
 			var block := PanelContainer.new()
-			block.theme_type_variation = "SubPanel"
 			block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if is_important:
+				block.name = "ImportantTipBlock_%d" % i
+				var hi := StyleBoxFlat.new()
+				hi.bg_color = Color("#FFF6DF")
+				hi.border_color = Color("#E6A23C")
+				hi.border_width_left = 4
+				hi.border_width_top = 1
+				hi.border_width_right = 1
+				hi.border_width_bottom = 1
+				hi.set_corner_radius_all(10)
+				hi.content_margin_left = 12
+				hi.content_margin_right = 12
+				hi.content_margin_top = 10
+				hi.content_margin_bottom = 10
+				block.add_theme_stylebox_override("panel", hi)
+			else:
+				block.theme_type_variation = "SubPanel"
 			tips.add_child(block)
 			var bh := HBoxContainer.new()
 			bh.add_theme_constant_override("separation", 8)
 			block.add_child(bh)
-			bh.add_child(UIIcons.make_icon("star-four-points", 17, UITheme.GOLD_BRIGHT))
+			bh.add_child(UIIcons.make_icon("star-circle" if is_important else "star-four-points", 18 if is_important else 17, UITheme.GOLD if is_important else UITheme.GOLD_BRIGHT))
 			var lbl := Label.new()
 			lbl.text = text.replace("%", "％")
 			lbl.add_theme_font_size_override("font_size", 17)
-			lbl.add_theme_color_override("font_color", UITheme.TEXT)
+			lbl.add_theme_color_override("font_color", Color("#2D1D06") if is_important else UITheme.TEXT)
 			lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			bh.add_child(lbl)

@@ -35,6 +35,31 @@ var low_hp_triggered: bool = false
 var seize_ready: bool = false
 
 func setup(config: Dictionary) -> void:
+	# 每次开战 / 战败重试必须重置全部单场战斗状态，避免跨场或重试残留
+	bonus_coins = 0
+	bond_patch_used = false
+	bond_guard_used = false
+	bond_patch_separate = false
+	first_attack_bonus = false
+	first_attack_bonus_used = false
+	next_attack_crit = false
+	next_attack_critdmg = 0
+	next_attack_pen = 0
+	next_response_cost_delta = 0
+	next_response_amp = 0
+	state_response_amp = 0
+	flash_stacks = 0
+	field_turns = 0
+	self_taken_up_pct = 0
+	emp24_used = false
+	emp25_used = false
+	slot1_used = 0
+	last_skill_id = -1
+	heal_half = false
+	low_hp_triggered = false
+	seize_ready = false
+	config_all_seen = false
+
 	partner_id = str(config.get("partner_id", "laru"))
 	potentials = config.get("potentials", {})
 	favor = int(config.get("bond_favor", 0))

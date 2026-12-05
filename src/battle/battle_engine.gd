@@ -34,6 +34,9 @@ func _modify(kind: String, value: int, ctx: Dictionary = {}) -> int:
 
 func start_battle(config: Dictionary) -> Array[BattleEvent]:
 	events.clear()
+	_auto = false
+	_responding = false
+	enemy = {}
 	var reg := EraDataRegistry.new()
 	var partner_id: String = str(config.get("partner_id", "laru"))
 	# 每次开战都用当前搭档刷新技能表：0..3 为搭档技能，13..20 为共享额外技能。
@@ -79,6 +82,7 @@ func start_battle(config: Dictionary) -> Array[BattleEvent]:
 	for k in ["player_hp","player_max_hp","player_atk","player_def","player_spd","player_crit","player_critdmg","player_en_max"]:
 		if config.has(k): state.set(k, int(config[k]))
 	state.player_energy = int(config.get("start_energy", 0))
+	modifiers = BattleModifiers.new()
 	modifiers.setup(config)
 	state.command_points = int(config.get("command_points", 2 if modifiers.bond_lv >= 5 else 1))
 	state.player_shield = int(config.get("start_shield", 0))
@@ -1059,11 +1063,13 @@ func _damage_player_hp(raw: int, ignore_shield: bool) -> int:
 	if rem <= 0: return 0
 	if state.bond_guard_active_this_turn and state.player_hp - rem <= 0:
 		state.player_hp = 1
+		_check_low_hp_triggers()
 		return 1
 	if state.player_hp - rem <= 0 and modifiers.bond_lv >= 3 and modifiers.try_bond_guard():
 		state.player_hp = 1
 		state.bond_guard_active_this_turn = true
 		_emit("BOND_GUARD_TRIGGERED", {}, "羁绊守护：锁1HP")
+		_check_low_hp_triggers()
 		return 1
 	var before: int = state.player_hp
 	state.player_hp = maxi(0, state.player_hp - rem)

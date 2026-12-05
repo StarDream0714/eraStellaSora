@@ -270,6 +270,50 @@ func _initialize() -> void:
 	var d23full_raw:int = d23full._enemy_damage(100,0,false)
 	ck(d23low.modifiers.player_def(10,d23low.state)==16, "gen23 low hp def +60%")
 	ck(d23low_raw < d23full_raw, "gen23 low hp takes less damage (def applied)")
+	# ---- v0.9.7 targeted regression: retry / cross-battle reset of per-battle effects
+	var te_rng := RandomNumberGenerator.new()
+	te_rng.seed = 101
+	var te := TowerEngine.new(EraDataRegistry.new(), te_rng)
+	te.meta = MetaProfile.new()
+	te.start_new_run(2, 101, "xiaohe")
+	te.current_enemy_id = 1
+	te._enter_prep()
+	te.run.potentials = {14: 1, 15: 1, 17: 1, 19: 2, 22: 1, 24: 1, 25: 1}
+	te.run.favor = 80; te.run.recalc_bond()
+	te.run.gambit_rules[0].cond1 = 20; te.run.gambit_rules[0].skill_id = 0; te.run.gambit_rules[0].chip_id = 2
+	te.run.gambit_rules[1].cond1 = 0; te.run.gambit_rules[1].skill_id = 1
+	te.start_battle()
+	var be: BattleEngine = te.battle_engine
+	# Trigger all once-per-battle flags during attempt 1
+	be.state.player_hp = 200; be.state.player_max_hp = 500; be.state.player_shield = 0; be.state.command_points = 0
+	be._damage_player_self(60) # drops to 140 <= 150 (30%) -> triggers 重整旗鼓
+	ck(be.modifiers.low_hp_triggered and be.state.command_points == 1 and be.state.player_shield == 60, "retry attempt1 gen19 triggers")
+	ck(be.modifiers.try_bond_patch(10), "retry attempt1 bond_patch triggers")
+	ck(be.modifiers.try_bond_guard(), "retry attempt1 bond_guard triggers")
+	be.modifiers.slot1_used = 1; be.modifiers.last_skill_id = 1; be.modifiers.seize_ready = true; be.modifiers.field_turns = 2
+	be.state.player_energy = 50
+	ck(be._try_response(0), "retry attempt1 response triggers emp24/emp25/chip2")
+	ck(be.state.first_response_done and be.state.bonus_coins == 35 and be.state.chip2_used, "retry attempt1 response state set")
+	# Force defeat and retry battle
+	be.state.player_hp = 0; be.state.finish("DEFEAT"); te._finish_battle()
+	ck(te.run.phase == "BATTLE_DEFEAT", "retry entered BATTLE_DEFEAT")
+	te.retry_battle()
+	ck(te.run.phase == "BATTLE_PREP", "retry returned to BATTLE_PREP")
+	te.start_battle()
+	# Every per-battle flag must be freshly reset on retry!
+	ck(not be.modifiers.low_hp_triggered, "retry resets gen19 low_hp_triggered")
+	ck(not be.modifiers.bond_patch_used and not be.modifiers.bond_guard_used, "retry resets bond_patch & bond_guard")
+	ck(be.modifiers.slot1_used == 0 and be.modifiers.last_skill_id == -1, "retry resets slot1_used & last_skill_id")
+	ck(not be.modifiers.seize_ready and be.modifiers.field_turns == 0, "retry resets seize_ready & field_turns")
+	ck(not be.state.first_response_done and be.state.bonus_coins == 0 and not be.state.chip2_used, "retry resets response/coins/chip2")
+	ck(be.state.first_attack_pending, "retry resets gen22 first_attack_pending")
+	# Confirm 重整旗鼓 & 羁绊守护 actually fire AGAIN on retry (even when lethal hit triggers 羁绊守护!)
+	be.state.player_hp = 200; be.state.player_max_hp = 500; be.state.player_shield = 0; be.state.command_points = 0
+	be._damage_player_hp(999, true)
+	ck(be.state.player_hp == 1 and be.modifiers.bond_guard_used, "retry bond_guard locks 1 HP again")
+	ck(be.modifiers.low_hp_triggered and be.state.command_points == 1 and be.state.player_shield == 60, "retry gen19 triggers again on bond_guard drop")
+	be.state.player_energy = 50
+	ck(be._try_response(0) and be.state.bonus_coins == 35, "retry emp24/emp25 response fires again cleanly")
 	print("CHECKS ", n, " FAILURES ", fail.size())
 	if fail.is_empty():
 		print("MODIFIERS_TESTS_PASS"); quit(0)
