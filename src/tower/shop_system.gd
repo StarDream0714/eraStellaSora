@@ -4,7 +4,10 @@ extends RefCounted
 var data: EraDataRegistry
 var run: RunState
 var discount_pct: int = 100
-var tower: TowerEngine
+var _tower_ref: WeakRef = null
+var tower: TowerEngine:
+	get: return _tower_ref.get_ref() as TowerEngine if _tower_ref != null else null
+	set(v): _tower_ref = weakref(v) if v != null else null
 var last_favor_events: Array[String] = []
 
 func _init(registry: EraDataRegistry) -> void:
@@ -13,60 +16,71 @@ func _init(registry: EraDataRegistry) -> void:
 func begin_session(r: RunState) -> ShopSession:
 	run = r
 	refresh_discount()
-	var s := ShopSession.new(self)
-	return s
+	return ShopSession.new(self)
 
 func refresh_discount() -> void:
-	discount_pct = 100
-	if int(run.potentials.get("25", run.potentials.get(25,0))) > 0: discount_pct = 85
-	if run.employee_ult_id == 2: discount_pct = 75
+	discount_pct = 75 if run.employee_ult_id == 2 else (85 if int(run.potentials.get("25", run.potentials.get(25, 0))) > 0 else 100)
 
 func price(base: int) -> int:
 	return base * discount_pct / 100
 
 class ShopSession extends RefCounted:
-	var shop: ShopSystem
+	var _shop_ref: WeakRef
+	var shop: ShopSystem:
+		get: return _shop_ref.get_ref() as ShopSystem if _shop_ref != null else null
 	var item_stock: Dictionary = {}
 	var spirit_stock: Dictionary = {}
+
 	func _init(s: ShopSystem) -> void:
-		shop = s
-		for it in s.data.load_table("economy").shop.items:
-			item_stock[int(it.id)] = int(it.limit_per_shop)
-		for sp in s.data.load_table("economy").spirits:
-			spirit_stock[int(sp.id)] = int(sp.limit_per_shop)
+		_shop_ref = weakref(s)
+		var eco: Dictionary = s.data.economy()
+		for it in eco.shop.items: item_stock[int(it.id)] = int(it.limit_per_shop)
+		for sp in eco.spirits: spirit_stock[int(sp.id)] = int(sp.limit_per_shop)
+
+	func _find(rows: Array, id: int) -> Dictionary:
+		for r in rows:
+			if int(r.id) == id: return r
+		return {}
+
 	func buy_item(id: int) -> Dictionary:
-		var defs: Dictionary = {}
-		for it in shop.data.load_table("economy").shop.items: defs[int(it.id)] = it
-		var price: int = shop.price(int(defs[id].price))
-		if int(item_stock.get(id,0)) <= 0: return {"ok":false,"error":"sold_out"}
-		if shop.run.coins < price: return {"ok":false,"error":"not_enough_coins"}
-		shop.run.coins -= price; item_stock[id] = int(item_stock[id]) - 1
+		var s := shop
+		var def := _find(s.data.economy().shop.items, id)
+		var cost: int = s.price(int(def.price))
+		if int(item_stock.get(id, 0)) <= 0: return {"ok": false, "error": "sold_out"}
+		if s.run.coins < cost: return {"ok": false, "error": "not_enough_coins"}
+		s.run.coins -= cost
+		item_stock[id] = int(item_stock[id]) - 1
 		if id == 4:
-			if shop.tower != null: shop.last_favor_events=shop.tower.add_favor(12)
-			else: shop.run.favor += 12; shop.run.recalc_bond()
-		return {"ok":true,"error":"","id":id,"kind":str(defs[id].name),"favor_events":shop.last_favor_events.duplicate()}
+			var t := s.tower
+			if t != null: s.last_favor_events = t.add_favor(12)
+			else: s.run.favor += 12; s.run.recalc_bond()
+		return {"ok": true, "error": "", "id": id, "kind": str(def.name), "favor_events": s.last_favor_events.duplicate()}
+
 	func buy_spirit(id: int) -> Dictionary:
-		var defs: Dictionary = {}
-		for sp in shop.data.load_table("economy").spirits: defs[int(sp.id)] = sp
-		var base_price := int(defs[id].base_price) + int(shop.run.spirit_buy_counts.get(str(id), shop.run.spirit_buy_counts.get(id,0))) * int(defs[id].price_step)
-		var price := shop.price(base_price)
-		if int(spirit_stock.get(id,0)) <= 0: return {"ok":false,"error":"sold_out"}
-		if shop.run.coins < price: return {"ok":false,"error":"not_enough_coins"}
-		shop.run.coins -= price; spirit_stock[id] = int(spirit_stock[id]) - 1
-		shop.run.spirit_buy_counts[str(id)] = int(shop.run.spirit_buy_counts.get(str(id),0)) + 1
+		var s := shop
+		var def := _find(s.data.economy().spirits, id)
+		var cnt: int = int(s.run.spirit_buy_counts.get(str(id), s.run.spirit_buy_counts.get(id, 0)))
+		var cost := s.price(int(def.base_price) + cnt * int(def.price_step))
+		if int(spirit_stock.get(id, 0)) <= 0: return {"ok": false, "error": "sold_out"}
+		if s.run.coins < cost: return {"ok": false, "error": "not_enough_coins"}
+		s.run.coins -= cost
+		spirit_stock[id] = int(spirit_stock[id]) - 1
+		s.run.spirit_buy_counts[str(id)] = cnt + 1
 		match id:
-			0: shop.run.max_hp += 60; shop.run.hp = mini(shop.run.max_hp, shop.run.hp + 60)
-			1: shop.run.atk += 4
-			2: shop.run.def += 6
-			3: shop.run.spd += 3
-			4: shop.run.crit += 4
-			5: shop.run.critdmg += 15
-		return {"ok":true,"error":"","id":id,"price":price}
+			0: s.run.max_hp += 60; s.run.hp = mini(s.run.max_hp, s.run.hp + 60)
+			1: s.run.atk += 4
+			2: s.run.def += 6
+			3: s.run.spd += 3
+			4: s.run.crit += 4
+			5: s.run.critdmg += 15
+		return {"ok": true, "error": "", "id": id, "price": cost}
+
 	func reset_stock() -> Dictionary:
-		var cfg: Dictionary = shop.data.load_table("economy").shop.refresh
-		if shop.run.shop_reset_used >= int(cfg.limit_per_run): return {"ok":false,"error":"reset_limit"}
-		if shop.run.coins < int(cfg.price): return {"ok":false,"error":"not_enough_coins"}
-		shop.run.coins -= int(cfg.price); shop.run.shop_reset_used += 1
-		for k in item_stock.keys(): item_stock[k] = 1
-		for k in spirit_stock.keys(): spirit_stock[k] = 2
-		return {"ok":true,"error":""}
+		var s := shop
+		var cfg: Dictionary = s.data.economy().shop.refresh
+		if s.run.shop_reset_used >= int(cfg.limit_per_run): return {"ok": false, "error": "reset_limit"}
+		if s.run.coins < int(cfg.price): return {"ok": false, "error": "not_enough_coins"}
+		s.run.coins -= int(cfg.price); s.run.shop_reset_used += 1
+		for k in item_stock: item_stock[k] = 1
+		for k in spirit_stock: spirit_stock[k] = 2
+		return {"ok": true, "error": ""}

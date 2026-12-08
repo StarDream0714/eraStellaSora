@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 var n:int=0
 var fail:Array[String]=[]
 func ck(ok:bool,m:String)->void:
@@ -12,7 +12,14 @@ func _initialize()->void:
 	var main=load("res://src/scenes/main.tscn").instantiate(); get_root().add_child(main); await process_frame
 	var c:GameController=main
 	c.save_manager = SaveManager.new(tmp_save)
+	# 新局必须清空旧草稿缓存与来源标志。
+	c.manual_draft_kind = "core"
+	c.shop_return = true
+	c.pending_draft_cache_valid = true
+	c.pending_draft_options = [0, 1, 2]
 	c.start_new_game(1)
+	ck(c.manual_draft_kind == "" and not c.shop_return and not c.pending_draft_cache_valid, "new game clears stale draft state")
+	ck(not c.has_pending_draft(), "new game has no pending draft")
 	# story overlay（轻量纯文本弹窗，零 %CALLNAME）
 	var so=load("res://src/scenes/components/story_overlay.tscn").instantiate(); c.page_root.add_child(so); so.setup(c)
 	var lines: Array[String] = ["{master_name}与{partner_name}","第二行"]
@@ -151,7 +158,7 @@ func _initialize()->void:
 	ck(c.run.phase == "LOOT_DRAFT" and int(c.tower.last_victory_summary.get("coins_gained", 0)) > 0, "6F skip battle shows victory summary")
 	ck(c.current_battle_view != null and is_instance_valid(c.current_battle_view) and bool(c.current_battle_view.get("_overlay_shown")), "victory overlay shown on battle view")
 	while not c.tower.pending_rewards.is_empty():
-		var lopts := c.loot_options()
+		var lopts: Array[int] = c.current_draft_options()
 		c.confirm_loot(lopts[0] if not lopts.is_empty() else -1)
 	ck(c.run.current_floor == 7 and c.run.phase == "ROUTE_SELECT", "after 6F loot at 7F route")
 	c.run.phase = "EVENT_ACTIVE"
@@ -160,7 +167,7 @@ func _initialize()->void:
 	var ev_after_6f := c.event_action(3)
 	ck(bool(ev_after_6f.get("ok", false)) and c.run.current_floor == 8 and c.run.phase == "ROUTE_SELECT", "7F event advances to 8F route")
 	ck(c.shell.find_child("RouteView", true, false) != null and c.shell.find_child("BattlePrep", true, false) == null, "7F event shows route view not 6F battle prep")
-	# Maou command impact logging (attack +60%, defend -50%, dodge +50en)
+	# Maou command impact logging (attack +60%, defend -75%, dodge +50en)
 	var be := BattleEngine.new()
 	be.start_battle({"enemy_id": 1, "seed": 42, "rules": [{"enabled": true, "cond1": 0, "skill_id": 0}], "player_spd": 99, "command_points": 3})
 	be.submit_command(3)
@@ -173,8 +180,8 @@ func _initialize()->void:
 	be2.submit_command(1)
 	var def_logged := false
 	for ev in be2.state.battle_log:
-		if ev.format().contains("防御指令减伤50％"): def_logged = true
-	ck(def_logged, "defend command 50% reduction logged")
+		if ev.format().contains("防御指令减伤75％"): def_logged = true
+	ck(def_logged, "defend command 75% reduction logged")
 	var be3 := BattleEngine.new()
 	be3.start_battle({"enemy_id": 1, "seed": 42, "rules": [{"enabled": true, "cond1": 0, "skill_id": 0}], "player_spd": 1, "command_points": 3})
 	be3.submit_command(2)
@@ -400,6 +407,209 @@ func _initialize()->void:
 	emp_tw.run.employee_done_in_act["3"] = true
 	emp_tw._roll_routes()
 	ck(not _has_kind(emp_tw.route_options, "employee"), "act3 no fourth employee")
+
+	# ── 阶段一：奖励草稿返回路径回归 ───────────────────────────
+	# 1) 1F 战斗核心潜能草稿：HUD 战术规则/技能配置来回切换必须回到同一批选项，不消耗 RNG。
+	c.run.current_floor = 1
+	c.run.phase = "LOOT_DRAFT"
+	c.tower.pending_rewards = ["core"]
+	c.tower.current_draft_kind = ""
+	c.run.potentials.erase("0")
+	c.reset_pending_draft_state()
+	c.show_loot()
+	var core_view: Node = _draft_view(c)
+	ck(core_view != null, "core draft route: draft view opens")
+	var core_options: Array = _draft_options(core_view)
+	ck(core_options.size() == 3, "core draft route: three options")
+	var core_pick: int = -1
+	if core_options.size() > 1:
+		core_pick = int(core_options[1])
+	var core_card_btn: Button = null
+	if core_view != null and core_pick >= 0:
+		core_card_btn = core_view.find_child("CardClick%d" % core_pick, true, false) as Button
+	ck(core_card_btn != null, "core draft route: second card click target")
+	if core_card_btn != null: core_card_btn.pressed.emit()
+	ck(core_view != null and int(core_view.get("selected")) == core_pick, "core draft route: second card selected")
+	var core_rng: int = c.draft.rng.state
+	var gambit_nav: Button = c.shell.hud.get("gambit_btn") as Button
+	ck(gambit_nav != null, "core draft route: HUD gambit button")
+	if gambit_nav != null: gambit_nav.pressed.emit()
+	await process_frame
+	ck(c.gambit_editor != null and c.gambit_editor.find_child("GambitBackBtn", true, false) != null, "core draft route: gambit back button")
+	_press_named(c.gambit_editor, "GambitBackBtn")
+	await process_frame
+	var core_view2: Node = _draft_view(c)
+	ck(core_view2 != null, "core draft route: returns to loot view from gambit")
+	ck(_same_int_array(_draft_options(core_view2), core_options), "core draft route: gambit return reuses same options")
+	ck(c.draft.rng.state == core_rng, "core draft route: gambit return consumes no draft RNG")
+	ck(core_view2 != null and int(core_view2.get("selected")) == core_pick, "core draft route: selection preserved from gambit")
+	# 技能配置路径
+	var skill_nav: Button = c.shell.hud.get("skill_btn") as Button
+	ck(skill_nav != null, "core draft route: HUD skill button")
+	if skill_nav != null: skill_nav.pressed.emit()
+	await process_frame
+	ck(c.page_root.find_child("SkillConfigBackBtn", true, false) != null, "core draft route: skill config back button")
+	_press_named(c.page_root.find_child("SkillConfig", true, false), "SkillConfigBackBtn")
+	await process_frame
+	var core_view3: Node = _draft_view(c)
+	ck(core_view3 != null and _same_int_array(_draft_options(core_view3), core_options), "core draft route: skill return reuses same options")
+	ck(c.draft.rng.state == core_rng, "core draft route: skill return consumes no draft RNG")
+	_press_named(core_view3, "ConfirmLootBtn")
+	await process_frame
+	ck(c.run.current_floor == 2 and not c.has_pending_draft(), "core draft confirm advances and clears draft")
+	ck(not c.pending_draft_cache_valid, "core draft confirm invalidates cache")
+
+	# 2) 营火核心调校：从战术规则返回必须回到原草稿，而不是营火三选一。
+	c.run.current_floor = 5
+	c.run.phase = "CAMPFIRE"
+	c.tower.pending_rewards.clear()
+	c.tower.current_draft_kind = ""
+	c.reset_pending_draft_state()
+	c.show_campfire()
+	c.campfire_action(2, "core")
+	var camp_view: Node = _draft_view(c)
+	ck(camp_view != null, "campfire draft route: draft opens")
+	ck(c.run.phase == "CAMPFIRE" and c.has_pending_draft(), "campfire draft route: phase stays CAMPFIRE with pending draft")
+	var camp_options: Array = _draft_options(camp_view)
+	var camp_rng: int = c.draft.rng.state
+	var camp_nav: Button = c.shell.hud.get("gambit_btn") as Button
+	if camp_nav != null: camp_nav.pressed.emit()
+	await process_frame
+	_press_named(c.gambit_editor, "GambitBackBtn")
+	await process_frame
+	var camp_view2: Node = _draft_view(c)
+	ck(camp_view2 != null and c.shell.find_child("CampfireView", true, false) == null, "campfire draft route: returns to draft not campfire choices")
+	ck(_same_int_array(_draft_options(camp_view2), camp_options), "campfire draft route: options preserved")
+	ck(c.draft.rng.state == camp_rng, "campfire draft route: no RNG consumed")
+	_press_named(camp_view2, "ConfirmLootBtn")
+	await process_frame
+	ck(c.run.current_floor == 6 and c.run.phase == "BATTLE_PREP", "campfire draft confirm advances to 6F prep")
+	ck(not c.has_pending_draft() and not c.pending_draft_cache_valid, "campfire draft confirm clears cache")
+
+	# 3) 商店购买草稿：切换技能配置再回仍为同一草稿；付费刷新成功替换、失败保留。
+	c.run.current_floor = 2
+	c.run.phase = "SHOP"
+	c.run.coins = 5000
+	c.tower.shop_session = c.tower.shop.begin_session(c.run)
+	c.reset_pending_draft_state()
+	c.show_shop()
+	var coin_before_buy: int = c.run.coins
+	var chip_buy: Dictionary = c.buy_shop_item(2)
+	ck(bool(chip_buy.get("ok", false)), "shop draft route: chip purchase ok")
+	var shop_draft: Node = _draft_view(c)
+	ck(shop_draft != null and c.shop_return and c.manual_draft_kind == "chip", "shop draft route: opens chip draft with return-to-shop")
+	var bought_coins: int = c.run.coins
+	ck(bought_coins < coin_before_buy, "shop draft route: purchase deducted once")
+	_press_named(shop_draft, "RefreshLootBtn")
+	await process_frame
+	var shop_draft_refreshed: Node = _draft_view(c)
+	ck(c.run.coins == bought_coins - 120, "shop draft route: paid refresh deducts 120")
+	ck(shop_draft_refreshed != null and _same_int_array(_draft_options(shop_draft_refreshed), c.current_draft_options()), "shop draft route: paid refresh replaces cached options")
+	var kept_options: Array = c.current_draft_options()
+	var kept_coins: int = c.run.coins
+	c.run.coins = 0
+	var fail_refresh: Dictionary = c.refresh_pending_draft()
+	ck(not bool(fail_refresh.get("ok", false)) and str(fail_refresh.get("error", "")) == "not_enough_coins", "shop draft route: failed refresh reports not_enough_coins")
+	ck(c.run.coins == 0 and _same_int_array(c.current_draft_options(), kept_options), "shop draft route: failed refresh keeps cache and coins")
+	ck(_same_int_array(_draft_options(_draft_view(c)), kept_options), "shop draft route: failed refresh keeps view options")
+	c.run.coins = kept_coins
+	var shop_rng: int = c.draft.rng.state
+	var shop_skill_nav: Button = c.shell.hud.get("skill_btn") as Button
+	if shop_skill_nav != null: shop_skill_nav.pressed.emit()
+	await process_frame
+	_press_named(c.page_root.find_child("SkillConfig", true, false), "SkillConfigBackBtn")
+	await process_frame
+	var shop_draft_returned: Node = _draft_view(c)
+	ck(shop_draft_returned != null and c.shell.find_child("ShopView", true, false) == null, "shop draft route: returns to draft not shop")
+	ck(_same_int_array(_draft_options(shop_draft_returned), kept_options), "shop draft route: options preserved across skill config")
+	ck(c.draft.rng.state == shop_rng and c.run.coins == kept_coins, "shop draft route: return consumes no RNG and no coins")
+	_press_named(shop_draft_returned, "ConfirmLootBtn")
+	await process_frame
+	ck(c.run.current_floor == 2 and c.run.phase == "SHOP" and c.shell.find_child("ShopView", true, false) != null, "shop draft confirm returns to shop without floor advance")
+	# 无待处理草稿时，侧页返回沿用原路由：商店 -> 商店，不误回草稿。
+	var shop_no_draft_nav: Button = c.shell.hud.get("skill_btn") as Button
+	if shop_no_draft_nav != null: shop_no_draft_nav.pressed.emit()
+	await process_frame
+	_press_named(c.page_root.find_child("SkillConfig", true, false), "SkillConfigBackBtn")
+	await process_frame
+	ck(c.run.phase == "SHOP" and c.shell.find_child("ShopView", true, false) != null and not c.has_pending_draft(), "shop draft route: side page back without draft returns to shop")
+
+	# 4) 连续奖励：确认第一份后开启第二份新草稿，离开再回仍复用第二份而不是重抽。
+	c.run.current_floor = 2
+	c.run.phase = "LOOT_DRAFT"
+	c.tower.pending_rewards = ["general", "chip"]
+	c.tower.current_draft_kind = ""
+	c.reset_pending_draft_state()
+	c.show_loot()
+	var first_batch: Node = _draft_view(c)
+	var first_batch_opts: Array = _draft_options(first_batch)
+	ck(first_batch_opts.size() > 0, "continuous rewards: first draft options")
+	_press_named(first_batch, "ConfirmLootBtn")
+	await process_frame
+	var second_batch: Node = _draft_view(c)
+	ck(second_batch != null and c.tower.pending_rewards.size() == 1 and c.loot_kind() == "chip", "continuous rewards: second draft opens as chip")
+	var second_batch_opts: Array = _draft_options(second_batch)
+	var second_rng: int = c.draft.rng.state
+	var cont_nav: Button = c.shell.hud.get("gambit_btn") as Button
+	if cont_nav != null: cont_nav.pressed.emit()
+	await process_frame
+	_press_named(c.gambit_editor, "GambitBackBtn")
+	await process_frame
+	var second_batch2: Node = _draft_view(c)
+	ck(second_batch2 != null and _same_int_array(_draft_options(second_batch2), second_batch_opts), "continuous rewards: second draft reused after return")
+	ck(c.draft.rng.state == second_rng, "continuous rewards: second draft return consumes no RNG")
+	_press_named(second_batch2, "ConfirmLootBtn")
+	await process_frame
+	ck(c.run.current_floor == 3 and not c.has_pending_draft(), "continuous rewards: floor advances after both drafts")
+
+	# 5) 空选项草稿也必须缓存：离开再回不重新抽取。
+	var pot_backup: Dictionary = c.run.potentials.duplicate(true)
+	for i in range(12):
+		c.run.potentials[str(i)] = 1
+	c.run.current_floor = 12
+	c.run.phase = "CAMPFIRE"
+	c.tower.pending_rewards.clear()
+	c.tower.current_draft_kind = ""
+	c.reset_pending_draft_state()
+	c.campfire_action(2, "core")
+	var empty_view: Node = _draft_view(c)
+	ck(empty_view != null and _draft_options(empty_view).is_empty(), "empty draft: cached empty options")
+	ck(empty_view != null and empty_view.find_child("DraftEmptyHint", true, false) != null, "empty draft: empty hint shown")
+	var empty_rng: int = c.draft.rng.state
+	var empty_nav: Button = c.shell.hud.get("gambit_btn") as Button
+	if empty_nav != null: empty_nav.pressed.emit()
+	await process_frame
+	_press_named(c.gambit_editor, "GambitBackBtn")
+	await process_frame
+	var empty_view2: Node = _draft_view(c)
+	ck(empty_view2 != null and _draft_options(empty_view2).is_empty(), "empty draft: returns with empty options")
+	ck(c.draft.rng.state == empty_rng, "empty draft: return consumes no RNG")
+	c.run.potentials = pot_backup
+	c.reset_pending_draft_state()
+
+	# 6) 读档必须丢弃旧草稿缓存与来源标志，回到存档中的楼层状态。
+	c.run.current_floor = 5
+	c.run.phase = "CAMPFIRE"
+	c.tower.pending_rewards.clear()
+	c.tower.current_draft_kind = ""
+	c.reset_pending_draft_state()
+	c.manual_draft_kind = "core"
+	c.shop_return = true
+	c.pending_draft_cache_valid = true
+	c.pending_draft_kind = "core"
+	c.pending_draft_options = [0, 1, 2]
+	c.pending_draft_selected = 1
+	ck(c.save_game(3), "load invalidation: save draft run")
+	c.run.potentials["99"] = 1
+	ck(c.load_game(3), "load invalidation: load saved run")
+	ck(not c.pending_draft_cache_valid and not c.has_pending_draft(), "load invalidation: stale draft state cleared")
+	ck(c.manual_draft_kind == "" and not c.shop_return, "load invalidation: stale draft source flags cleared")
+	ck(c.run.current_floor == 5 and c.shell.find_child("CampfireView", true, false) != null, "load invalidation: restored campfire floor page")
+	ck(not c.run.potentials.has("99"), "load invalidation: run state reloaded from slot")
+
+	DialogicStoryBridge.stop_if_running()
+	await process_frame
+	await process_frame
 	_delete_dir(tmp_save)
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_TOWER_FLOW_PASS"); quit(0)
@@ -434,3 +644,30 @@ func _has_kind(routes: Array, kind: String) -> bool:
 		if str(r.get("kind", "")) == kind:
 			return true
 	return false
+
+func _draft_view(c: GameController) -> Node:
+	if c == null or c.shell == null or not is_instance_valid(c.shell):
+		return null
+	return c.shell.find_child("LootDraft", true, false)
+
+func _draft_options(view: Node) -> Array:
+	if view == null:
+		return []
+	return (view.get("options") as Array).duplicate()
+
+func _press_named(root: Node, node_name: String) -> bool:
+	if root == null:
+		return false
+	var b := root.find_child(node_name, true, false) as Button
+	if b == null:
+		return false
+	b.pressed.emit()
+	return true
+
+func _same_int_array(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for i in range(a.size()):
+		if int(a[i]) != int(b[i]):
+			return false
+	return true

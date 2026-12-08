@@ -5,13 +5,13 @@
     "command_kind": "guard",
     "point_cost": 1,
     "cd": 0,
-    "energy_gain": 15,
-    "shield_pct": 9,
-    "damage_reduction_pct": 50,
+    "energy_gain": 30,
+    "shield_pct": 18,
+    "damage_reduction_pct": 75,
     "damage_bonus_pct": 0,
     "full_attack": false,
     "duration_turns": 1,
-    "desc": "耗 1 指令点：回能 15，获得 9％ 最大HP护盾，本回合受伤 -50％。"
+    "desc": "耗 1 指令点：回能 30，获得 18％ 最大HP护盾，本回合受伤 -75％。"
   },
   {
     "id": 2,

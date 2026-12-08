@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="eraStellaSora"
-config/version="0.9.7"
+config/version="0.9.8"
 run/main_scene="res://src/scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
@@ -19,8 +19,6 @@ addons/icon_finder/preview_size=24
 
 [autoload]
 
-SoundManager="*uid://vqnqvndpsftt"
-IconsFonts="*uid://b573s24lmntbd"
 Dialogic="*uid://ds2q0uclmolvu"
 
 [debug]
@@ -155,7 +153,7 @@ project/assembly_name="eraStellaSora"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/theme_assist/plugin.cfg", "res://addons/sound_manager/plugin.cfg", "res://addons/icons-fonts/plugin.cfg", "res://addons/dialogic/plugin.cfg")
+enabled=PackedStringArray("res://addons/theme_assist/plugin.cfg", "res://addons/dialogic/plugin.cfg")
 
 [gui]
 

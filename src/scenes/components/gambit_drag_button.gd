@@ -1,77 +1,37 @@
 class_name GambitDragButton
 extends Button
 
-## A full-width tactical-rule row that can be picked up and dropped onto
-## another row to reorder the gambit list.
-
 var rule_index: int = 0
 var on_reorder: Callable
 var _drop_hover: bool = false
 
-func _ready() -> void:
-	mouse_exited.connect(_clear_drop_hover)
+func _ready() -> void: mouse_exited.connect(_clear_drop_hover)
 
-func _get_drag_data(_at_position: Vector2) -> Variant:
-	var preview := PanelContainer.new()
-	preview.theme_type_variation = "CardPanelSelected"
-	preview.custom_minimum_size = Vector2(mini(540, int(size.x)), 44)
-	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	preview.modulate = Color(1.0, 1.0, 1.0, 0.97)
-	var label := Label.new()
-	label.text = "⋮⋮  " + text
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	label.clip_text = true
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 15)
-	label.add_theme_color_override("font_color", UITheme.GOLD)
-	preview.add_child(label)
-	set_drag_preview(preview)
+func _get_drag_data(_pos: Vector2) -> Variant:
+	var pv := UI.panel(null, "CardPanelSelected", false, false, Vector2(mini(540, int(size.x)), 44))
+	pv.mouse_filter = Control.MOUSE_FILTER_IGNORE; pv.modulate = Color(1.0, 1.0, 1.0, 0.97)
+	UI.ellipsis_lbl(pv, "⋮⋮  " + text, 15, UITheme.GOLD).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	set_drag_preview(pv)
 	return {"type": "gambit_rule", "index": rule_index}
 
-func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	var valid := data is Dictionary \
-		and str(data.get("type", "")) == "gambit_rule" \
-		and int(data.get("index", -1)) != rule_index
-	if valid:
-		_apply_drop_hover()
-	else:
-		_clear_drop_hover()
-	return valid
+func _can_drop_data(_pos: Vector2, data: Variant) -> bool:
+	var ok := data is Dictionary and str(data.get("type", "")) == "gambit_rule" and int(data.get("index", -1)) != rule_index
+	if ok:
+		if not _drop_hover:
+			_drop_hover = true; modulate = Color(1.06, 1.02, 1.10, 1.0)
+			add_theme_color_override("font_color", UITheme.CYAN)
+			add_theme_stylebox_override("normal", UI.box(Color("#EAF2FF"), UITheme.CYAN, 10, 14, 10, 2))
+	else: _clear_drop_hover()
+	return ok
 
-func _drop_data(_at_position: Vector2, data: Variant) -> void:
+func _drop_data(_pos: Vector2, data: Variant) -> void:
 	_clear_drop_hover()
-	if data is Dictionary and on_reorder.is_valid():
-		on_reorder.call(int(data.get("index", -1)), rule_index)
+	if data is Dictionary and on_reorder.is_valid(): on_reorder.call(int(data.get("index", -1)), rule_index)
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_DRAG_END:
-		_clear_drop_hover()
-
-func _apply_drop_hover() -> void:
-	if _drop_hover:
-		return
-	_drop_hover = true
-	modulate = Color(1.06, 1.02, 1.10, 1.0)
-	add_theme_color_override("font_color", UITheme.CYAN)
-	add_theme_stylebox_override("normal", _hover_style())
+	if what == NOTIFICATION_DRAG_END: _clear_drop_hover()
 
 func _clear_drop_hover() -> void:
-	if not _drop_hover:
-		return
-	_drop_hover = false
-	modulate = Color.WHITE
-	remove_theme_color_override("font_color")
-	remove_theme_stylebox_override("normal")
-
-func _hover_style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color("#EAF2FF")
-	s.border_color = UITheme.CYAN
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(10)
-	s.content_margin_left = 14
-	s.content_margin_right = 14
-	s.content_margin_top = 10
-	s.content_margin_bottom = 10
-	return s
+	if not _drop_hover: return
+	_drop_hover = false; modulate = Color.WHITE
+	remove_theme_color_override("font_color"); remove_theme_stylebox_override("normal")

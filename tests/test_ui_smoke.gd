@@ -173,9 +173,9 @@ func _initialize()->void:
 	c.show_title(); ck(c.page_root.get_child_count()>0,"title page")
 	var title_page: Node = c.page_root.get_child(0)
 	var title_text := _all_text(title_page)
-	var expected_ver := "v" + str(ProjectSettings.get_setting("application/config/version", "0.9.6"))
+	var expected_ver := "v" + str(ProjectSettings.get_setting("application/config/version", ""))
 	ck(not title_text.contains("星塔旅人 · STELLA SORA"), "title screen has no top-left stella sora pill")
-	ck(expected_ver == "v0.9.6" and title_text.contains("v0.9.6") and not title_text.contains("v0.9.2"), "title screen displays v0.9.6 from project settings")
+	ck(expected_ver.length() > 1 and title_text.contains(expected_ver) and not title_text.contains("v0.9.2"), "title screen displays version from project settings")
 	ck(title_page.find_child("CopyrightMicroNotice", true, false) != null, "title page has copyright micro notice")
 	var disclaimer_btn := title_page.find_child("DisclaimerBtn", true, false) as Button
 	ck(disclaimer_btn != null, "title page has disclaimer button")

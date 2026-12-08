@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 
 var failures: Array[String] = []
 var checks: int = 0
@@ -13,6 +13,25 @@ func has_event(evs: Array, t: String) -> bool:
 	for e in evs:
 		if str(e.type) == t: return true
 	return false
+
+# 阶段二：防御指令 / 战斗记录 辅助
+func _find_event(evs: Array, t: String, key: String = "", val: Variant = null) -> BattleEvent:
+	for e in evs:
+		if str(e.type) != t:
+			continue
+		if key != "" and e.data.get(key, null) != val:
+			continue
+		return e
+	return null
+
+func _new_engine(enemy_id: int = 1, p_spd: int = 10) -> BattleEngine:
+	var e := BattleEngine.new()
+	e.start_battle({"enemy_id": enemy_id, "seed": 7, "rules": [{"cond1": 0, "skill_id": 0}], "player_spd": p_spd})
+	e.state.player_hp = 99999
+	e.state.player_max_hp = 99999
+	e.state.enemy_hp = 99999
+	e.state.enemy_max_hp = 99999
+	return e
 
 func _action_order(p_spd: int, e_spd: int) -> String:
 	var e := BattleEngine.new()
@@ -255,6 +274,78 @@ func _initialize() -> void:
 	ck(_action_order(50, 12) == "PEPP", "speed order 50v12 cap3 = PEPP")
 	ck(_action_order(10, 20) == "EPE", "speed order 10v20 = EPE")
 	ck(_action_order(10, 35) == "EPEE", "speed order 10v35 cap3 = EPEE")
+
+	# ── 防御指令：data/commands.json id 1 为唯一数值源 ──
+	var cdef1: Dictionary = reg.command_by_id(1)
+	ck(int(cdef1.get("energy_gain", -1)) == 30, "guard def energy 30")
+	ck(int(cdef1.get("shield_pct", -1)) == 18, "guard def shield 18pct")
+	ck(int(cdef1.get("damage_reduction_pct", -1)) == 75, "guard def reduction 75pct")
+	# 确定性基准：敌方裸伤 100、我方防 0、风属性（不追加护盾/回能）、无潜能、最大 HP 400。
+	var g: BattleEngine = Eng.new()
+	g.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 0}], "player_spd": 99})
+	g.state.player_element = "风"
+	g.state.enemy_atk = 100; g.state.player_def = 0
+	g.state.player_max_hp = 400; g.state.player_hp = 400
+	g.state.player_shield = 0; g.state.player_energy = 0; g.state.enemy_hp = 99999; g.state.enemy_max_hp = 99999
+	var cp_before: int = g.state.command_points
+	g._apply_command(1)
+	ck(g.state.player_energy == 30, "guard +30 energy")
+	ck(g.state.player_shield == 72, "guard 18pct of 400 = 72 shield")
+	ck(g.state.command_points == cp_before - 1, "guard consumes one command point")
+	ck(g._enemy_damage(100, 0, false) == 25, "guard reduces 100 to 25")
+	ck(str(g.command_def(1).get("damage_reduction_pct", 0)) == str(cdef1.get("damage_reduction_pct", 0)), "engine def matches registry")
+	g._end_turn()
+	ck(g._enemy_damage(100, 0, false) == 100, "damage back to 100 after turn end")
+	# 指令后缀：纯中文、无内部占位，正文是正常中文事件文本 + 同一段后缀。
+	var g_line: BattleEngine = _new_engine(1, 99)
+	g_line.state.player_element = "风"; g_line.state.enemy_weaknesses = ["火"]
+	g_line.state.enemy_atk = 100; g_line.state.player_def = 0
+	g_line.state.player_max_hp = 400; g_line.state.player_hp = 400; g_line.state.player_shield = 0
+	g_line.rules[0].chip_id = 3
+	g_line.state.attack_cmd_ready = true
+	g_line._player_act()
+	var atk_ev: BattleEvent = _find_event(g_line.events, "PLAYER_SKILL")
+	ck(atk_ev != null and str(atk_ev.data.get("command_feedback", "")) == "（攻击指令生效 +60％）", "attack cmd feedback suffix")
+	ck(atk_ev != null and atk_ev.format().ends_with(str(atk_ev.data.get("command_feedback", ""))) and atk_ev.format().contains("发动【"), "attack cmd format keeps plain chinese")
+	var def_line: BattleEngine = _new_engine(1, 99)
+	def_line.state.player_element = "风"
+	def_line.state.enemy_atk = 100; def_line.state.player_def = 0
+	def_line.state.player_max_hp = 400; def_line.state.player_hp = 400; def_line.state.player_shield = 0
+	def_line._apply_command(1)
+	def_line.events.clear()
+	def_line._enemy_act()
+	var dmg_ev: BattleEvent = _find_event(def_line.events, "ENEMY_DAMAGE")
+	ck(dmg_ev != null and str(dmg_ev.data.get("command_feedback", "")).begins_with("（防御指令减伤75％"), "guard mixed line feedback suffix")
+	ck(dmg_ev != null and dmg_ev.format().ends_with(str(dmg_ev.data.get("command_feedback", ""))) and not dmg_ev.format().contains("[cmd:"), "guard format has no internal placeholder")
+	ck(dmg_ev != null and not dmg_ev.data.has("feedback_spans"), "feedback_spans framework removed")
+	# 开战不覆盖搭档技能：command_def(1) 只取指令定义，不触发 load_data()。
+	var kai: BattleEngine = Eng.new()
+	kai.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 0}], "partner_id": "xiaohe"})
+	var xh_sid: int = int((kai.skills.keys() as Array)[0])
+	var xh_name: String = str(kai._skill_spec(xh_sid).get("name", ""))
+	ck(not xh_name.is_empty() and str(kai._skill_spec(0).get("name", "")) != str(Eng.new()._skill_spec(0).get("name", "")), "xiaohe skill table loaded")
+	ck(kai.command_def(1).get("damage_reduction_pct", 0) == 75, "command def available after start_battle")
+	ck(kai._skill_spec(xh_sid).get("name", "") == xh_name, "start_battle keeps partner skills")
+
+	# ── 主行动序号：payload 结构化字段 ──
+	var e31 := _new_engine(1, 30)
+	e31.state.enemy_spd = 10
+	var ev31: Array = e31.submit_command(0)
+	var p31: Array[int] = []
+	for ev in ev31:
+		if str(ev.type) == "PLAYER_SKILL" and bool(ev.data.get("primary_action", false)):
+			p31.append(int(ev.data.get("seq", 0)))
+	ck(p31 == [1, 2, 3], "primary player seq 1..3")
+	var e31_seq: Array[int] = []
+	for ev in ev31:
+		if str(ev.type) == "ENEMY_ACTION":
+			e31_seq.append(int(ev.data.get("seq", 0)))
+	ck(e31_seq == [1], "primary enemy seq 1")
+	var p31b: Array[int] = []
+	for ev in e31.submit_command(0):
+		if str(ev.type) == "PLAYER_SKILL" and bool(ev.data.get("primary_action", false)):
+			p31b.append(int(ev.data.get("seq", 0)))
+	ck(p31b == [1, 2, 3], "primary seq resets each turn")
 
 	print("CHECKS ", checks, " FAILURES ", failures.size())
 	if failures.is_empty():

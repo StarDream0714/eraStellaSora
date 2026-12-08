@@ -42,6 +42,7 @@ var stagger_skip_done: bool = false
 
 var command_points: int = 1
 var guard_active: bool = false
+var guard_reduction_pct: int = 0
 var dodge_ready: bool = false
 var dodge_source: String = ""
 var dodge_energy_reward: int = 50

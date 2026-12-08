@@ -1,6 +1,6 @@
 # eraStellaSora
 
-基于《星塔旅人》同人世界观打造的策略爬塔 × 战术规则 × Galgame 视觉小说演出游戏，使用 **Godot 4.7.2 Mono** 与强类型 GDScript 开发。当前版本：**v0.9.6**。
+基于《星塔旅人》同人世界观打造的策略爬塔 × 战术规则 × Galgame 视觉小说演出游戏，使用 **Godot 4.7.2 Mono** 与强类型 GDScript 开发。当前版本：**v0.9.8**。
 
 ## 同人创作声明与版权边界
 
@@ -17,7 +17,7 @@
 - [assets 目录版权声明](assets/COPYRIGHT_NOTICE.md)
 - [第三方组件与许可证声明](THIRD_PARTY_NOTICES.md)
 
-## 核心玩法与特色（v0.9.6）
+## 核心玩法与特色（v0.9.8）
 
 ### 5 位星塔搭档与技能倍率明细
 

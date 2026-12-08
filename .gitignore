@@ -3,7 +3,12 @@
 /android/
 .mcp/
 
-# Local non-game docs, dev tools, QA screenshots & scratch files
+# Local non-game docs, dev tools, agent configs, QA screenshots & scratch files
+.agents/
+.codex/
+.open-agent-bridge/
+AGENTS.md
+AGENT_TOOL_INDEX.md
 docs/
 screenshots/
 tools/
