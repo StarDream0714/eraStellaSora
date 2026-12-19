@@ -469,7 +469,8 @@ func request_return_to_title() -> Node:
 
 func show_shop() -> void: show_content("res://src/scenes/shop_view.tscn", _setup_self); sync_scene_bgm()
 func shop_discount_text() -> String:
-	return "后门全开 75 折" if run.employee_ult_id == 2 else ("波西亚 85 折" if int(run.potentials.get("25", 0)) > 0 else "原价")
+	var pct := tower.shop.discount(run)
+	return "原价" if pct == 100 else ("后门全开 · 原价的 %d％" if run.employee_ult_id == 2 else "波西亚 · 原价的 %d％") % pct
 
 func shop_item_price(id: int) -> int:
 	var base := 0
@@ -478,11 +479,9 @@ func shop_item_price(id: int) -> int:
 	tower.shop.run = run; tower.shop.refresh_discount(); return tower.shop.price(base)
 
 func shop_spirit_price(id: int) -> int:
-	var cfg: Dictionary = {}
-	for sp in (data.load_table("economy")["spirits"] as Array):
-		if int((sp as Dictionary)["id"]) == id: cfg = sp as Dictionary; break
-	var p := int(cfg["base_price"]) + int(run.spirit_buy_counts.get(str(id), 0)) * int(cfg["price_step"])
-	tower.shop.run = run; tower.shop.refresh_discount(); return tower.shop.price(p)
+	for sp in data.economy().spirits:
+		if int(sp.id) == id: return int(tower.shop.spirit_offer(run, sp).price)
+	return 0
 
 func buy_shop_item(id: int) -> Dictionary:
 	var res := tower.shop_session.buy_item(id); run = tower.run
@@ -506,20 +505,20 @@ func leave_shop() -> void: shop_return = false; tower.advance_floor(); run = tow
 func show_campfire() -> void: show_content("res://src/scenes/campfire_view.tscn", _setup_self); sync_scene_bgm()
 
 func campfire_action(opt: int, draft_kind: String = "core") -> void:
-	var res := tower.campfire(opt); run = tower.run
+	if has_pending_draft(): return
+	var res := tower.campfire(opt, draft_kind); run = tower.run
+	if not res.ok: return
 	if opt == 2:
-		var opts: Array[int] = []
-		if draft_kind == "chip": opts = draft.draft_chips(run)
-		else:
-			for x in (res.get("options", []) as Array): opts.append(int(x))
-		pending_draft_cache_valid = false; manual_draft_kind = draft_kind; _set_pending_draft(loot_kind(), opts); show_loot(); return
+		manual_draft_kind = draft_kind
+		_set_pending_draft(draft_kind, res.options)
+		show_loot(); return
 	if opt == 3: _favor_story(res.get("events", []) as Array)
 	tower.advance_floor(); run = tower.run; continue_floor()
 
 func show_event() -> void: show_content("res://src/scenes/event_view.tscn", _setup_self); sync_scene_bgm()
 
-func event_action(opt: int) -> Dictionary:
-	var res := tower.choose_event_option(opt); run = tower.run
+func event_action(opt: int, key: String = "") -> Dictionary:
+	var res := tower.choose_event_option(opt, key); run = tower.run
 	if not bool(res.get("ok", false)): return res
 	if res.has("favor_events"): _favor_story(res["favor_events"] as Array)
 	if str(tower.current_draft_kind) != "": invalidate_pending_draft(); manual_draft_kind = tower.current_draft_kind; show_loot(); return res

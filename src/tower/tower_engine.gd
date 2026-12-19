@@ -23,6 +23,8 @@ var shop_session: ShopSystem.ShopSession = null
 var event_system: EventSystem
 var employee_system: EmployeeSystem
 var current_event_id: int = -1
+var second_floor: String
+var event_version := ""
 var current_draft_kind: String = ""
 var white_room: WhiteRoomSystem
 var last_ending: Dictionary = {}
@@ -31,6 +33,7 @@ var last_victory_summary: Dictionary = {}
 
 func _init(registry: EraDataRegistry, r: RandomNumberGenerator) -> void:
 	data = registry; rng = r
+	second_floor = str(data.economy().get("second_floor", "shop"))
 	draft = RewardDraft.new(registry, rng)
 	shop = ShopSystem.new(registry); shop.tower = self
 	battle_engine = BattleEngine.new()
@@ -77,9 +80,11 @@ func _roll_routes() -> void:
 	route_options.clear()
 	route_options.append({"kind": "battle", "enemy_id": _pick(NORMAL_POOLS.get(run.act, NORMAL_POOLS[1]))})
 	route_options.append({"kind": "battle", "enemy_id": _pick(ELITE_POOLS.get(run.act, ELITE_POOLS[1]))})
-	if run.current_floor % 2 == 0:
+	if run.current_floor == 2 and second_floor in ["event", "story_v1"]:
+		route_options.append({"kind": "event", "version": second_floor})
+	elif run.current_floor % 2 == 0:
 		route_options.append({"kind": "shop"})
-	elif run.employee_step < run.act and run.employee_step < 3 and not bool(run.employee_done_in_act.get(str(run.act), false)) and run.current_floor % 3 == 0:
+	elif run.employee_step < run.act and not bool(run.employee_done_in_act.get(str(run.act), false)) and run.current_floor == int(data.economy().employee_floors[run.act - 1]):
 		route_options.append({"kind": "employee"})
 	else:
 		route_options.append({"kind": "event"})
@@ -90,7 +95,10 @@ func choose_route(idx: int) -> void:
 	match str(r.kind):
 		"battle": current_enemy_id = int(r.enemy_id); _enter_prep()
 		"shop": run.phase = "SHOP"; shop_session = shop.begin_session(run)
-		"event": current_event_id = event_system.draw_event(run); run.phase = "EVENT_ACTIVE"
+		"event":
+			event_version = str(r.get("version", "")) if run.current_floor == 2 else ""
+			current_event_id = event_system.draw_event(run, event_version)
+			if current_event_id >= 0: run.phase = "EVENT_ACTIVE"
 		"employee":
 			if run.employee_step >= run.act:
 				current_event_id = event_system.draw_event(run); run.phase = "EVENT_ACTIVE"
@@ -100,25 +108,37 @@ func choose_route(idx: int) -> void:
 func _enter_prep() -> void:
 	pre_battle_hp = run.hp; run.phase = "BATTLE_PREP"; meta.record_enemy_met(current_enemy_id)
 
-func start_battle() -> void:
-	if run.phase != "BATTLE_PREP": return
-	last_victory_summary = {}
+func _battle_config(eid: int, seed_value: int) -> Dictionary:
 	var rules: Array = []
 	for g in run.gambit_rules:
 		rules.append({"enabled": g.enabled, "cond1": g.cond1, "arg1": g.arg1, "cond2": g.cond2, "arg2": g.arg2, "skill_id": g.skill_id, "chip_id": g.chip_id})
-	var seen := meta.get_enemy_seen_count(current_enemy_id)
-	battle_engine.start_battle({
-		"enemy_id": current_enemy_id, "seed": rng.randi(), "rules": rules, "potentials": run.potentials,
+	var seen := meta.get_enemy_seen_count(eid)
+	return {
+		"enemy_id": eid, "seed": seed_value, "rules": rules, "potentials": run.potentials,
 		"partner_id": run.partner_id, "player_name": data.partner_name(run.partner_id),
 		"bond_favor": run.favor, "bond_lv": run.bond_lv, "employee_ult_id": run.employee_ult_id,
 		"memory_seen_count": seen, "memory_sealed": not WhiteRoomSystem.is_carrying_memory_gift(run, meta),
 		"temp_dmg_bonus_pct": run.temp_dmg_bonus_pct, "temp_dmg_reduce_pct": run.temp_dmg_reduce_pct,
-		"start_energy": run.temp_start_energy, "enemy_fully_seen": seen >= _enemy_rule_count(current_enemy_id),
+		"start_energy": run.temp_start_energy, "enemy_fully_seen": seen >= _enemy_rule_count(eid),
 		"command_points": 2 if run.bond_lv >= 5 else 1,
 		"player_hp": run.hp, "player_max_hp": run.max_hp, "player_atk": run.atk, "player_def": run.def,
 		"player_spd": run.spd, "player_crit": run.crit, "player_critdmg": run.critdmg, "player_en_max": run.en_max,
 		"extra_skills": run.equipped_extra_skills,
-	})
+	}
+
+# 同一套开战修正，只在局部战斗中计算，不接敌、不推进本局随机数。
+func prep_preview(eid: int) -> Dictionary:
+	var sim := BattleEngine.new()
+	sim.start_battle(_battle_config(eid, 0))
+	var info := sim.preview_turn_order()
+	info["energy"] = sim.state.player_energy
+	info["en_max"] = sim.state.player_en_max
+	return info
+
+func start_battle() -> void:
+	if run.phase != "BATTLE_PREP": return
+	last_victory_summary = {}
+	battle_engine.start_battle(_battle_config(current_enemy_id, rng.randi()))
 	run.phase = "IN_BATTLE"; battle_result = ""; last_favor_events.clear()
 
 func submit_battle(cmd: int) -> Array[BattleEvent]:
@@ -137,6 +157,8 @@ func _finish_battle() -> void:
 		if run.is_mirror_battle:
 			run.hp = pre_battle_hp; run.is_mirror_battle = false
 			run.phase = "ROUTE_SELECT"; battle_result = "MIRROR_SAFE"
+			for route in route_options:
+				if route.kind == "employee": route.kind = "event"
 		else:
 			run.phase = "BATTLE_DEFEAT"; run.had_defeat_or_retry = true; battle_result = "DEFEAT"
 		return
@@ -154,6 +176,7 @@ func _finish_battle() -> void:
 	var favor_gained := 0
 	if run.current_floor in [6, 13]: favor_gained = 10; add_favor(10)
 	run.temp_dmg_bonus_pct = 0; run.temp_dmg_reduce_pct = 0; run.temp_start_energy = 0
+	run.energy_source = ""
 	pending_rewards.clear()
 	if run.current_floor == 1: pending_rewards.append("core")
 	elif run.current_floor != 20:
@@ -187,13 +210,51 @@ func add_favor(amount: int) -> Array[String]:
 	last_favor_events = events
 	return events
 
-func campfire(option: int) -> Dictionary:
+func favor_preview(gain: int) -> Dictionary:
+	var points := run.favor + gain
+	var level := RunState.bond_at(points)
+	var levels: Array = data.milestones().bond.levels
+	return {"favor": points, "level": level, "remaining": int(levels[level].favor_required) - points if level < levels.size() else 0}
+
+func _camp_heal() -> int:
+	return mini(run.max_hp - run.hp, run.max_hp * int(data.economy().campfire.heal_pct_max_hp) / 100)
+
+func camp_preview() -> Dictionary:
+	var cfg: Dictionary = data.economy().campfire
+	var eid := run.get_act_boss(run.act)
+	var seen: Array = meta.enemy_seen_rules.get(str(eid), [])
+	var known: Array[int] = []
+	for idx in _enemy_rule_count(eid):
+		if idx in seen: known.append(idx)
+	var slots := 0
+	for g in run.gambit_rules:
+		if g.enabled and g.chip_id == 0: slots += 1
+	return {"boss": eid, "known": known, "order": prep_preview(eid), "free_slots": slots,
+		"heal": _camp_heal(),
+		"talk": favor_preview(int(cfg.favor)), "bonus": int(cfg.next_battle_damage_bonus_pct),
+		"groups": draft.available(run, "core"), "chips": draft.available(run, "chip")}
+
+func employee_opportunity() -> Dictionary:
+	var future: Array = data.economy().employee_floors.filter(func(f) -> bool: return int(f) > run.current_floor)
+	var total := int(data.economy().employee_floors.size())
+	return {"chapter": run.employee_step + 1, "total": total, "next": int(future[0]) if future else 0,
+		"can_finish": run.employee_step + 1 + future.size() >= total}
+
+func campfire(option: int, kind: String = "core") -> Dictionary:
 	if run.phase != "CAMPFIRE": return {"ok": false, "error": "not_campfire"}
 	match option:
-		1: run.hp = mini(run.max_hp, run.hp + run.max_hp * 35 / 100); return {"ok": true, "kind": "heal"}
-		2: return {"ok": true, "kind": "draft", "options": draft.draft_core_potentials(run)}
+		1:
+			var heal := _camp_heal()
+			if heal <= 0: return {"ok": false, "error": "full_hp"}
+			run.hp += heal
+			return {"ok": true, "kind": "heal"}
+		2:
+			if kind not in ["core", "chip"]: return {"ok": false, "error": "bad_draft"}
+			return {"ok": true, "kind": "draft", "options": draft.draft_chips(run) if kind == "chip" else draft.draft_core_potentials(run)}
 		3:
-			var ev := add_favor(15); run.temp_dmg_bonus_pct += 15
+			var cfg: Dictionary = data.economy().campfire
+			var ev := add_favor(int(cfg.favor))
+			run.temp_dmg_bonus_pct += int(cfg.next_battle_damage_bonus_pct)
 			return {"ok": true, "kind": "talk", "events": ev}
 	return {"ok": false, "error": "bad_option"}
 
@@ -202,9 +263,9 @@ func advance_floor() -> void:
 	if run.current_floor > 20: run.phase = "RUN_VICTORY"; return
 	begin_floor()
 
-func choose_event_option(opt: int) -> Dictionary:
+func choose_event_option(opt: int, key: String = "") -> Dictionary:
 	if run.phase != "EVENT_ACTIVE": return {"ok": false, "error": "not_event"}
-	var res := event_system.apply(run, current_event_id, opt, self)
+	var res := event_system.apply(run, current_event_id, opt, self, key)
 	if not bool(res.get("ok", false)): return res
 	pending_rewards.clear()
 	var dk := str(res.get("draft", ""))
@@ -234,7 +295,7 @@ func export_context() -> Dictionary:
 	var ctx := {
 		"current_enemy_id": current_enemy_id, "pre_battle_hp": pre_battle_hp,
 		"route_options": route_options.duplicate(true), "pending_rewards": pending_rewards.duplicate(),
-		"current_draft_kind": current_draft_kind, "current_event_id": current_event_id,
+		"current_draft_kind": current_draft_kind, "current_event_id": current_event_id, "event_version": event_version,
 	}
 	if shop_session != null: ctx["shop_stock"] = shop_session.to_dict()
 	return ctx
@@ -256,6 +317,7 @@ func import_context(ctx: Dictionary) -> void:
 		for r in rewards: pending_rewards.append(str(r))
 	current_draft_kind = str(ctx.get("current_draft_kind", ""))
 	current_event_id = int(ctx.get("current_event_id", -1))
+	event_version = str(ctx.get("event_version", ""))
 	shop_session = null
 	if run != null and run.phase == "SHOP":
 		shop_session = shop.begin_session(run)

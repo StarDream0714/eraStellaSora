@@ -17,8 +17,8 @@ func _build() -> void:
 	var hv := UI.vbox(hdr, 5, true)
 	hv.add_child(UIIcons.make_section_header("我方战备 · %s" % pname, "shield", UITheme.CYAN, 20))
 	var bar := StatBarScene.instantiate(); bar.setup("HP", c.run.hp, c.run.max_hp, "HpBar"); hv.add_child(bar)
-	var en_max := GambitFormatter.effective_en_max(c.run)
-	var ebar := StatBarScene.instantiate(); ebar.setup("能量", mini(en_max, c.run.temp_start_energy + (20 if c.run.bond_lv >= 2 else 0)), en_max, "EnergyBar"); hv.add_child(ebar)
+	var to := c.tower.prep_preview(c.tower.current_enemy_id)
+	var ebar := StatBarScene.instantiate(); ebar.setup("能量", to.energy, to.en_max, "EnergyBar"); hv.add_child(ebar)
 	var pp := UI.hbox(hv, 8)
 	pp.add_child(_stat_pill("攻 %d ｜ 防 %d ｜ 速 %d" % [c.run.atk, c.run.def, c.run.spd], "sword-cross", UITheme.RED))
 	pp.add_child(_stat_pill("暴击 %d％ ｜ 暴伤 %d％" % [c.run.crit, c.run.critdmg], "star-four-points", UITheme.GOLD))
@@ -29,8 +29,9 @@ func _build() -> void:
 	eh.add_child(UIIcons.make_element_pill(pelem, false))
 	UI.lbl(eh, "破韧效果 · %s ｜ 协同 · %s" % [str(es["break_short"]), str(es["cmd_short"])], 12, es["fg"] as Color, true, true).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var trow := UI.hbox(lv, 6)
-	for td in [["夜谈：下场终伤+%d％" % c.run.temp_dmg_bonus_pct, c.run.temp_dmg_bonus_pct > 0, UITheme.CYAN], ["处方：下场受伤-%d％" % c.run.temp_dmg_reduce_pct, c.run.temp_dmg_reduce_pct > 0, UITheme.CYAN], ["下场初始能量+%d" % c.run.temp_start_energy, c.run.temp_start_energy > 0, UITheme.GOLD]]:
+	var trow := UI.flow(lv, 6, 4)
+	var origin := c.run.energy_source if c.run.energy_source != "" else "奇遇"
+	for td in [["夜谈：下场终伤+%d％" % c.run.temp_dmg_bonus_pct, c.run.temp_dmg_bonus_pct > 0, UITheme.CYAN], ["处方：下场受伤-%d％" % c.run.temp_dmg_reduce_pct, c.run.temp_dmg_reduce_pct > 0, UITheme.CYAN], ["%s · 初始能量 +%d" % [origin, c.run.temp_start_energy], c.run.temp_start_energy > 0, UITheme.GOLD]]:
 		if not bool(td[1]): continue
 		var col := td[2] as Color; var tp := UI.panel(trow, ""); tp.add_theme_stylebox_override("panel", UI.box(Color(col, 0.10), Color(col, 0.24), 999, 9, 3))
 		UI.lbl(tp, str(td[0]), 12, col, false)
@@ -63,7 +64,6 @@ func _build() -> void:
 	var tbar := StatBarScene.instantiate(); tbar.setup("韧性", 100, 100, "ToughnessBar"); eiv.add_child(tbar)
 	var ep := UI.hbox(eiv, 8); ep.add_child(_stat_pill("攻 %d ｜ 防 %d ｜ 速 %d" % [int(e.get("atk", 0)), int(e.get("def", 0)), int(e.get("spd", 0))], "sword-cross", UITheme.RED))
 	eiv.add_child(UIIcons.make_weakness_row(c.data.enemy_weaknesses(int(e.get("id", 0))), pelem, false))
-	var to := BattleEngine.compute_turn_order(c.run.spd, int(e.get("spd", 0)))
 	var marks := "①②③"; var pn := 0; var en := 0; var parts: PackedStringArray = []
 	for side in to.get("order", []):
 		if side == "player": parts.append(c.current_partner_name() + marks[pn]); pn += 1
@@ -71,7 +71,7 @@ func _build() -> void:
 	var p_first := bool(to.get("player_first", true)); var fa := int(to.get("fast_actions", 1))
 	var suffix := "我先手" if p_first else "敌先手"
 	if fa >= 2: suffix = "我方 %d 动" % fa if p_first else "敌方 %d 动" % fa
-	var tp := UIIcons.make_pill("首回合顺序：" + " → ".join(parts) + "（%s）" % suffix, "flash", UITheme.AZURE_SOFT, UITheme.CYAN, Color(UITheme.CYAN, 0.25), "速度较快者先手（同速我方先手）；按速比每回合最多行动 3 次。我方速度 %d，敌方速度 %d。" % [c.run.spd, int(e.get("spd", 0))])
+	var tp := UIIcons.make_pill("首回合顺序：" + " → ".join(parts) + "（%s）" % suffix, "flash", UITheme.AZURE_SOFT, UITheme.CYAN, Color(UITheme.CYAN, 0.25), "速度较快者先手（同速我方先手）；按速比每回合最多行动 3 次。我方速度 %d，敌方速度 %d。" % [to.player_spd, to.enemy_spd])
 	tp.name = "PrepTurnOrderPill"; eiv.add_child(tp)
 
 	var eid := int(e.get("id", 0)); var seen: Array = c.tower.meta.enemy_seen_rules.get(str(eid), []) as Array

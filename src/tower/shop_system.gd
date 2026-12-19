@@ -18,11 +18,38 @@ func begin_session(r: RunState) -> ShopSession:
 	refresh_discount()
 	return ShopSession.new(self)
 
-func refresh_discount() -> void:
-	discount_pct = 75 if run.employee_ult_id == 2 else (85 if int(run.potentials.get("25", run.potentials.get(25, 0))) > 0 else 100)
+func discount(r: RunState) -> int:
+	var rates: Dictionary = data.economy().discounts
+	if r.employee_ult_id == 2: return int(rates.employee_poxia_ultimate_pct)
+	return int(rates.employee_poxia_potential_pct) if int(r.potentials.get("25", r.potentials.get(25, 0))) > 0 else 100
 
-func price(base: int) -> int:
-	return base * discount_pct / 100
+func refresh_discount() -> void: discount_pct = discount(run)
+func price(base: int) -> int: return base * discount_pct / 100
+
+func spirit_offer(r: RunState, sp: Dictionary) -> Dictionary:
+	var id := int(sp.id)
+	var count := int(r.spirit_buy_counts.get(str(id), r.spirit_buy_counts.get(id, 0)))
+	var base := int(sp.base_price) + count * int(sp.price_step)
+	var pct := discount(r)
+	var before := int(r.get(sp.stat))
+	return {"price": base * pct / 100, "next": (base + int(sp.price_step)) * pct / 100,
+		"before": before, "after": before + int(sp.gain), "hp": r.hp + int(sp.gain) if id == 0 else r.hp}
+
+func has_reward(r: RunState, id: int) -> bool:
+	if id == 4: return true
+	var rewards := tower.draft if tower != null else RewardDraft.new(data, null)
+	return rewards.available(r, {1:"general", 2:"chip", 3:"extra"}.get(id, "")) > 0
+
+func storefront(r: RunState) -> Dictionary:
+	var eco := data.economy()
+	var prices: Array[int] = []
+	var names: Array[String] = []
+	for product in eco.shop.items + eco.spirits:
+		if not product.has("stat") and not has_reward(r, int(product.id)): continue
+		var cost := int(spirit_offer(r, product).price) if product.has("stat") else int(product.price) * discount(r) / 100
+		prices.append(cost)
+		if cost <= r.coins: names.append(str(product.name))
+	return {"minimum": prices.min(), "affordable": names, "discount": discount(r)}
 
 class ShopSession extends RefCounted:
 	var _shop_ref: WeakRef
@@ -45,6 +72,8 @@ class ShopSession extends RefCounted:
 	func buy_item(id: int) -> Dictionary:
 		var s := shop
 		var def := _find(s.data.economy().shop.items, id)
+		if def.is_empty(): return {"ok": false, "error": "unknown_item"}
+		if not s.has_reward(s.run, id): return {"ok": false, "error": "empty_pool"}
 		var cost: int = s.price(int(def.price))
 		if int(item_stock.get(id, 0)) <= 0: return {"ok": false, "error": "sold_out"}
 		if s.run.coins < cost: return {"ok": false, "error": "not_enough_coins"}
@@ -52,27 +81,24 @@ class ShopSession extends RefCounted:
 		item_stock[id] = int(item_stock[id]) - 1
 		if id == 4:
 			var t := s.tower
-			if t != null: s.last_favor_events = t.add_favor(12)
-			else: s.run.favor += 12; s.run.recalc_bond()
+			if t != null: s.last_favor_events = t.add_favor(int(def.favor))
+			else: s.run.favor += int(def.favor); s.run.recalc_bond()
 		return {"ok": true, "error": "", "id": id, "kind": str(def.name), "favor_events": s.last_favor_events.duplicate()}
 
 	func buy_spirit(id: int) -> Dictionary:
 		var s := shop
 		var def := _find(s.data.economy().spirits, id)
 		var cnt: int = int(s.run.spirit_buy_counts.get(str(id), s.run.spirit_buy_counts.get(id, 0)))
-		var cost := s.price(int(def.base_price) + cnt * int(def.price_step))
+		if def.is_empty(): return {"ok": false, "error": "unknown_spirit"}
+		var offer := s.spirit_offer(s.run, def)
+		var cost := int(offer.price)
 		if int(spirit_stock.get(id, 0)) <= 0: return {"ok": false, "error": "sold_out"}
 		if s.run.coins < cost: return {"ok": false, "error": "not_enough_coins"}
 		s.run.coins -= cost
 		spirit_stock[id] = int(spirit_stock[id]) - 1
 		s.run.spirit_buy_counts[str(id)] = cnt + 1
-		match id:
-			0: s.run.max_hp += 60; s.run.hp = mini(s.run.max_hp, s.run.hp + 60)
-			1: s.run.atk += 4
-			2: s.run.def += 6
-			3: s.run.spd += 3
-			4: s.run.crit += 4
-			5: s.run.critdmg += 15
+		s.run.set(def.stat, offer.after)
+		s.run.hp = offer.hp
 		return {"ok": true, "error": "", "id": id, "price": cost}
 
 	func to_dict() -> Dictionary:

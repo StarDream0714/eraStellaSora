@@ -4,7 +4,8 @@ extends RefCounted
 const _SCALAR_KEYS := ["run_seed", "current_floor", "act", "phase", "selected_employee_id", "employee_step", "employee_ult_id",
 	"hp", "max_hp", "atk", "def", "spd", "crit", "critdmg", "en_max", "coins", "favor", "bond_lv", "shop_reset_used",
 	"temp_dmg_bonus_pct", "temp_dmg_reduce_pct", "mem_sealed", "had_defeat_or_retry", "temp_start_energy",
-	"last_event_id", "current_event_id", "is_mirror_battle", "master_name", "master_gender", "partner_id"]
+	"last_event_id", "current_event_id", "is_mirror_battle", "master_name", "master_gender", "partner_id",
+	"energy_source", "bench_choice"]
 const _DICT_KEYS := ["employee_done_in_act", "potentials", "chips", "spirit_buy_counts", "act_bosses", "saved_context"]
 
 var master_name: String = "魔王"
@@ -44,6 +45,8 @@ var had_defeat_or_retry: bool = false
 var temp_start_energy: int = 0
 var last_event_id: int = -1
 var current_event_id: int = -1
+var energy_source := ""
+var bench_choice := ""
 var is_mirror_battle: bool = false
 var act_bosses: Dictionary = {}
 var saved_context: Dictionary = {}
@@ -62,8 +65,12 @@ func _init_rules() -> void:
 		g.skill_id = order[i]; g.enabled = i < 4
 		gambit_rules.append(g)
 
+static func bond_at(points: int) -> int:
+	var bond: Dictionary = EraDataRegistry.shared().milestones().bond
+	return clampi(points / int(bond.favor_per_level), 0, int(bond.phase_cap))
+
 func recalc_bond() -> int:
-	bond_lv = mini(5, maxi(0, favor / 20))
+	bond_lv = bond_at(favor)
 	return bond_lv
 
 func get_act_boss(a: int) -> int:

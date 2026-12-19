@@ -14,7 +14,8 @@ func _pot_lv(run: RunState, id: int) -> int:
 func draft_core_potentials(run: RunState) -> Array[int]:
 	var by_group := _unowned_core_groups(run)
 	var groups := _unowned_group_ids(by_group, -1)
-	return [] if groups.is_empty() else _core_group_items(by_group, groups[rng.randi_range(0, groups.size() - 1)])
+	if groups.is_empty(): return []
+	return _core_group_items(by_group, groups[rng.randi_range(0, groups.size() - 1)])
 
 func _unowned_core_groups(run: RunState) -> Dictionary:
 	var owned: Dictionary = {}
@@ -45,27 +46,39 @@ func _core_group_items(by_group: Dictionary, group: int) -> Array[int]:
 	out.sort()
 	return out
 
-func draft_general_potentials(run: RunState) -> Array[int]:
+func _general_pool(run: RunState) -> Array[int]:
 	var pool: Array[int] = []
 	for p in data.potentials():
 		var id := int(p.id)
 		if id >= 12 and id <= 23 and _pot_lv(run, id) < 3: pool.append(id)
-	return _pick(pool, 3)
+	return pool
 
-func draft_chips(run: RunState) -> Array[int]:
+func _chip_pool(run: RunState) -> Array[int]:
 	var pool: Array[int] = []
 	for c in data.chips():
 		var id := int(c.id)
 		if not bool(c.get("is_bond_exclusive", false)) and int(run.chips.get(str(id), run.chips.get(id, 0))) < int(c.get("max_own", 3)):
 			pool.append(id)
-	return _pick(pool, 3)
+	return pool
 
-func draft_extra_skills(run: RunState) -> Array[int]:
+func _extra_pool(run: RunState) -> Array[int]:
 	var pool: Array[int] = []
 	for s in data.skills():
 		var id := int(s.get("id", -1))
 		if id >= 13 and id != 16 and id != 17 and not run.unlocked_extra_skills.has(id): pool.append(id)
-	return _pick(pool, 3)
+	return pool
+
+func draft_general_potentials(run: RunState) -> Array[int]: return _pick(_general_pool(run), 3)
+func draft_chips(run: RunState) -> Array[int]: return _pick(_chip_pool(run), 3)
+func draft_extra_skills(run: RunState) -> Array[int]: return _pick(_extra_pool(run), 3)
+
+func available(run: RunState, kind: String) -> int:
+	match kind:
+		"core": return _unowned_core_groups(run).size()
+		"chip": return _chip_pool(run).size()
+		"general": return _general_pool(run).size()
+		"extra": return _extra_pool(run).size()
+	return 0
 
 func refresh_draft(run: RunState, old: Array[int], kind: String) -> Dictionary:
 	if run.coins < 120: return {"ok": false, "error": "not_enough_coins", "items": []}

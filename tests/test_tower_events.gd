@@ -73,11 +73,85 @@ func _initialize()->void:
 		if te.run.phase=="RUN_VICTORY": break
 	print("E2E_END floor",te.run.current_floor," phase",te.run.phase," cur",te.current_enemy_id)
 	ck(te.run.current_floor>=20 and te.run.phase=="RUN_VICTORY","20f victory")
+	ck(_first_act(reg), "first act checks completed")
 	# cleanup
 	_delete(tmp)
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("TOWER_EVENTS_PASS"); quit(0)
 	else: print("TOWER_EVENTS_FAIL"); quit(1)
+
+func _first_act(reg: EraDataRegistry) -> bool:
+	for eid in [105,106,107,115,130]:
+		var t := TowerEngine.new(reg, RandomNumberGenerator.new())
+		var r := t.start_new_run(1, 29)
+		r.current_floor = 5 if eid < 110 else (12 if eid < 120 else 19)
+		t.begin_floor(); r.act_bosses[str(r.act)] = eid
+		r.hp = 168; r.max_hp = 530; r.favor = 88; r.recalc_bond()
+		r.spd = int(reg.enemy_by_id(eid).spd)
+		var before := t.rng.state
+		var preview := t.camp_preview()
+		ck(preview.boss == eid and preview.order.player_first and preview.heal == 185, "boss speed tie and healing %d" % eid)
+		ck(t.rng.state == before and t.meta.enemy_met_ids.is_empty() and preview.known.is_empty(), "preview read-only %d" % eid)
+		t.meta.record_enemy_rule(eid, 1)
+		t.meta = MetaProfile.from_dict(JSON.parse_string(JSON.stringify(t.meta.to_dict())))
+		ck(t.camp_preview().known == [1] and t.meta.enemy_met_ids.is_empty(), "only saved intelligence")
+		t.campfire(3); t.advance_floor(); t.start_battle()
+		ck(r.favor == preview.talk.favor and r.bond_lv == 5 and t.current_enemy_id == eid and t.battle_engine.state.command_points == 2, "camp forecast matches entry")
+	var tw := TowerEngine.new(reg, RandomNumberGenerator.new())
+	var run := tw.start_new_run(2, 47)
+	run.current_floor = 5; tw.begin_floor()
+	ck(not tw.campfire(1).ok and run.phase == "CAMPFIRE", "full HP cannot waste camp")
+	run.favor=12; run.recalc_bond()
+	ck(tw.camp_preview().talk.level == 1 and tw.camp_preview().talk.remaining == 13, "12 to 27")
+	ck(tw.shop.storefront(run).affordable.is_empty() and tw.shop_session == null, "no money window shopping does not create stock")
+	run.coins = 600; run.spirit_buy_counts["3"] = 1
+	var s := tw.shop.begin_session(run)
+	var offer := tw.shop.spirit_offer(run,reg.economy().spirits[3])
+	ck(s.buy_spirit(3).price == offer.price and run.spd == offer.after and s.buy_spirit(3).price == offer.next, "discounted next price and stat")
+	for mode in ["shop","event","story_v1"]:
+		tw.second_floor = mode
+		run.current_floor = 2; tw.begin_floor()
+		var ctx := tw.export_context()
+		tw.second_floor = "shop" if mode != "shop" else "story_v1"
+		tw.import_context(ctx)
+		tw.choose_route(2)
+		ck(run.phase == ("SHOP" if mode == "shop" else "EVENT_ACTIVE"), "saved floor wins over build setting")
+		if mode == "story_v1": ck(tw.current_event_id in [1,5,9], "story pool")
+	var story := tw.export_context()
+	tw.current_event_id=5; run.coins=149
+	ck(not tw.choose_event_option(3).ok and run.coins==149, "cost rejected")
+	run.coins=150
+	ck(not tw.choose_event_option(0).ok and not tw.choose_event_option(2, "reboot").ok and run.coins==150, "invalid and stale choice")
+	for id in range(12,24): run.potentials[str(id)] = 3
+	ck(not tw.choose_event_option(3).ok and run.coins==150, "no pool no charge")
+	run.potentials.clear()
+	ck(tw.choose_event_option(3, "reboot").ok and run.coins==0 and tw.current_draft_kind in ["general","chip"] and not tw.choose_event_option(3).ok, "valid payment once")
+	story.erase("event_version"); story.current_event_id=5; tw.import_context(story)
+	run.phase="EVENT_ACTIVE"; run.coins=150
+	ck(tw.choose_event_option(1).ok and run.coins==0, "v0.9.9 vending price remains on old option 1")
+	for id in [1,5,9]:
+		for opt in reg.event_by_id(id).story_v1.options:
+			var test := TowerEngine.new(reg, RandomNumberGenerator.new())
+			var r := test.start_new_run(1, 42)
+			r.current_floor=2; r.phase="EVENT_ACTIVE"; r.coins=150; r.hp=100; r.favor=10
+			test.event_version="story_v1"; test.current_event_id=id
+			var data: Array = reg.event_by_id(id).story_v1.options
+			var result := test.choose_event_option(data.find(opt)+1,opt.key)
+			ck(result.ok and r.hp == 100 + r.max_hp * int(opt.get("heal_pct",0))/100 - int(opt.get("loss_pct",0)) and r.favor == 10 + int(opt.get("favor",0)) and r.coins == 150 + int(opt.get("coins",0)) - int(opt.get("cost",0)), "choice %s" % opt.key)
+			if opt.has("favor"): ck(r.unlocked_extra_skills.count(16)==1, "bond reward once")
+			if opt.has("echo"):
+				r.current_floor=5
+				ck(test.event_system.camp_echo(RunState.from_dict(r.to_dict()))==opt.echo, "personal camp echo")
+				r.current_floor=12
+				ck(test.event_system.camp_echo(r)=="", "no repeat next camp")
+			if opt.has("energy"):
+				r.current_floor=6; test.begin_floor(); test.start_battle()
+				ck(test.battle_engine.state.player_energy==opt.energy and r.energy_source!="", "start energy carries to boss")
+				test.battle_engine.state.phase="DEFEAT"; test._finish_battle(); test.retry_battle(); test.start_battle()
+				ck(test.battle_engine.state.player_energy==opt.energy, "retry no stacking")
+				test.battle_engine.state.phase="VICTORY"; test._finish_battle()
+				ck(r.temp_start_energy==0 and r.energy_source=="", "energy spent once")
+	return true
 
 func _unique(a:Array[int])->int:
 	var s:={}

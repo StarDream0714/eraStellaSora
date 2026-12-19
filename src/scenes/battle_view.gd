@@ -177,7 +177,6 @@ func _build_onboarding_bar(root: VBoxContainer) -> void:
 	root.add_child(onboarding_bar)
 	_refresh_onboarding(c.battle.state if c.battle != null else null)
 
-var _skip_hint_turn := 0
 
 func _refresh_onboarding(s: BattleState) -> void:
 	if onboarding_bar == null or c == null or c.run == null: return
@@ -189,14 +188,10 @@ func _refresh_onboarding(s: BattleState) -> void:
 	onboarding_text.text = "引导：搭档从上到下检查已启用的行动规则，执行第一条满足条件且能释放的技能。"
 	if s.turn <= 1: return
 	onboarding_text.text = "引导：指令点全战共用。悬停指令点卡片，可查看下令后的能量、护盾和行动顺序。"
-	if _skip_hint_turn != 0 and _skip_hint_turn != s.turn: return
-	for idx in s.stats.get("rule_stats", {}):
-		var st: Dictionary = s.stats.rule_stats[idx]
-		if int(st.en_skip) + int(st.cd_skip) == 0: continue
-		if GambitEvaluator.is_response(c.battle.rules[int(idx)].cond1): continue
-		_skip_hint_turn = s.turn
-		onboarding_text.text = "引导：第 %d 条行动规则曾因%s被跳过，搭档会继续检查后面的规则。" % [int(idx) + 1, "能量不足" if int(st.en_skip) > 0 else "技能冷却"]
-		break
+	var skipped: Dictionary = s.stats.get("first_skip", {})
+	if skipped.has("action") and s.turn == int(skipped.turn) + 1:
+		var reason := "绝招还差 %d 能量" % skipped.missing if skipped.missing > 0 else "技能仍在冷却"
+		onboarding_text.text = "引导：上回合第 %d 条规则因%s被跳过，搭档随后使出了【%s】。" % [skipped.slot, reason, skipped.action]
 
 func _dismiss_onboarding() -> void:
 	c.dismiss_onboarding()

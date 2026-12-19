@@ -43,7 +43,8 @@ static func from_dict(d: Dictionary) -> MetaProfile:
 	m.last_partner_id = str(d.get("last_partner_id", "laru"))
 	for x in d.get("enemy_met_ids", []): m.enemy_met_ids.append(int(x))
 	for x in d.get("endings_unlocked", []): m.endings_unlocked.append(str(x))
-	m.enemy_seen_rules = (d.get("enemy_seen_rules", {}) as Dictionary).duplicate(true)
+	for eid in d.get("enemy_seen_rules", {}):
+		for slot in d.enemy_seen_rules[eid]: m.record_enemy_rule(int(eid), int(slot))
 	m.tactic_presets = (d.get("tactic_presets", []) as Array).duplicate(true)
 	m.employee_chapters_seen = (d.get("employee_chapters_seen", {}) as Dictionary).duplicate(true)
 	m.partner_bond_max = (d.get("partner_bond_max", {}) as Dictionary).duplicate(true)

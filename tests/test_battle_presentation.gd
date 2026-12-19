@@ -30,7 +30,16 @@ func _run() -> void:
 	_check(log.get_parsed_text().contains("第 2 回合"), "full log restored after playback")
 	_check(not cue.is_visible_in_tree() and view.find_child("BattleImpact", true, false) == null, "feedback clears after playback")
 	_check_feedback_values()
-
+	var reference := _snapshot(controller.battle)
+	controller.battle_skip_animation = true
+	_prepare_battle(controller)
+	for i in 8:
+		controller.battle.preview_turn_order()
+		for cmd in [1,2,3]: controller.battle.preview_command(cmd)
+	controller.submit_command(0)
+	_check(_snapshot(controller.battle) == reference, "skip and repeated previews preserve complete turn")
+	controller.battle_skip_animation = false
+	view = controller.current_battle_view
 	_force_defeat(controller.battle.state)
 	controller.submit_command(0)
 	_check(controller.run.phase == "BATTLE_DEFEAT" and view.find_child("ResultCard", true, false) == null, "defeat waits for animation")
@@ -54,6 +63,10 @@ func _run() -> void:
 	await process_frame
 	print("BATTLE_PRESENTATION: %d failures" % _failures)
 	quit(0 if _failures == 0 else 1)
+
+func _snapshot(b: BattleEngine) -> Array:
+	var s := b.state
+	return [s.player_hp, s.enemy_hp, s.player_energy, s.command_points, s.player_cd.duplicate(), s.phase, b.rng.state, s.battle_log.map(func(ev): return ev.format())]
 
 func _prepare_battle(controller: GameController) -> void:
 	controller.tower = TowerEngine.new(controller.data, RandomNumberGenerator.new())

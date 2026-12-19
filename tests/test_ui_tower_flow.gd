@@ -67,6 +67,7 @@ func _initialize()->void:
 	# event draft
 	c.run.phase="EVENT_ACTIVE"; c.tower.current_event_id=1; c.tower.current_draft_kind=""; var evd=c.event_action(2)
 	ck(c.shell.find_child("LootDraft",true,false)!=null,"event draft page")
+	c.confirm_loot(-1)
 	# campfire talk temp
 	c.run.phase="CAMPFIRE"; c.run.favor=40; c.campfire_action(3); ck(c.run.temp_dmg_bonus_pct==15,"camp talk temp")
 	# employee
@@ -715,6 +716,26 @@ func _initialize()->void:
 	_check_draft_resume(c, "employee")
 	c.confirm_loot(-1)
 	ck(c.run.current_floor == 10, "employee draft skip advances once")
+	c.tower.second_floor = "story_v1"; c.run.current_floor = 2; c.tower.begin_floor()
+	ck(c.save_game(1) and c.load_game(1) and c.tower.route_options[2].version == "story_v1", "saved trial card survives control build")
+	c.tower.choose_route(2)
+	c.tower.current_event_id = 5; c.run.coins = 149
+	ck(c.save_game(1) and c.load_game(1) and c.tower.event_version == "story_v1", "trial event version pinned")
+	c.show_gambit_editor(); c.return_from_side_view()
+	var paid_btn := c.shell.find_child("EventOption3", true, false) as Button
+	ck(paid_btn != null and paid_btn.disabled and paid_btn.text.contains("辉光币不足"), "unaffordable option disabled")
+	c.run.coins = 150
+	ck(c.event_action(3, "reboot").ok and c.run.coins == 0, "trial pays once")
+	_check_draft_resume(c, "trial vending")
+	c.confirm_loot(-1)
+	ck(c.run.current_floor == 3 and c.run.coins == 0, "vending draft returns to 3F without second payment")
+	c.run.current_floor=5; c.tower.begin_floor(); c.run.hp=c.run.max_hp; c.show_campfire()
+	var before_study := c.tower.rng.state
+	ck(c.shell.find_child("CampRest",true,false).disabled, "full HP rest disabled")
+	_press_named(c.shell, "CampChip")
+	ck(is_instance_valid(c.active_modal) and c.tower.rng.state == before_study and not c.has_pending_draft(), "study confirmation before sampling")
+	c.close_modal()
+	ck(c.run.phase == "CAMPFIRE" and not c.has_pending_draft(), "cancel study keeps opportunity")
 	# 白色房间保存使用当前槽位，不覆盖槽 1
 	c.run.current_floor = 4; c.run.phase = "ROUTE_SELECT"; c.run.coins = 111
 	c.tower.meta.rift_visited = true

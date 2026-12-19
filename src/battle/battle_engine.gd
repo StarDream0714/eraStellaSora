@@ -475,6 +475,8 @@ func preview_command(cmd_id: int) -> String:
 	return "；".join(parts)
 
 func _bump_rule_stat(idx: int, field: String) -> void:
+	if field != "used" and not state.stats.has("first_skip") and not GambitEvaluator.is_response(rules[idx].cond1):
+		state.stats["first_skip"] = {"slot": idx + 1, "turn": state.turn, "missing": state.player_en_max - state.player_energy if field == "en_skip" else 0}
 	var rs: Dictionary = state.stats["rule_stats"]
 	var key := str(idx)
 	var e: Dictionary = rs.get(key, {"used": 0, "cd_skip": 0, "en_skip": 0})
@@ -559,6 +561,7 @@ func _player_act() -> void:
 	if sid < 0 or not skills.has(sid) or int(state.player_cd.get(sid, 0)) > 0: sid = 0
 	var spec := _skill_spec(sid)
 	if spec.is_empty(): sid = 0; spec = _skill_spec(0)
+	if state.stats.has("first_skip"): state.stats.first_skip.get_or_add("action", spec.name)
 	_execute_player_skill(sid, spec, rule, true)
 
 func _player_skill_data(sid: int, hits: int, primary_action: bool = false) -> Dictionary:

@@ -1,6 +1,6 @@
 extends Control
 
-const EFFECTS := {1: "潜能 3 选 1", 2: "常规秘纹 3 选 1", 3: "额外技能 3 选 1", 4: "好感 +12，立即检查羁绊"}
+const EFFECTS := {1: "通用潜能 3 选 1", 2: "常规秘纹 3 选 1", 3: "额外技能 3 选 1"}
 
 var c: GameController
 var session: ShopSystem.ShopSession
@@ -59,22 +59,30 @@ func _item_card(it: Dictionary) -> PanelContainer:
 	var inf := UI.vbox(top, 3, true)
 	UI.lbl(inf, str(it.name), 18, UITheme.GOLD)
 	UI.lbl(inf, "已售罄" if stock <= 0 else "限购 1 ｜ 剩余 %d" % stock, 12, UITheme.RED if stock <= 0 else UITheme.MUTED, false)
-	UI.lbl(cv, str(EFFECTS.get(id, "")), 13, UITheme.MUTED).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var effect := "好感 %d → %d" % [c.run.favor, c.tower.favor_preview(int(it.favor)).favor] if id == 4 else str(EFFECTS.get(id, ""))
+	var full := not c.tower.shop.has_reward(c.run, id)
+	UI.lbl(cv, "已全部收集" if full else effect, 13, UITheme.MUTED).size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cv.add_child(_price_badge("ItemPriceBadge", price, stock, " 辉光币", 10, 19, 20, true))
-	UI.btn(cv, "已售罄" if stock <= 0 else ("辉光币不足" if c.run.coins < price else "购买"), func() -> void: c.buy_shop_item(id), "AccentButton", Vector2(120, 34), false, stock <= 0 or c.run.coins < price)
+	var action := "已集齐" if full else ("辉光币不足" if c.run.coins < price else "购买")
+	UI.btn(cv, "已售罄" if stock <= 0 else action, c.buy_shop_item.bind(id), "AccentButton", Vector2(120, 34), false, full or stock <= 0 or c.run.coins < price)
 	return card
 
 func _spirit_card(sp: Dictionary) -> PanelContainer:
-	var id := int(sp.id); var stock := int(session.spirit_stock[id]); var price := c.shop_spirit_price(id)
+	var offer := c.tower.shop.spirit_offer(c.run, sp)
+	var id := int(sp.id); var stock := int(session.spirit_stock[id]); var price := int(offer.price)
 	var card := UI.panel(null, "SubPanel", true, false, Vector2.ZERO, true)
 	var row := UI.hbox(card, 10); row.add_child(_icon_frame(UIIcons.spirit_texture(id), 48, 38))
 	var cv := UI.vbox(row, 3, true); var nr := UI.hbox(cv, 6)
 	UI.lbl(nr, str(sp.name), 17, UITheme.GOLD, true, true)
 	nr.add_child(UIIcons.make_pill("剩余 %d/2" % stock, "star", UITheme.AZURE_SOFT if stock > 0 else UITheme.RED_SOFT, UITheme.CYAN if stock > 0 else UITheme.RED))
-	UI.lbl(cv, str(sp.effect_desc), 13, UITheme.TEXT)
+	var effect := str(sp.effect_desc)
+	if stock > 0:
+		effect += "  ｜  %d → %d" % [offer.before, offer.after]
+		if id == 0: effect += "（HP → %d）" % offer.hp
+	UI.lbl(cv, effect, 13, UITheme.TEXT)
 	var pr := UI.hbox(cv, 6)
 	pr.add_child(_price_badge("SpiritPriceBadge", price, stock, "", 999, 16, 17, false))
-	var nl := UI.lbl(pr, "下次 %d" % (price + int(sp.price_step)), 12, UITheme.MUTED, false)
+	var nl := UI.lbl(pr, "下次 %d" % offer.next, 12, UITheme.MUTED, false)
 	nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER; nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.btn(cv, "强化", func() -> void: c.buy_spirit(id), "AccentButton", Vector2(100, 30), true, stock <= 0 or c.run.coins < price)
 	return card
