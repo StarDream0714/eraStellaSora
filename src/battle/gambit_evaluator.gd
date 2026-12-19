@@ -1,7 +1,6 @@
 class_name GambitEvaluator
 extends RefCounted
 
-const RESPONSE_COST := {20: 15, 21: 20, 22: 25, 23: 40, 24: 15, 25: 15, 26: 15, 27: 20}
 
 static func evaluate(cond: int, arg: int, s: BattleState) -> bool:
 	if cond <= 0: return cond == 0

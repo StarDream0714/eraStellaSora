@@ -57,7 +57,12 @@ func _build() -> void:
 	UI.btn(bot, "再次启程", func() -> void: c.white_depart(), "AccentButton", Vector2(260, 40))
 	UI.btn(bot, "记忆回廊", func() -> void: c.show_gallery(), "SecondaryButton", Vector2(140, 40))
 	UI.btn(bot, "游戏教程", func() -> void: c.show_tutorial(), "SecondaryButton", Vector2(140, 40))
-	UI.btn(bot, "保存(槽%d)并返回标题" % maxi(1, c.current_slot), func() -> void: c.save_game(maxi(1, c.current_slot)); c.show_title(), "SecondaryButton", Vector2(180, 40))
+	var caption := "保存到自动档并返回标题" if c.current_slot == 0 else "保存(槽%d)并返回标题" % c.current_slot
+	UI.btn(bot, caption, func() -> void:
+		if c.current_slot > 0 and c.save_manager.load_run(c.current_slot) != null:
+			c.show_notice("覆盖手动存档？", "将用白色房间的进度覆盖槽位 %d。取消可保留原存档。" % c.current_slot, c.save_white_room, "确认覆盖")
+		else: c.save_white_room()
+	, "SecondaryButton", Vector2(224, 40))
 	UIMotion.enter_page(self); UIMotion.stagger_children(cols, 0.06); UIMotion.stagger_children(bcols, 0.04)
 
 func _boss_entry(eid: int, pelem: String) -> PanelContainer:

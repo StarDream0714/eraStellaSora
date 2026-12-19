@@ -87,7 +87,7 @@ func _initialize() -> void:
 	for pair in [[22,0,47,75],[20,0,7,0],[24,0,46,0],[23,0,16,0],[26,0,4,0],[25,0,57,0],[1,50,47,50],[33,20,34,10]]:
 		ck(Eval.check_conflict(pair[0],pair[1],pair[2],pair[3]) != "", "conflict matrix %s" % str(pair))
 	for rc in [[20,15],[21,20],[22,25],[23,40],[24,15],[25,15],[26,15],[27,20]]:
-		ck(int(Eval.RESPONSE_COST[rc[0]]) == rc[1], "response cost %d" % rc[0])
+		ck(int(EraDataRegistry.shared().response_by_cond(rc[0]).energy_cost) == rc[1], "response cost %d" % rc[0])
 
 	var Eng = load("res://src/battle/battle_engine.gd")
 	# energy clamp + 8 response ids
@@ -174,6 +174,17 @@ func _initialize() -> void:
 	edg.state.dodge_ready = true; edg._default_action = 3; edg._enemy_rule_defs = []
 	edg._enemy_act()
 	ck(edg.state.dodge_ready, "dodge survives nonattack")
+	var react = Eng.new()
+	react.start_battle({"enemy_id": 1, "rules": [{"cond1": 23, "skill_id": 17}], "extra_skills": [17]})
+	react.state.player_energy = react.state.player_en_max
+	ck(react._try_response(3), "dodge response triggered")
+	react._enemy_rule_defs.clear(); react._default_action = 3; react._enemy_act()
+	react._finalize_battle_highlights()
+	ck(not str(react.state.stats.highlights).contains("挡下"), "nonattack gives no dodge credit")
+	react._default_action = 0; react._enemy_act(); react._finalize_battle_highlights()
+	ck(str(react.state.stats.highlights).contains("挡下") and react.state.stats.response_dodges.values() == [1], "only confirmed dodge credited")
+	react._apply_command(2); react._enemy_act()
+	ck(react.state.stats.get("response_dodges", {}).values() == [1], "command dodge not credited to response")
 	var ebd = Eng.new(); ebd.start_battle({"enemy_id": 1, "seed": 1, "rules": [{"cond1": 0, "skill_id": 0}]})
 	ebd.state.enemy_atk_buff_pct = 30; ebd.state.enemy_atk_buff_turns = 1; ebd._end_turn()
 	ck(ebd.state.enemy_atk_buff_pct == 0, "enemy buff expiry")
@@ -389,14 +400,36 @@ func _initialize() -> void:
 	ck(Eng.new().preview_command(1) == "", "preview_command empty when no battle")
 	pvc.state.player_element = "光"; pvc.state.player_energy = 170; pvc.state.player_en_max = 190
 	var pv_light = pvc.preview_command(3)
-	ck(pv_light.contains("+45 能量") and pv_light.contains("能量补满（绝招可用）") and pv_light.contains("属性协同（光）"), "preview_command light synergy and full energy hint")
+	ck(pv_light.contains("+20 能量") and pv_light.contains("溢出 25") and pv_light.contains("能量补满") and not pv_light.contains("绝招可用"), "actual gain and overflow")
+	pvc.state.player_energy = 160; pvc.state.player_en_max = 185; pvc.state.player_cd[3] = 2
+	ck(pvc.preview_command(1).contains("绝招仍冷却 2") and pvc.preview_command(1).contains("溢出 20"), "full energy cannot remove cooldown")
+	pvc.state.player_cd[3] = 0; pvc.rules.append(GambitRule.from_dict({"cond1":23,"skill_id":17}))
+	ck(pvc.preview_command(1).contains("响应可能先耗能"), "warn before response consumes energy")
+	pvc.state.player_energy = 0
+	ck(pvc.preview_command(2).contains("立即 +15 能量") and pvc.preview_command(2).contains("闪避成功 +50 能量"), "light dodge separates conditional reward")
+	pvc._apply_command(2)
+	ck(pvc.state.player_energy == 15 and pvc.state.dodge_energy_reward == 50, "light dodge actual immediate energy")
+	pvc._enemy_rule_defs.clear(); pvc._default_action = 3; pvc._enemy_act()
+	ck(pvc.state.player_energy == 15, "buff does not pay dodge reward")
+	pvc._default_action = 0; pvc._enemy_act()
+	ck(pvc.state.player_energy == 65, "only dodged attack pays reward")
+	pvo_eng.state.stagger_recover_pending = true
+	ck(not pvo_eng.preview_turn_order().staggered and not pvo_eng.preview_command(1).contains("失衡跳过"), "pending recovery restores normal order")
+	pvo_eng.state.player_spd = 12; pvo_eng.state.enemy_spd = 13; pvo_eng.state.player_element = "风"
+	ck(not pvo_eng.preview_turn_order().player_first and pvo_eng.preview_command(3).contains("速度 15 比 13，我方先手"), "wind changes first actor")
+	pvo_eng.state.enemy_spd = 7
+	ck(pvo_eng.preview_command(3).contains("我方先手（2 动）"), "wind crosses second action threshold")
 	var pvh = Eng.new()
 	pvh.start_battle({"enemy_id": 1, "seed": 7, "potentials": {23: 1, 24: 1}, "rules": [{"cond1": 0, "skill_id": 0}]})
 	pvh.state.player_element = "风"; pvh.state.player_hp = 100; pvh.state.player_max_hp = 400; pvh.state.player_energy = 0
-	ck(pvh.preview_command(1).contains("贝缇丽回 28 HP（→ 128/400）"), "preview_command heal reflects 23 halving")
+	ck(pvh.preview_command(1).contains("回复 28 HP（→ 128/400）"), "preview_command heal reflects 23 halving")
+	pvh.state.player_hp = 398; pvh.state.player_element = "水"
+	ck(pvh.preview_command(1).contains("回复 2 HP"), "water and passive heal capped together")
 	var pv18 = Eng.new()
 	pv18.start_battle({"enemy_id": 1, "seed": 7, "potentials": {18: 1}, "rules": [{"cond1": 0, "skill_id": 0}]})
-	ck(pv18.preview_command(1).contains("全技能CD-1"), "preview_command overload cd reduction")
+	ck(not pv18.preview_command(1).contains("CD-"), "no cooldown benefit when ready")
+	pv18.state.player_cd[1] = 3
+	ck(pv18.preview_command(1).contains("全技能CD-1") and pv18.state.player_cd[1] == 3, "preview_command overload cd reduction")
 
 	# ── Phase B：自动至结束在指令点 0→1 时自动暂停 ──
 	var ap_cfg = {"enemy_id": 1, "seed": 7, "potentials": {19: 1}, "rules": [{"cond1": 0, "skill_id": 0}], "player_spd": 99, "player_atk": 1, "player_hp": 400, "player_max_hp": 400, "player_def": 0}

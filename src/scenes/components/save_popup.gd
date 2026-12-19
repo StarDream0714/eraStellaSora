@@ -9,7 +9,8 @@ var pending_slot: int = -1
 var _slot_cache: Dictionary = {}
 
 func setup(ctrl: GameController) -> void:
-	c = ctrl; status_text = "请选择存档槽位（当前槽位：%d）" % c.current_slot
+	c = ctrl
+	status_text = "请选择手动存档槽位（当前为自动档）" if c.current_slot == 0 else "请选择存档槽位（当前槽位：%d）" % c.current_slot
 	status_color = UITheme.MUTED; pending_action = ""; pending_slot = -1; _slot_cache.clear(); _build()
 
 func _slot_info(slot: int) -> Dictionary:

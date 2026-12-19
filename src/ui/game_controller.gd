@@ -39,7 +39,7 @@ var pending_story: Array[String] = []
 var departing: bool = false
 var depart_coins: int = 0
 var depart_sealed: bool = false
-var current_slot: int = 1
+var current_slot: int = AUTO_SAVE_SLOT
 var _last_autosave_key: String = ""
 var shell: Node = null
 var current_battle_view: Node = null
@@ -167,7 +167,8 @@ func start_new_game(employee_id: int) -> void:
 	var fresh := not departing; var prev_pid := run.partner_id if run != null else ""
 	reset_pending_draft_state()
 	if pending_partner_id == "": pending_partner_id = "laru"
-	if fresh: meta = save_manager.create_new_game_profile(0)
+	if fresh: meta = MetaProfile.new()
+	current_slot = AUTO_SAVE_SLOT
 	tower = TowerEngine.new(data, RandomNumberGenerator.new())
 	tower.start_new_run(employee_id, randi(), pending_partner_id); tower.meta = meta
 	if meta != null: meta.last_partner_id = pending_partner_id
@@ -289,7 +290,7 @@ func return_from_side_view() -> void:
 	else: open_prep()
 
 func confirm_loot(id: int) -> bool:
-	if tower == null: return false
+	if tower == null or (not has_pending_draft() and tower.pending_rewards.is_empty()): return false
 	var kind := loot_kind()
 	if id >= 0:
 		match kind:
@@ -372,17 +373,18 @@ func auto_save_floor() -> bool:
 	if m == null: return false
 	var snap := _capture_save_run()
 	if snap == null: return false
-	var ok := save_manager.save_run(AUTO_SAVE_SLOT, snap) and save_manager.save_meta_slot(AUTO_SAVE_SLOT, m)
+	var ok := save_manager.save_slot(AUTO_SAVE_SLOT, snap, m)
 	if ok: _last_autosave_key = key
 	return ok
 
 func save_game(slot: int = 1) -> bool:
 	if run == null: return false
-	current_slot = slot
 	var snap := _capture_save_run()
 	if snap == null: return false
-	var ok := save_manager.save_run(slot, snap) and save_manager.save_meta_slot(slot, tower.meta)
-	if ok: UISfx.play("save")
+	var ok := save_manager.save_slot(slot, snap, tower.meta)
+	if ok:
+		current_slot = slot
+		UISfx.play("save")
 	return ok
 
 func delete_save(slot: int) -> bool:
@@ -393,7 +395,7 @@ func delete_save(slot: int) -> bool:
 func _restore_draft_context(ctx: Dictionary) -> void:
 	if not bool(ctx.get("draft_valid", false)): return
 	var opts: Variant = ctx.get("draft_options", [])
-	if not (opts is Array) or (opts as Array).is_empty(): return
+	if not (opts is Array): return
 	manual_draft_kind = str(ctx.get("manual_draft_kind", ""))
 	shop_return = bool(ctx.get("shop_return", false))
 	pending_draft_cache_valid = true
@@ -405,31 +407,44 @@ func _restore_draft_context(ctx: Dictionary) -> void:
 func load_game(slot: int = 1) -> bool:
 	var r := save_manager.load_run(slot); var m := save_manager.load_meta_slot(slot)
 	if m == null: m = save_manager.load_meta()
-	current_slot = 1 if slot == AUTO_SAVE_SLOT else slot
 	if r == null or m == null: return false
+	current_slot = slot
+	departing = false
 	run = r; meta = m; reset_pending_draft_state()
 	var rng := RandomNumberGenerator.new(); rng.seed = int(r.run_seed) + int(r.current_floor) * 97
 	tower = TowerEngine.new(data, rng); tower.run = r; tower.meta = m
 	tower.battle_engine = BattleEngine.new(); tower.battle_engine.load_data(); battle = tower.battle_engine
 	_last_autosave_key = "%d:%d" % [r.run_seed, r.current_floor]
+	var recovery := ""
 	var ctx: Dictionary = r.saved_context
 	tower.import_context(ctx)
 	_restore_draft_context(ctx)
 	if run.phase != "RUN_FAILED" and run.phase != "RUN_VICTORY":
 		if run.phase in ["IN_BATTLE", "BATTLE_DEFEAT"] or (run.phase == "LOOT_DRAFT" and tower.pending_rewards.is_empty() and tower.current_draft_kind == "" and manual_draft_kind == "" and not pending_draft_cache_valid):
+			var loot := run.phase == "LOOT_DRAFT"
+			if loot: tower.advance_floor()
+			else: tower.begin_floor()
+			_last_autosave_key = "%d:%d" % [r.run_seed, r.current_floor]
+			recovery = "无法还原的奖励已跳过。" if loot else "战斗从本层入口重新开始。"
+		elif (run.phase == "ROUTE_SELECT" and tower.route_options.is_empty()) or (run.phase == "BATTLE_PREP" and tower.current_enemy_id == 0):
 			tower.begin_floor()
-		elif run.phase in ["ROUTE_SELECT", "BATTLE_PREP", "CAMPFIRE"] and tower.route_options.is_empty() and tower.current_enemy_id == 0:
-			tower.begin_floor()
-		elif run.phase == "SHOP" and tower.shop_session == null:
-			tower.shop_session = tower.shop.begin_session(run)
+			recovery = "已按当前楼层重新生成入口。"
+		elif run.phase == "SHOP" and not ctx.has("shop_stock"):
+			recovery = "商店库存已重建，已购道具和余额保留。"
 		elif run.phase == "EVENT_ACTIVE" and tower.current_event_id < 0:
-			tower.current_event_id = tower.event_system.draw_event(run)
-		if run.phase == "LOOT_DRAFT" or manual_draft_kind != "":
+			tower.current_event_id = run.current_event_id
+			if tower.current_event_id < 0:
+				tower.current_event_id = tower.event_system.draw_event(run)
+				recovery = "无法确认原事件，已重新抽取。"
+		if run.phase == "RUN_VICTORY":
+			show_white_room()
+		elif run.phase == "LOOT_DRAFT" or manual_draft_kind != "":
 			show_loot(); sync_scene_bgm()
 		else:
 			continue_floor()
 	else:
 		show_white_room()
+	if recovery != "": show_notice("恢复旧存档", "旧档缺少现场信息，原档未改动。" + recovery)
 	return true
 
 func show_story(lines: Array[String], title: String = "", banner: String = "") -> Node:
@@ -636,7 +651,28 @@ func _timeline_title(path: String) -> String:
 
 func _after_run_end() -> void:
 	tower.enter_white_room(); run = tower.run; meta = tower.meta
-	save_manager.save_meta_slot(current_slot, meta); show_white_room()
+	var ok := save_manager.save_slot(AUTO_SAVE_SLOT, _capture_save_run(), meta)
+	show_white_room()
+	if not ok: show_notice("自动保存失败", "请检查存储空间和文件权限，修复后再点击保存。")
+
+func save_white_room() -> void:
+	if save_game(current_slot): show_title()
+	else: show_notice("保存失败", "未返回标题。请检查存储空间和文件权限后重试。")
+
+func show_notice(title: String, message: String, action: Callable = Callable(), label: String = "确认") -> void:
+	if is_instance_valid(active_modal): return
+	var frame := (load("res://src/scenes/components/modal_frame.tscn") as PackedScene).instantiate() as ModalFrame
+	page_root.add_child(frame)
+	active_modal = frame
+	frame.setup(self, title, Vector2(490, 200), false)
+	UI.lbl(frame.body, message, 16, UITheme.TEXT, true, true)
+	frame.closed.connect(func() -> void: active_modal = null)
+	if action.is_valid():
+		frame.add_footer_button("取消", frame.close).grab_focus()
+	frame.add_footer_button(label, func() -> void:
+		frame.close()
+		if action.is_valid(): action.call()
+	).theme_type_variation = "AccentButton"
 
 func white_toggle() -> void: tower.white_room.toggle_memory_seal(run); run = tower.run; show_white_room()
 func white_depart() -> void:

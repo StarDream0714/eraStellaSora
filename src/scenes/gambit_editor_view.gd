@@ -128,8 +128,15 @@ func _action_row(parent: Node, text: String, icon_name: String, cb: Callable, va
 	return row
 
 func _add_last_battle_stats(parent: Node) -> void:
-	var all_stats: Dictionary = c.tower.last_battle_stats.get("rule_stats", {})
-	var st: Dictionary = all_stats.get(str(selected), {})
+	var last := c.tower.last_battle_stats
+	if last.is_empty(): return
+	var keys: Array = last.get("rule_keys", [])
+	var current := c.run.gambit_rules.map(func(r: GambitRule) -> Array: return r.signature())
+	var key: Array = current[selected]
+	if keys.count(key) != 1 or current.count(key) != 1:
+		UI.lbl(parent, "配置已变更，暂无可比较记录", 12, UITheme.MUTED)
+		return
+	var st: Dictionary = last.get("rule_stats", {}).get(str(keys.find(key)), {})
 	var used := int(st.get("used", 0)); var cd_skip := int(st.get("cd_skip", 0)); var en_skip := int(st.get("en_skip", 0))
 	if used + cd_skip + en_skip <= 0: return
 	var parts: Array[String] = []

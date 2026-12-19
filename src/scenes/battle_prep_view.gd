@@ -35,7 +35,9 @@ func _build() -> void:
 		var col := td[2] as Color; var tp := UI.panel(trow, ""); tp.add_theme_stylebox_override("panel", UI.box(Color(col, 0.10), Color(col, 0.24), 999, 9, 3))
 		UI.lbl(tp, str(td[0]), 12, col, false)
 
-	lv.add_child(UIIcons.make_section_header("战术规则（8 条）", "sword-cross", UITheme.GOLD, 18))
+	var tactics := UI.hbox(lv, 10)
+	tactics.add_child(UIIcons.make_section_header("战术规则（8 条）", "sword-cross", UITheme.GOLD, 18))
+	UI.lbl(tactics, "开战前可在顶部「战术规则」设置响应和秘纹", 13, UITheme.MUTED, true, true)
 	var rv := UI.scroll_vbox(lv, 4)[1] as VBoxContainer
 	for i in range(c.run.gambit_rules.size()):
 		var rule: GambitRule = c.run.gambit_rules[i]; var resp := GambitEvaluator.is_response(rule.cond1)

@@ -109,6 +109,7 @@ func _show_slots(parent: VBoxContainer) -> void:
 	var ab := UI.btn(box, "自动存档：%dF ｜ HP %d/%d ｜ %d 币" % [ar.current_floor, ar.hp, ar.max_hp, ar.coins] if ar != null else "自动存档：暂无（每层开始时自动保存）", func() -> void:
 		if c != null: c.load_game(0)
 	, "PrimaryButton" if ar != null else "SecondaryButton", Vector2(340, 40), false, ar == null)
+	if ar != null and ar.phase in ["RUN_FAILED", "RUN_VICTORY"]: ab.text = "自动存档：白色房间 ｜ %dF" % ar.current_floor
 	ab.name = "AutoSaveSlotBtn"; ab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for i in range(1, 4):
 		var si := i; var lr := c.save_manager.load_run(si); var lm := c.save_manager.load_meta_slot(si)

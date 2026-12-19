@@ -9,6 +9,12 @@ var arg2: int = 0
 var skill_id: int = 0
 var chip_id: int = 0
 
+func signature() -> Array:
+	return [enabled, cond1, arg1, cond2, arg2, skill_id, chip_id]
+
+func is_empty_slot() -> bool:
+	return signature() == [false, 0, 0, 0, 0, 0, 0]
+
 static func from_dict(d: Dictionary) -> GambitRule:
 	var r := GambitRule.new()
 	r.enabled = bool(d.get("enabled", true))

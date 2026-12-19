@@ -6,6 +6,9 @@ func ck(ok: bool, msg: String) -> void:
 	n += 1
 	if not ok: fail.append(msg); print("FAIL ", msg)
 
+class BrokenMetaSave extends SaveManager:
+	func save_meta_slot(_slot: int, _meta: MetaProfile) -> bool: return false
+
 func _initialize() -> void:
 	var reg := EraDataRegistry.new()
 	var rng := RandomNumberGenerator.new(); rng.seed = 7
@@ -32,6 +35,13 @@ func _initialize() -> void:
 	ck(sr != null and sr.coins==321 and sr.mem_sealed, "load run")
 	ck(sm.save_meta(meta), "save meta")
 	var smeta := sm.load_meta(); ck(smeta != null and smeta.get_enemy_seen_count(2)==2, "load meta")
+	var pair := MetaProfile.new()
+	ck(sm.save_slot(3, run, pair), "seed pair")
+	pair.attempt_count += 1; sr.coins += 50
+	ck(not BrokenMetaSave.new(tmp).save_slot(3, sr, pair), "metadata failure reported")
+	var reopened := SaveManager.new(tmp)
+	ck(reopened.load_run(3).coins == 321 and reopened.load_meta_slot(3).attempt_count == pair.attempt_count - 1, "reopen retains previous pair")
+	ck(reopened.save_slot(3, sr, pair) and sm.load_run(3).coins == 371 and sm.load_meta_slot(3).attempt_count == pair.attempt_count, "retry commits both")
 	# preset degrade
 	var prun := RunState.create(1,1); prun.unlocked_extra_skills=[13]; prun.chips={"1":1}
 	meta.tactic_presets=[{"name":"p","rules":[{"enabled":true,"cond1":0,"skill_id":14,"chip_id":1},{"enabled":true,"cond1":0,"skill_id":1,"chip_id":1}]}]

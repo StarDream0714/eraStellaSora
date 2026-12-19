@@ -12,8 +12,24 @@ func save_run(slot: int, run: RunState) -> bool:
 	var d := run.to_dict(); d["save_version"] = SAVE_VERSION
 	return _write("run_%d.json" % slot, d)
 
+# The previous pair stays authoritative until both v1 files have been written.
+func save_slot(slot: int, run: RunState, meta: MetaProfile) -> bool:
+	var journal := "pending_%d.json" % slot
+	var path := base_dir.path_join(journal)
+	if not FileAccess.file_exists(path):
+		var old := {"run": _read("run_%d.json" % slot), "meta": _read("meta_slot_%d.json" % slot)}
+		if not _write(journal, old): return false
+	if not save_run(slot, run) or not save_meta_slot(slot, meta): return false
+	return DirAccess.remove_absolute(path) == OK
+
+func _slot_data(slot: int, key: String, file: String) -> Dictionary:
+	var journal := "pending_%d.json" % slot
+	if FileAccess.file_exists(base_dir.path_join(journal)):
+		return _read(journal).get(key, {})
+	return _read(file % slot)
+
 func load_run(slot: int) -> RunState:
-	var d := _read("run_%d.json" % slot)
+	var d := _slot_data(slot, "run", "run_%d.json")
 	return RunState.from_dict(d) if int(d.get("save_version", -1)) == SAVE_VERSION else null
 
 func save_meta(meta: MetaProfile) -> bool:
@@ -40,21 +56,22 @@ func save_meta_slot(slot: int, meta: MetaProfile) -> bool:
 	return _write("meta_slot_%d.json" % slot, {"save_version": SAVE_VERSION, "profile": meta.to_dict()})
 
 func load_meta_slot(slot: int) -> MetaProfile:
-	var d := _read("meta_slot_%d.json" % slot)
+	var d := _slot_data(slot, "meta", "meta_slot_%d.json")
 	if int(d.get("save_version", -1)) != SAVE_VERSION: return null
 	var p = d.get("profile", null)
 	return MetaProfile.from_dict(p) if p is Dictionary else null
 
 func delete_slot(slot: int) -> bool:
 	var existed := false
-	for fname in ["run_%d.json" % slot, "meta_slot_%d.json" % slot]:
+	for fname in ["run_%d.json" % slot, "meta_slot_%d.json" % slot, "pending_%d.json" % slot]:
 		var path := base_dir.path_join(fname)
 		if not FileAccess.file_exists(path): continue
 		existed = true
 		if DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) != OK:
 			var dir := DirAccess.open(base_dir)
 			if dir != null: dir.remove(fname)
-	return existed and not FileAccess.file_exists(base_dir.path_join("run_%d.json" % slot)) and not FileAccess.file_exists(base_dir.path_join("meta_slot_%d.json" % slot))
+		if FileAccess.file_exists(path): return false
+	return existed
 
 func apply_preset(idx: int, run: RunState, meta: MetaProfile) -> Array[String]:
 	var warnings: Array[String] = []
@@ -77,10 +94,17 @@ func apply_preset(idx: int, run: RunState, meta: MetaProfile) -> Array[String]:
 	return warnings
 
 func _write(fname: String, data: Dictionary) -> bool:
-	var f := FileAccess.open(base_dir.path_join(fname), FileAccess.WRITE)
+	var path := base_dir.path_join(fname)
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null: return false
-	f.store_string(JSON.stringify(data, "\t"))
-	return true
+	var ok := f.store_string(JSON.stringify(data, "\t"))
+	f.flush()
+	ok = ok and f.get_error() == OK
+	f.close()
+	if ok and DirAccess.rename_absolute(tmp, path) == OK: return true
+	DirAccess.remove_absolute(tmp)
+	return false
 
 func _read(fname: String) -> Dictionary:
 	var path := base_dir.path_join(fname)

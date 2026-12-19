@@ -24,7 +24,6 @@ var modifier_hook: Callable = Callable()
 var modifiers: BattleModifiers = BattleModifiers.new()
 var _enemy_rule_defs: Array = []
 var _default_action: int = 0
-var _guard_def: Dictionary = {}
 var _primary_seq_player: int = 0
 var _primary_seq_enemy: int = 0
 var _weakness_matched: bool:
@@ -54,7 +53,6 @@ func start_battle(config: Dictionary) -> Array[BattleEvent]:
 	state.stats["rule_stats"] = {}; state.stats["resp_counts"] = {}
 	state.stats["stagger_count"] = 0; state.stats["highlights"] = []
 	state.partner_id = partner_id
-	_guard_def = reg.command_by_id(1)
 	var pname := str(config.get("player_name", ""))
 	if pname == "": pname = reg.partner_name(partner_id)
 	state.player_name = pname if pname != "" else "菈露"
@@ -93,6 +91,7 @@ func start_battle(config: Dictionary) -> Array[BattleEvent]:
 			if g.enabled: en_cnt += 1
 		modifiers.disabled_count = clampi(8 - en_cnt, 0, 8)
 	if rules.is_empty(): rules.append(GambitRule.from_dict({"cond1": 0, "skill_id": 0}))
+	state.stats["rule_keys"] = rules.map(func(r: GambitRule) -> Array: return r.signature())
 	rng.seed = int(config.get("seed", 12345))
 	var er: Variant = enemy.get("rules", [])
 	_enemy_rule_defs = er if (er is Array and not (er as Array).is_empty()) else _FIXED_ENEMY_RULES.get(eid, [{"slot": 0, "cond_type": 2, "cond_arg": 0, "cd": 3, "action_id": 0}])
@@ -204,9 +203,11 @@ func _check_low_hp_triggers() -> void:
 
 func _apply_command(cmd: int) -> void:
 	if cmd < 1 or cmd > 3: return
-	if state.command_points <= 0:
+	var def := command_def(cmd)
+	var cost := int(def.point_cost)
+	if state.command_points < cost:
 		_emit("COMMAND_BLOCKED", {"cmd": cmd}, "指令点不足"); return
-	state.command_points -= 1
+	state.command_points -= cost
 	var had_cd := false
 	if modifiers.has(18):
 		for k in state.player_cd:
@@ -220,10 +221,9 @@ func _apply_command(cmd: int) -> void:
 		if state.player_hp > hp0: _emit("COMMAND_EFFECT", {"heal": state.player_hp - hp0}, "【魔王指令】触发潜能回复 %d HP" % (state.player_hp - hp0))
 	match cmd:
 		1:
-			var gdef := command_def(1)
-			var g_en := int(gdef.get("energy_gain", 0))
-			var g_sh := int(gdef.get("shield_pct", 0))
-			var g_red := clampi(int(gdef.get("damage_reduction_pct", 0)), 0, 100)
+			var g_en := int(def.energy_gain)
+			var g_sh := int(def.shield_pct)
+			var g_red := clampi(int(def.damage_reduction_pct), 0, 100)
 			var en0 := state.player_energy
 			state.player_energy = mini(state.player_en_max, state.player_energy + g_en)
 			var sh0 := state.player_shield
@@ -233,12 +233,13 @@ func _apply_command(cmd: int) -> void:
 			_emit("COMMAND_USED", {"cmd": "defend", "energy": en_g, "energy_def": g_en, "shield": sh_g, "shield_pct": g_sh, "damage_reduction": g_red},
 				"【魔王指令】防御指令：+%d 能量，获得 %d 护盾（%d％），本回合受击减伤 %d％" % [en_g, sh_g, g_sh, g_red])
 		2:
-			state.dodge_ready = true; state.dodge_energy_reward = 50; state.dodge_source = "command"
-			_emit("COMMAND_USED", {"cmd": "dodge"}, "【魔王指令】闪避指令：准备完全闪避下一次敌方攻击（成功时 +50 能量）")
+			state.dodge_ready = true; state.dodge_energy_reward = int(def.energy_on_dodge_success); state.dodge_source = "command"
+			_emit("COMMAND_USED", {"cmd": "dodge"}, "【魔王指令】闪避指令：准备完全闪避下一次敌方攻击（成功时 +%d 能量）" % state.dodge_energy_reward)
 		3:
-			state.player_energy = mini(state.player_en_max, state.player_energy + 30)
-			state.attack_cmd_ready = true; state.attack_cmd_turns = 1; state.attack_cmd_this_turn = true
-			_emit("COMMAND_USED", {"cmd": "attack", "energy": 30}, "【魔王指令】攻击指令：+30 能量，下次完整攻击伤害 +60％")
+			var before := state.player_energy
+			state.player_energy = mini(state.player_en_max, before + int(def.energy_gain))
+			state.attack_cmd_ready = true; state.attack_cmd_turns = int(def.duration_turns); state.attack_cmd_this_turn = true
+			_emit("COMMAND_USED", {"cmd": "attack", "energy": state.player_energy - before}, "【魔王指令】攻击指令：+%d 能量，下次完整攻击伤害 +%d％" % [state.player_energy - before, int(def.damage_bonus_pct)])
 	_apply_command_element_synergy()
 
 func _apply_command_element_synergy() -> void:
@@ -262,10 +263,10 @@ func _apply_command_element_synergy() -> void:
 			state.player_shield += sh; state.next_attack_extra_toughness += 15
 			_emit("ELEMENT_SYNERGY", {"element": "地", "shield": sh, "extra_toughness": 15}, "【魔王指令协同 · 地】获得 %d 护盾，下一次攻击额外削韧 15" % sh)
 		"风":
-			_reduce_max_cd(state.player_cd.keys())
+			var reduced := _reduce_max_cd(state.player_cd.keys())
 			state.next_attack_bonus_dmg_pct += 15
 			state.player_spd_buff_val = maxi(state.player_spd_buff_val, 3); state.player_spd_buff_turns = maxi(state.player_spd_buff_turns, 2)
-			_emit("ELEMENT_SYNERGY", {"element": "风", "bonus_dmg": 15, "spd": 3}, "【魔王指令协同 · 风】最长冷却技能 CD -1，下一次攻击终伤 +15％，2 回合速度 +3")
+			_emit("ELEMENT_SYNERGY", {"element": "风", "bonus_dmg": 15, "spd": 3, "reduced": reduced}, "【魔王指令协同 · 风】" + ("最长冷却技能 CD -1，" if reduced else "") + "下一次攻击终伤 +15％，2 回合速度 +3")
 
 func _calc_burn_dmg() -> int:
 	var atk := float(modifiers.player_atk(state.player_atk, state))
@@ -398,11 +399,30 @@ static func compute_turn_order(p_spd: int, e_spd: int) -> Dictionary:
 	for is_fast in seq: order.append("player" if is_fast == player_first else "enemy")
 	return {"player_spd": p_spd, "enemy_spd": e_spd, "player_first": player_first, "fast_actions": fast_actions, "order": order}
 
+# 仅在独立状态上执行下令与回合初效果，不选招、不推进战斗、不触发外部监听。
+func _preview(cmd: int) -> BattleEngine:
+	var sim := BattleEngine.new()
+	sim.state = BattleState.new()
+	for pair in [[state, sim.state], [modifiers, sim.modifiers]]:
+		for prop in pair[0].get_property_list():
+			if not (prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) or prop.name in ["battle_log", "stats"]: continue
+			var value: Variant = pair[0].get(prop.name)
+			pair[1].set(prop.name, value.duplicate(true) if value is Array or value is Dictionary else value)
+	if cmd > 0:
+		sim.state.command_points = maxi(sim.state.command_points, int(command_def(cmd).point_cost))
+		sim._apply_command(cmd)
+	return sim
+
+func _project_order() -> Dictionary:
+	apply_turn_start_modifiers()
+	var d := compute_turn_order(maxi(1, modifiers.player_spd(state.player_spd, state)), maxi(1, state.enemy_spd))
+	d["turn"] = state.turn; d["staggered"] = state.staggered and not state.stagger_recover_pending
+	return d
+
 func preview_turn_order() -> Dictionary:
 	if state == null: return {}
-	var d := compute_turn_order(maxi(1, modifiers.player_spd(state.player_spd, state)), maxi(1, state.enemy_spd))
-	d["turn"] = state.turn; d["staggered"] = state.staggered
-	if state.staggered:
+	var d := _preview(0)._project_order()
+	if d.staggered:
 		d["label"] = "第 %d 回合 · 敌失衡跳过" % state.turn
 		return d
 	var marks := "①②③"; var numbered := int(d["fast_actions"]) > 1
@@ -417,37 +437,41 @@ func preview_turn_order() -> Dictionary:
 	return d
 
 func preview_command(cmd_id: int) -> String:
-	if state == null: return ""
+	if state == null or cmd_id not in [1, 2, 3]: return ""
 	var d := command_def(cmd_id)
-	if d.is_empty(): return ""
-	var elem := ElementSystem.normalize(state.player_element)
-	var light := 15 if elem == "光" else 0
-	var en_gain := 0
+	var sim := _preview(cmd_id)
+	var after := sim.state
 	var parts: PackedStringArray = []
+	var synergy: Dictionary = {}
+	for ev in sim.events:
+		if ev.type == "ELEMENT_SYNERGY": synergy = ev.data
+		if ev.data.has("cd_reduced"): parts.append("全技能CD-%d" % int(ev.data.cd_reduced))
+	var elem := ElementSystem.spec(state.player_element)
+	var gain := after.player_energy - state.player_energy
+	var overflow := int(d.energy_gain) + int(synergy.get("energy", 0)) - gain
+	if gain > 0: parts.append("立即 +%d 能量" % gain)
+	if overflow > 0: parts.append("溢出 %d" % overflow)
+	if after.player_shield > state.player_shield: parts.append("护盾 +%d" % (after.player_shield - state.player_shield))
+	var heal := after.player_hp - state.player_hp
+	if heal > 0: parts.append("回复 %d HP（→ %d/%d）" % [heal, after.player_hp, after.player_max_hp])
 	match cmd_id:
-		1:
-			en_gain = int(d.get("energy_gain", 0)) + light
-			var sh := state.player_max_hp * int(d.get("shield_pct", 0)) / 100 + (state.player_max_hp * 6 / 100 if elem == "地" else 0)
-			parts.append("+%d 能量" % en_gain); parts.append("护盾 +%d" % sh)
-			parts.append("本回合减伤 %d％" % clampi(int(d.get("damage_reduction_pct", 0)), 0, 100))
-		2:
-			en_gain = light
-			parts.append("完全闪避下次敌方攻击"); parts.append("闪避成功 +%d 能量" % (int(d.get("energy_on_dodge_success", 50)) + light))
-		3:
-			en_gain = int(d.get("energy_gain", 0)) + light
-			parts.append("+%d 能量" % en_gain); parts.append("下次完整攻击终伤 +%d％" % int(d.get("damage_bonus_pct", 0)))
-		_:
-			return ""
-	if state.player_energy < state.player_en_max and state.player_energy + en_gain >= state.player_en_max: parts.append("能量补满（绝招可用）")
-	if modifiers.has(24):
-		var heal := state.player_max_hp * 14 / 100
-		if modifiers.has(23): heal /= 2
-		var hp_after := mini(state.player_max_hp, state.player_hp + heal)
-		parts.append("贝缇丽回 %d HP（→ %d/%d）" % [hp_after - state.player_hp, hp_after, state.player_max_hp])
-	if modifiers.has(18): parts.append("全技能CD-%d" % modifiers.lv(18))
-	parts.append("我方先手" if bool(preview_turn_order().get("player_first", false)) else "敌方先手")
-	var es := ElementSystem.spec(state.player_element)
-	parts.append("属性协同（%s）：%s" % [str(es.get("name", "")), str(es.get("cmd_short", ""))])
+		1: parts.append("本回合减伤 %d％" % after.guard_reduction_pct)
+		2: parts.append("完全闪避下次敌方攻击，闪避成功 +%d 能量" % after.dodge_energy_reward)
+		3: parts.append("下次完整攻击终伤 +%d％" % int(d.damage_bonus_pct))
+	if after.player_energy == after.player_en_max:
+		parts.append("能量补满" if gain > 0 else "能量已满")
+		var cd := int(after.player_cd.get(3, 0))
+		if cd > 0: parts.append("绝招仍冷却 %d 回合" % cd)
+		elif rules.any(func(r: GambitRule) -> bool: return r.enabled and GambitEvaluator.is_response(r.cond1)):
+			parts.append("响应可能先耗能")
+	var order := sim._project_order()
+	var first := "我方先手" if order.player_first else "敌方先手"
+	if order.staggered: first = "敌失衡跳过"
+	elif order.fast_actions > 1: first += "（%d 动）" % order.fast_actions
+	parts.append("速度 %d 比 %d，%s" % [order.player_spd, order.enemy_spd, first])
+	var bonus := str(elem.cmd_short)
+	if elem.name == "风" and not synergy.get("reduced", false): bonus = "加速·增伤"
+	parts.append("属性协同（%s）：%s" % [elem.name, bonus])
 	return "；".join(parts)
 
 func _bump_rule_stat(idx: int, field: String) -> void:
@@ -463,7 +487,13 @@ func _finalize_battle_highlights() -> void:
 	var best_name := ""; var best := 0
 	for k in rc:
 		if int(rc[k]) > best: best = int(rc[k]); best_name = str(k)
-	if best > 0: out.append("响应【%s】发动 %d 次" % [best_name, best])
+	if best > 0:
+		var line := "响应【%s】发动 %d 次" % [best_name, best]
+		var dodges: Dictionary = state.stats.get("response_dodges", {})
+		if not dodges.is_empty() and best_name == str(_skill_spec(17).name):
+			var action: String = dodges.keys()[0]
+			line += "，挡下【%s】%d 次" % [action, dodges[action]]
+		out.append(line)
 	var stg := int(state.stats.get("stagger_count", 0))
 	if stg > 0 and out.size() < 2: out.append("成功击破敌方韧性 %d 次" % stg)
 	var mh := int(state.stats.get("max_hit", 0))
@@ -648,7 +678,7 @@ func _execute_player_skill(sid: int, spec: Dictionary, rule: GambitRule, primary
 		var pdata := _player_skill_data(sid, hits, primary_action)
 		pdata["name"] = str(spec.get("name", "技能")); pdata["damage"] = total
 		if used_atk_cmd:
-			pdata["attack_cmd_used"] = true; pdata["command_feedback"] = "（攻击指令生效 +60％）"
+			pdata["attack_cmd_used"] = true; pdata["command_feedback"] = "（攻击指令生效 +%d％）" % int(command_def(3).damage_bonus_pct)
 			_emit("PLAYER_SKILL", pdata, "%s发动【%s】，造成 %d 伤害（攻击指令生效 +60％）" % [state.player_name, spec.get("name", ""), total])
 		else:
 			_emit("PLAYER_SKILL", pdata, "%s发动【%s】，造成 %d 伤害" % [state.player_name, spec.get("name", ""), total])
@@ -739,7 +769,9 @@ func _apply_player_utility(sid: int, _spec: Dictionary = {}) -> void:
 			_grant_player_shield(state.player_max_hp * 15 / 100, {"chip": state.current_chip, "rule_index": state.current_rule_index})
 			state.player_reflect_pct = 40; state.player_reflect_turns = 1
 		16: state.force_crit_next = true; state.next_attack_pen = 60
-		17: state.dodge_ready = true; state.dodge_source = "skill"; state.dodge_energy_reward = 20
+		17:
+			state.dodge_source = "response_17" if _responding and not state.dodge_ready else "skill"
+			state.dodge_ready = true; state.dodge_energy_reward = 20
 		18:
 			if _dispel_enemy(): _gain_player_energy(25)
 		20: _heal_player(state.player_max_hp * 22 / 100, {"chip": state.current_chip, "responding": 1 if _responding else 0})
@@ -764,7 +796,7 @@ func _damage_player(mult: int, pen: int) -> int:
 		var cd := state.player_critdmg + state.next_attack_critdmg_bonus + (state.flash_stacks * 15 if laru_flash else 0) + (modifiers.lv(17) * 20 if seize else 0) + (35 if state.current_chip == 9 else 0)
 		raw = raw * cd / 100
 		if laru_flash: state.flash_stacks = mini(5, state.flash_stacks + 1); modifiers.flash_stacks = state.flash_stacks
-	if state.attack_cmd_ready: raw = raw * 160 / 100
+	if state.attack_cmd_ready: raw = raw * (100 + int(command_def(3).damage_bonus_pct)) / 100
 	if state.staggered: raw = raw * 150 / 100
 	if state.current_chip == 5: raw = raw * 125 / 100
 	if state.next_attack_bonus_dmg_pct > 0: raw = raw * (100 + state.next_attack_bonus_dmg_pct) / 100
@@ -814,6 +846,9 @@ func _enemy_act() -> void:
 	var phits := int(p.get("hits", 0))
 	if phits > 0 and state.dodge_ready:
 		state.dodge_ready = false; state.last_dodged = true
+		if state.dodge_source == "response_17":
+			var dodges: Dictionary = state.stats.get_or_add("response_dodges", {})
+			dodges[nm] = int(dodges.get(nm, 0)) + 1
 		var from_cmd := state.dodge_source == "command"; state.dodge_source = ""
 		var dg := state.dodge_energy_reward; _gain_player_energy(dg)
 		_emit("ENEMY_DODGED", {"action_id": aid, "hits": phits, "energy": dg, "from_command": from_cmd},
@@ -952,7 +987,7 @@ func _try_response(resp_id: int) -> bool:
 		if r.cond2 > 0 and not GambitEvaluator.evaluate(r.cond2, r.arg2, state): continue
 		var sid := r.skill_id
 		if sid < 0 or not skills.has(sid): continue
-		var cost := modifiers.response_cost(int(GambitEvaluator.RESPONSE_COST.get(cid, 999)), state)
+		var cost := modifiers.response_cost(int(EraDataRegistry.shared().response_by_cond(cid).energy_cost), state)
 		if sid == 3:
 			if state.player_energy < state.player_en_max:
 				state.stats["resp_noen"] = int(state.stats["resp_noen"]) + 1; _bump_rule_stat(idx, "en_skip"); continue
@@ -1015,7 +1050,7 @@ func _gain_player_energy(n: int) -> void:
 		state.stats["en_ovf"] = int(state.stats["en_ovf"]) + waste
 
 func command_def(cmd_id: int) -> Dictionary:
-	return _guard_def if cmd_id == 1 else EraDataRegistry.shared().command_by_id(cmd_id)
+	return EraDataRegistry.shared().command_by_id(cmd_id)
 
 func _skill_spec(sid: int) -> Dictionary:
 	return skills[sid] if skills.has(sid) else {"id": sid, "name": "技能%d" % sid, "hits": 0, "hit_multipliers": [], "is_attack": false, "cd": 0, "energy_gain": 0}

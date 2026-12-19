@@ -672,8 +672,8 @@ func _initialize()->void:
 	ck(_same_int_array(c.current_draft_options(), pa_chip_opts), "phase A: loaded chip candidates identical")
 	ck(_draft_view(c) != null, "phase A: loaded loot draft page shown")
 	# 商店购买礼物 + 1 精魄后存读档
-	c.run.current_floor = 2; c.run.act = 1; c.run.phase = "SHOP"; c.run.coins = 5000
-	c.run.employee_ult_id = 0; c.run.potentials.erase("25"); c.run.potentials.erase(25)
+	c.run.current_floor = 4; c.run.act = 1; c.run.phase = "SHOP"; c.run.coins = 5000
+	c.run.employee_ult_id = 2; c.run.potentials.erase("25"); c.run.potentials.erase(25)
 	c.run.shop_reset_used = 0; c.run.spirit_buy_counts.clear(); c.run.favor = 0; c.run.bond_lv = 0
 	c.tower.pending_rewards.clear(); c.tower.current_draft_kind = ""
 	c.reset_pending_draft_state()
@@ -690,6 +690,31 @@ func _initialize()->void:
 	ck(c.tower.shop_session != null and int(c.tower.shop_session.item_stock[4]) == 0 and int(c.tower.shop_session.spirit_stock[0]) == 1, "phase A: loaded shop keeps sold-out stock")
 	ck(c.shell != null and c.shell.find_child("ShopView", true, false) != null, "phase A: loaded shop page shown")
 	ck(not bool(c.tower.shop_session.buy_item(4).get("ok", false)) and c.run.coins == pa_coins, "phase A: loaded sold-out gift cannot be bought again")
+	var second := c.buy_spirit(0)
+	ck(second.ok and second.price > pa_sp.price and c.buy_shop_item(2).ok, "4F buy second spirit and chip draft")
+	_check_draft_resume(c, "shop")
+	var paid := c.run.coins
+	ck(c.shop_return and c.tower.shop.discount_pct == 75 and c.tower.shop_session.spirit_stock[0] == 0 and c.run.spirit_buy_counts["0"] == 2, "shop keeps discount and sold out spirits")
+	ck(c.confirm_loot(c.pending_draft_selected) and c.run.phase == "SHOP" and c.run.coins == paid and c.run.current_floor == 4, "shop reward returns without extra charge")
+	ck(not c.confirm_loot(-1) and c.run.current_floor == 4, "ignore stale second confirmation")
+	c.leave_shop()
+	c.campfire_action(2)
+	var before_refresh := c.run.coins
+	ck(c.refresh_pending_draft().ok and c.run.coins < before_refresh, "5F camp refresh paid once")
+	_check_draft_resume(c, "camp")
+	c.confirm_loot(-1)
+	ck(c.run.current_floor == 6 and c.run.phase == "BATTLE_PREP" and not c.has_pending_draft(), "camp skip reaches boss once")
+	c.run.current_floor = 7; c.run.phase = "EVENT_ACTIVE"; c.tower.current_event_id = 1
+	ck(c.save_game(1) and c.load_game(1) and c.tower.current_event_id == 1, "resume exact event")
+	c.event_action(2)
+	_check_draft_resume(c, "event")
+	c.confirm_loot(-1)
+	ck(c.run.current_floor == 8, "event skip advances once")
+	c.run.current_floor = 9; c.run.phase = "EMPLOYEE_ACTIVE"; c.run.selected_employee_id = 4; c.run.employee_step = 2
+	c.employee_action(2)
+	_check_draft_resume(c, "employee")
+	c.confirm_loot(-1)
+	ck(c.run.current_floor == 10, "employee draft skip advances once")
 	# 白色房间保存使用当前槽位，不覆盖槽 1
 	c.run.current_floor = 4; c.run.phase = "ROUTE_SELECT"; c.run.coins = 111
 	c.tower.meta.rift_visited = true
@@ -707,6 +732,26 @@ func _initialize()->void:
 	var pa_s1 := c.save_manager.load_run(1); var pa_s2 := c.save_manager.load_run(2)
 	ck(pa_s1 != null and pa_s1.current_floor == 4 and pa_s1.coins == 111, "phase A: white room save does not overwrite slot 1")
 	ck(pa_s2 != null and pa_s2.current_floor == 7 and pa_s2.coins == 222 and c.current_slot == 2, "phase A: white room save writes current slot 2")
+	c.show_white_room()
+	c.run.coins = 333
+	for b in c.page_root.find_children("*", "Button", true, false):
+		if str(b.text) == "保存(槽2)并返回标题": b.pressed.emit()
+	ck(is_instance_valid(c.active_modal), "occupied manual slot prompts before overwriting")
+	if is_instance_valid(c.active_modal): c.active_modal.footer.get_child(0).pressed.emit()
+	ck(c.save_manager.load_run(2).coins == 222, "cancel keeps manual slot")
+	c.run.current_floor = 6; c.run.phase = "BATTLE_PREP"
+	ck(c.save_game(3) and c.save_game(0) and c.load_game(0) and c.current_slot == 0, "auto resume retains auto ownership")
+	var attempts := c.meta.attempt_count
+	c.run.phase = "RUN_FAILED"; c._after_run_end()
+	ck(c.load_game(0) and c.load_game(0) and c.meta.attempt_count == attempts + 1, "reopen room does not count twice")
+	ck(c.save_manager.load_meta_slot(3).attempt_count == attempts and c.save_manager.load_run(3).current_floor == 6 and c.save_manager.load_run(1).coins == 111, "manual checkpoints untouched")
+	c.save_manager.base_dir = pa_dir.path_join("missing/dir")
+	c.save_white_room()
+	ck(is_instance_valid(c.active_modal) and c.page_root.find_child("WhiteRoomColumns", true, false) != null, "failed save stays in room")
+	c.close_modal()
+	c.save_manager.base_dir = pa_dir
+	c.save_white_room()
+	ck(c.page_root.find_child("MenuButtons", true, false) != null, "retry returns to title")
 	c.save_manager = old_sm
 	_delete_dir(pa_dir)
 
@@ -768,8 +813,9 @@ func _initialize()->void:
 	c.save_manager = SaveManager.new(pb_save_dir)
 	c.battle_skip_animation = true
 	c.run.hp = c.run.max_hp; c.run.potentials = {}; c.run.bond_lv = 0; c.run.employee_ult_id = 0
-	c.run.current_floor = 2; c.run.act = 1; c.run.phase = "BATTLE_PREP"
-	c.tower.current_enemy_id = 1; c.tower.pre_battle_hp = c.run.hp
+	c.run.current_floor = 6; c.run.act = 1; c.run.phase = "BATTLE_PREP"
+	c.tower.begin_floor()
+	var boss_id := c.tower.current_enemy_id
 	c.start_battle()
 	c.battle.state.player_hp = 1; c.battle.state.player_shield = 0
 	c.battle.state.enemy_spd = 999; c.battle.state.enemy_atk = 99999; c.battle.state.player_spd = 1
@@ -778,10 +824,14 @@ func _initialize()->void:
 	ck(c.save_game(1), "phase B: defeat save ok")
 	var pb_snap := c.save_manager.load_run(1)
 	ck(pb_snap != null and pb_snap.phase == "BATTLE_PREP" and pb_snap.hp == c.tower.pre_battle_hp and bool(pb_snap.saved_context.get("from_battle", false)), "phase B: defeat save stores pre-battle snapshot")
+	ck(c.load_game(1) and c.run.had_defeat_or_retry and c.tower.current_enemy_id == boss_id and c.run.hp == pb_snap.hp, "defeat returns to same 6F boss and preserves retry flag")
 	pb_snap.saved_context = {}; pb_snap.phase = "BATTLE_DEFEAT"; pb_snap.current_floor = 3
 	ck(c.save_manager.save_run(2, pb_snap) and c.save_manager.save_meta_slot(2, c.tower.meta), "phase B: legacy defeat save written")
 	ck(c.load_game(2), "phase B: legacy defeat save loads")
 	ck(c.run.phase == "ROUTE_SELECT" and c.shell != null and c.shell.find_child("RouteView", true, false) != null, "phase B: legacy defeat save safely degrades to floor start")
+	await process_frame
+	ck(is_instance_valid(c.active_modal) and _has_label_text(c.active_modal, "旧档缺少现场信息"), "legacy fallback explains recovery")
+	c.close_modal()
 	c.save_manager = pb_old_sm
 	_delete_dir(pb_save_dir)
 
@@ -834,6 +884,21 @@ func _initialize()->void:
 	ck(p2_r1.enabled and p2_r1.cond1 == 23 and p2_r1.arg1 == 0 and p2_r1.cond2 == 0 and p2_r1.arg2 == 0 and p2_r1.skill_id == 18 and p2_r1.chip_id == 0, "phase B2: first disabled rule becomes response rule")
 	ck(c.run.equipped_extra_skills.has(18), "phase B2: skill equipped into empty slot")
 	ck(_has_label_text(p2_sc, "创建响应规则"), "phase B2: success notice shown")
+	p2_r1.enabled = false; p2_r1.chip_id = 1; p2_r1.cond2 = 47; p2_r1.arg2 = 30
+	var saved_rule := p2_r1.signature()
+	c.run.equipped_extra_skills = [0,0,0,0]
+	c.run.gambit_rules[6].enabled = false
+	ck(p2_sc.equip_and_set_response(18) and c.run.gambit_rules[6].skill_id == 18 and p2_r1.signature() == saved_rule, "prefer later empty rule over configured one")
+	c.run.equipped_extra_skills = [13,14,15,16]
+	ck(not p2_sc.equip_and_set_response(18) and p2_r1.signature() == saved_rule, "full skill slots reject without mutation")
+	c.run.equipped_extra_skills = [0,0,0,0]
+	p2_sc.equip_and_set_response(18)
+	ck(is_instance_valid(c.active_modal) and _has_label_text(c.active_modal, "基础消耗 40 能量"), "replacement shows response cost")
+	c.close_modal()
+	ck(p2_r1.signature() == saved_rule and not c.run.equipped_extra_skills.has(18), "cancel keeps skill, conditions and chip")
+	p2_sc.equip_and_set_response(18)
+	if is_instance_valid(c.active_modal): c.active_modal.footer.get_child(1).pressed.emit()
+	ck(p2_r1.enabled and p2_r1.chip_id == 0 and p2_r1.cond2 == 0 and c.run.equipped_extra_skills.has(18), "confirm commits both changes")
 	p2_sc.queue_free()
 	await process_frame
 	# 1F 战斗引导条可关闭且后续战斗不再出现
@@ -894,6 +959,16 @@ func _has_kind(routes: Array, kind: String) -> bool:
 		if str(r.get("kind", "")) == kind:
 			return true
 	return false
+
+func _check_draft_resume(c: GameController, origin: String) -> void:
+	var items := c.current_draft_options()
+	var kind := c.loot_kind()
+	var coins := c.run.coins
+	var selected := items.back() as int if not items.is_empty() else -1
+	c.note_pending_draft_selection(selected)
+	c.show_gambit_editor(); c.return_from_side_view()
+	ck(_draft_view(c) != null and c.current_draft_options() == items and c.pending_draft_selected == selected, origin + " side view keeps selection")
+	ck(c.save_game(1) and c.load_game(1) and c.has_pending_draft() and c.loot_kind() == kind and c.current_draft_options() == items and c.pending_draft_selected == selected and c.run.coins == coins, origin + " save preserves draft and cost")
 
 func _draft_view(c: GameController) -> Node:
 	if c == null or c.shell == null or not is_instance_valid(c.shell):

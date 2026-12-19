@@ -226,12 +226,24 @@ func _initialize()->void:
 	if rm_c2 != null: rm_c2.pressed.emit()
 	ck(c.run.gambit_rules[0].cond2 == 0 and ed.find_child("AddCond2Btn", true, false) != null, "RemoveCond2Btn clears second condition")
 	# Batch B2: last battle rule stats pill renders only non-zero counters.
-	c.tower.last_battle_stats = {"rule_stats": {"0": {"used": 3, "cd_skip": 0, "en_skip": 2}}}
+	c.run._init_rules()
+	c.run.current_floor = 13
+	c.run.gambit_rules[5].enabled = true; c.run.gambit_rules[5].cond1 = 23; c.run.gambit_rules[5].skill_id = 17
+	var keys := c.run.gambit_rules.map(func(g: GambitRule) -> Array: return g.signature())
+	c.tower.last_battle_stats = {"rule_keys": keys, "rule_stats": {"0": {"used": 3, "cd_skip": 0, "en_skip": 2}, "5": {"used": 4}}}
 	ed.select_rule(0)
 	var rs_node: Node = ed.find_child("RuleLastBattleStats", true, false)
 	ck(rs_node != null and _has_label_text(rs_node, "上场统计：发动 3 次 · 缺能跳过 2 次"), "rule last battle stats pill shows non-zero entries")
 	ck(rs_node != null and not _has_label_text(rs_node, "冷却跳过"), "rule last battle stats omits zero entries")
-	c.tower.last_battle_stats = {"rule_stats": {"0": {"used": 0, "cd_skip": 0, "en_skip": 0}}}
+	ed.move_rule(5, 4)
+	ck(_has_label_text(ed, "上场统计：发动 4 次"), "13F move 6 to 5 follows unique rule")
+	c.run.gambit_rules[4].skill_id = 18; ed.select_rule(4)
+	ck(_has_label_text(ed, "暂无可比较记录") and ed.find_child("RuleLastBattleStats", true, false) == null, "skill edit hides stale counts")
+	c.run.gambit_rules[4].skill_id = 17
+	c.run.gambit_rules[5].enabled = true; c.run.gambit_rules[5].cond1 = 23; c.run.gambit_rules[5].skill_id = 17
+	ed.select_rule(4)
+	ck(_has_label_text(ed, "暂无可比较记录"), "duplicate signature cannot inherit counts")
+	c.tower.last_battle_stats = {"rule_keys": keys, "rule_stats": {"0": {"used": 0, "cd_skip": 0, "en_skip": 0}}}
 	ed.select_rule(0)
 	ck(ed.find_child("RuleLastBattleStats", true, false) == null, "rule last battle stats hidden when all zero")
 	_delete(tmp)

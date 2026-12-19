@@ -177,16 +177,26 @@ func _build_onboarding_bar(root: VBoxContainer) -> void:
 	root.add_child(onboarding_bar)
 	_refresh_onboarding(c.battle.state if c.battle != null else null)
 
+var _skip_hint_turn := 0
+
 func _refresh_onboarding(s: BattleState) -> void:
 	if onboarding_bar == null or c == null or c.run == null: return
 	var show_it := not c.onboarding_dismissed and c.run.act == 1 and c.run.current_floor <= 5
 	onboarding_bar.visible = show_it
 	if not show_it: return
-	var turn := s.turn if s != null else 1
-	if c.run.current_floor == 1:
-		onboarding_text.text = "引导：搭档按战术规则 1→4 顺序自动出手；绝招能量不足时会自动顺延执行下一条可用技能。" if turn <= 1 else "引导：下方魔王指令全战有限，悬停指令点卡片可预览本回合直变；防御可同时提供回能、护盾与减伤。"
-	else:
-		onboarding_text.text = "引导：可在顶部【战术规则】装配秘纹或添加【⚡ 响应条件】，在敌方关键行动前插队反制。"
+	onboarding_text.text = "引导：本战结束或重试时，可在「战术规则」修改响应和秘纹。"
+	if c.run.current_floor != 1 or s == null: return
+	onboarding_text.text = "引导：搭档从上到下检查已启用的行动规则，执行第一条满足条件且能释放的技能。"
+	if s.turn <= 1: return
+	onboarding_text.text = "引导：指令点全战共用。悬停指令点卡片，可查看下令后的能量、护盾和行动顺序。"
+	if _skip_hint_turn != 0 and _skip_hint_turn != s.turn: return
+	for idx in s.stats.get("rule_stats", {}):
+		var st: Dictionary = s.stats.rule_stats[idx]
+		if int(st.en_skip) + int(st.cd_skip) == 0: continue
+		if GambitEvaluator.is_response(c.battle.rules[int(idx)].cond1): continue
+		_skip_hint_turn = s.turn
+		onboarding_text.text = "引导：第 %d 条行动规则曾因%s被跳过，搭档会继续检查后面的规则。" % [int(idx) + 1, "能量不足" if int(st.en_skip) > 0 else "技能冷却"]
+		break
 
 func _dismiss_onboarding() -> void:
 	c.dismiss_onboarding()
@@ -247,6 +257,7 @@ func _cmd_points_tip(s: BattleState) -> String:
 	var labels := ["防御", "闪避", "攻击"]
 	for i in 3:
 		var pv := c.battle.preview_command(i + 1)
+		if pv.length() > 80: pv = pv.replace("；速度 ", "\n　　　速度 ")
 		if pv != "": lines.append("%s｜%s" % [labels[i], pv])
 	return "\n".join(lines)
 
@@ -404,7 +415,7 @@ func _refresh_player_status(s: BattleState) -> void:
 	_add_pill(player_status_row, "速 %d" % eff_spd, "flash", UITheme.GOLD_SOFT, UITheme.GOLD, 0.28, "速度 %d（基础 %d）\n速度较快者先手（同速我方先手）；按速比每回合最多行动 3 次（较慢者穿插于前两次之间）。" % [eff_spd, c.run.spd])
 	if s.guard_active: any = true; _add_pill(player_status_row, "防御指令 -%d％" % s.guard_reduction_pct, "shield", UITheme.AZURE_SOFT, UITheme.CYAN, 0.30, "【增益】魔王防御指令生效中：本回合受到的伤害降低 %d％（减伤乘区，最低仍保留 1 点）。" % s.guard_reduction_pct)
 	if s.dodge_ready: any = true; _add_pill(player_status_row, "闪避指令" if s.dodge_source == "command" else "闪避", "flash", UITheme.GREEN_SOFT, UITheme.GREEN, 0.30, "【增益】完全闪避敌方下一次完整攻击；成功闪避回复 %d 点能量。" % s.dodge_energy_reward)
-	if s.attack_cmd_ready: any = true; _add_pill(player_status_row, "攻击指令", "sword-cross", UITheme.GOLD_SOFT, UITheme.GOLD, 0.30, "【增益】下一次我方攻击技能最终伤害 +60％（消耗后解除）。")
+	if s.attack_cmd_ready: any = true; _add_pill(player_status_row, "攻击指令", "sword-cross", UITheme.GOLD_SOFT, UITheme.GOLD, 0.30, "【增益】下一次我方攻击技能最终伤害 +%d％（消耗后解除）。" % int(c.battle.command_def(3).damage_bonus_pct))
 	if s.field_turns > 0:
 		any = true; var fm: Array = FIELD_META.get(pid, ["领域 %d回合", "【增益】领域展开中（剩余 %d 回合）。"]) as Array
 		_add_pill(player_status_row, str(fm[0]) % s.field_turns, "lightning-bolt", UITheme.AZURE_SOFT, UITheme.CYAN, 0.30, str(fm[1]) % s.field_turns)
@@ -658,8 +669,8 @@ func _defeat_tip_texts(st: Dictionary, s: BattleState, ev: Dictionary) -> Array[
 			if et == "TURN_START": break
 			if et == "ENEMY_ACTION": eacts += 1
 		if eacts >= 2: tips.append(left + "在敌方连续行动的回合开始时用防御，覆盖整回合的多次攻击。")
-		elif default_lethal and act != "": tips.append(left + "【%s】是敌方无冷却的默认行动：查看其伤害，并在该回合使用防御或闪避。" % act)
-		elif act != "": tips.append(left + "查看战前简报里【%s】的触发条件，把闪避留给它即将出手的回合。" % act)
+		elif default_lethal and act != "": tips.append(left + "【%s】是敌方默认行动。重试时在第 %d 回合开始前用闪避，避开整次攻击。" % [act, int(ev.lethal.turn)])
+		elif act != "": tips.append(left + "重试时留意【%s】出现的回合，提前下达闪避指令。" % act)
 		else: tips.append(left + "把闪避留给敌方的关键攻击，能躲开一次完整行动。")
 	if int(st.get("resp_noen", 0)) > 0: tips.append("有 %d 次响应因能量不足未放出。收窄触发时机，或换成消耗较低的响应条件。" % int(st["resp_noen"]))
 	if int(st.get("resp_cd", 0)) > 0: tips.append("有 %d 次响应被技能冷却挡住。把常触发的响应换到低冷却技能，或让两条规则分工。" % int(st["resp_cd"]))
@@ -668,16 +679,16 @@ func _defeat_tip_texts(st: Dictionary, s: BattleState, ev: Dictionary) -> Array[
 		var ult_first := false
 		if c != null and c.run != null:
 			for g in c.run.gambit_rules:
-				if g.enabled and g.cond1 < 20:
+				if g.enabled and not GambitEvaluator.is_response(g.cond1):
 					ult_first = g.skill_id == 3; break
 		if ult_first:
 			tips.append("本场溢出 %d 点能量，但绝招已在最高优先位；检查绝招冷却周期或能量是否在出手后才补满。" % int(st["en_ovf"]))
 		else:
 			tips.append("本场溢出 %d 点能量。检查绝招规则的优先级与触发条件，让满能量时能及时释放。" % int(st["en_ovf"]))
 	if tips.is_empty():
-		if default_lethal and act != "": tips.append("【%s】是敌方无冷却的默认行动：查看其伤害，并在该回合开始时使用防御或闪避。" % act)
-		else: tips.append("先看清【%s】的触发条件，再把防御或闪避安排在它即将出手的回合开始时。" % act if act != "" else "重试前核对战前简报里的敌方行动条件，把最稳定的输出规则往上排。")
-	return tips.slice(0, 2)
+		if default_lethal and act != "": tips.append("【%s】是敌方默认行动。重试时把闪避留给这次攻击。" % act)
+		else: tips.append("重试时把防御或闪避留给【%s】出现的回合。" % act if act != "" else "重试前把最稳定的输出规则往上排，减少空档。")
+	return tips.slice(0, 1)
 
 func _build_victory_summary(v: VBoxContainer) -> void:
 	var sm := c.tower.last_victory_summary; var ename := str(sm.get("enemy_name", ""))

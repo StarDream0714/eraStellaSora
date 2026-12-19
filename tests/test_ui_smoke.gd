@@ -116,7 +116,7 @@ func _initialize()->void:
 	ck(manual_1f != null and manual_1f.current_floor == 1, "manual slot 1 is not overwritten by autosave")
 	ck(c.load_game(0), "load autosave slot 0")
 	ck(c.run.current_floor == 2 and c.tower.route_options.size() == 3, "autosave load restores 2F with three routes")
-	ck(c.current_slot == 1, "autosave load switches active slot to 1")
+	ck(c.current_slot == 0, "autosave load never selects a manual slot")
 	# title page autosave banner
 	c.show_title()
 	await process_frame

@@ -56,9 +56,9 @@ func _build() -> void:
 	var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sc)
 	var grid: GridContainer = null; var shown := 0
-	var has_disabled_rule := false
-	for gr in c.run.gambit_rules:
-		if not gr.enabled: has_disabled_rule = true; break
+	var has_disabled_rule := c.run.gambit_rules.any(func(r: GambitRule) -> bool: return not r.enabled)
+	if eq_cnt == 4: UI.lbl(ph, "技能栏已满，请先卸下技能", 13, UITheme.MUTED)
+	elif not has_disabled_rule: UI.lbl(ph, "8 条规则均已启用，需先停用一条才能快捷设置响应", 13, UITheme.MUTED)
 	for raw in c.data.skills_for_partner(pid):
 		var sk := raw as Dictionary; var id := int(sk.id)
 		if id < 13 or c.data.skill_by_id(id).is_empty(): continue
@@ -73,7 +73,7 @@ func _build() -> void:
 		var un := _unlocked(id); var eq := c.run.equipped_extra_skills.has(id)
 		inf.add_child(UIIcons.make_pill("已装配" if eq else ("已习得" if un else "未习得"), "check-circle" if eq else ("lock-open" if un else "lock"), UITheme.GREEN_SOFT if eq else (UITheme.AZURE_SOFT if un else UITheme.SUB), UITheme.GREEN if eq else (UITheme.CYAN if un else UITheme.MUTED)))
 		UI.lbl(cv, str(sk.desc).replace("%", "％"), 13, UITheme.TEXT, true, true)
-		if un and not eq and has_disabled_rule:
+		if un and not eq and has_disabled_rule and eq_cnt < 4:
 			var br := UI.hbox(cv, 6)
 			UI.btn(br, "装配", func() -> void: equip(id), "AccentButton", Vector2(0, 36), true)
 			var rb := UI.btn(br, "装配并设响应", func() -> void: equip_and_set_response(id), "SecondaryButton", Vector2(0, 36), true)
@@ -94,14 +94,28 @@ func equip_and_set_response(id: int) -> bool:
 	if slot < 0: error_text = "四个栏位已满"; _build(); return false
 	var ri := -1
 	for i in range(c.run.gambit_rules.size()):
-		if not c.run.gambit_rules[i].enabled: ri = i; break
+		var candidate := c.run.gambit_rules[i]
+		if candidate.is_empty_slot(): ri = i; break
+		if not candidate.enabled and ri < 0: ri = i
 	if ri < 0: error_text = "没有可用的停用规则槽，请先在战术规则中停用一条规则"; _build(); return false
+	var r := c.run.gambit_rules[ri]
+	if not r.is_empty_slot():
+		var old := GambitFormatter.rule_line(c.data, c.run, ri, r)
+		if r.chip_id > 0: old += "（将卸下秘纹「%s」）" % c.data.chip_by_id(r.chip_id).get("name", str(r.chip_id))
+		var resp := c.data.response_by_cond(RESPONSE_COND_ID)
+		var msg := "%s\n替换为「%s → %s」，基础消耗 %d 能量。" % [old, resp.name, GambitFormatter.skill_name(c.data, id, _pid()), resp.energy_cost]
+		c.show_notice("覆盖停用规则 %d？" % (ri + 1), msg, _commit_response.bind(id, slot, ri), "装配并覆盖")
+		return false
+	_commit_response(id, slot, ri)
+	return true
+
+func _commit_response(id: int, slot: int, ri: int) -> void:
 	c.run.equipped_extra_skills[slot] = id
-	var r: GambitRule = c.run.gambit_rules[ri]
+	var r := c.run.gambit_rules[ri]
 	r.enabled = true; r.cond1 = RESPONSE_COND_ID; r.arg1 = 0; r.cond2 = 0; r.arg2 = 0; r.skill_id = id; r.chip_id = 0
 	var pid := _pid(); var nm := str(c.data.skill_for_partner(pid, id).get("name", GambitFormatter.skill_name(c.data, id, pid)))
 	error_text = ""; success_text = "已装配【%s】并在规则 %d 创建响应规则！" % [nm, ri + 1]
-	_build(); return true
+	_build()
 
 func equip(id: int) -> bool:
 	success_text = ""
