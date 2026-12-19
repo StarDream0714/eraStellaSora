@@ -243,6 +243,18 @@ func _test_dynamic() -> void:
 	_finish()
 
 
+## 全屏背景回归：Godot 4.8 下 Root 必须锚定 (0,0) 且铺满整个视口，不得偏移为负坐标或缩成 1/4。
+func _check_backdrop_rect(backdrop) -> void:
+	var bg_root := backdrop.get_node_or_null("Root") as Control
+	ck(bg_root != null, "StellaVnBackdrop/Root exists")
+	if bg_root == null:
+		return
+	var r := bg_root.get_global_rect()
+	var vp_size := root.get_visible_rect().size
+	ck(absf(r.position.x) <= 1.0 and absf(r.position.y) <= 1.0, "backdrop Root global position %s ~= (0, 0)" % str(r.position))
+	ck(absf(r.size.x - vp_size.x) <= 1.0 and absf(r.size.y - vp_size.y) <= 1.0, "backdrop Root size %s covers viewport %s" % [str(r.size), str(vp_size)])
+
+
 func _make_timeline(text: String) -> DialogicTimeline:
 	var tl := DialogicTimeline.new()
 	tl.from_text(text)
@@ -396,6 +408,7 @@ func _test_consecutive_playback() -> void:
 	ck(backdrop != null, "consecutive playback: StellaVnBackdrop instance exists")
 	ck(d.Backgrounds.argument == "bg_tower_ruin", "consecutive playback: background argument = bg_tower_ruin")
 	if backdrop != null:
+		_check_backdrop_rect(backdrop)
 		var current_photo := str(backdrop.get("current_photo"))
 		ck(current_photo.find("bg_tower_ruin.png") >= 0, "consecutive playback: current_photo = bg_tower_ruin.png")
 		var photo_rect := backdrop.get("_photo_front") as TextureRect

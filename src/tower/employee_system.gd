@@ -31,16 +31,22 @@ func enter(run: RunState, meta: MetaProfile) -> int:
 	return run.employee_step
 
 func apply(run: RunState, opt: int, _tower: TowerEngine) -> Dictionary:
-	var res := {"ok": true, "error": ""}
+	var res := {"ok": true, "error": "", "coins_gained": 0, "heal_amount": 0, "temp_dmg_reduce_pct": 0, "chip_id": 0}
+	var coins0 := run.coins; var hp0 := run.hp
 	match run.selected_employee_id:
 		1:
 			if opt == 1: run.hp = mini(run.max_hp, run.hp + run.max_hp * 25 / 100)
-			elif opt == 2: run.temp_dmg_reduce_pct = 25; run.coins += 150
+			elif opt == 2: run.temp_dmg_reduce_pct = 25; res["temp_dmg_reduce_pct"] = 25; run.coins += 150
 		2:
-			if opt == 1: _grant_chip(run)
+			if opt == 1:
+				var cid1 := _grant_chip(run)
+				if cid1 > 0: res["chip_id"] = cid1
 			elif opt == 2: run.coins += 260
 		3:
-			if opt == 1: run.hp = maxi(1, run.hp - run.hp * 15 / 100); _grant_chip(run); run.coins += 260
+			if opt == 1:
+				run.hp = maxi(1, run.hp - run.hp * 15 / 100); run.coins += 260
+				var cid3 := _grant_chip(run)
+				if cid3 > 0: res["chip_id"] = cid3
 			elif opt == 2: run.coins += 150
 		4:
 			if opt == 1: res["mirror"] = true
@@ -50,8 +56,12 @@ func apply(run: RunState, opt: int, _tower: TowerEngine) -> Dictionary:
 		res["ult_unlocked"] = run.employee_ult_id
 		if run.employee_ult_id == 2:
 			run.coins += 260; res["ult_bonus_coins"] = 260
-			var cid := _grant_chip(run)
-			if cid > 0: res["ult_bonus_chip_id"] = cid
+			var cid2 := _grant_chip(run)
+			if cid2 > 0:
+				res["ult_bonus_chip_id"] = cid2
+				if int(res["chip_id"]) == 0: res["chip_id"] = cid2
+	res["coins_gained"] = run.coins - coins0
+	res["heal_amount"] = maxi(0, run.hp - hp0)
 	return res
 
 func _grant_chip(run: RunState) -> int:

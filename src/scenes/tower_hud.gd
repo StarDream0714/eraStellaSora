@@ -4,6 +4,8 @@ const StatBarScene := preload("res://src/scenes/components/stat_bar.tscn")
 
 var c: GameController
 var hp_bar: Control
+var turn_order_pill: PanelContainer
+var turn_order_lbl: Label
 var gambit_btn: Button
 var skill_btn: Button
 var bgm_btn: Button
@@ -56,6 +58,16 @@ func _build() -> void:
 	_add_stat("favor", "heart", Color("#E24C7A"), Color("#B52B5A"))
 	stats_text_fallback = UI.lbl(row2, "", 0, UITheme.TEXT, false); stats_text_fallback.name = "Stats"; stats_text_fallback.visible = false
 	hp_bar = StatBarScene.instantiate(); hp_bar.custom_minimum_size = Vector2(180, 24); hp_bar.size_flags_horizontal = Control.SIZE_SHRINK_END; row2.add_child(hp_bar)
+	turn_order_pill = UI.panel(row2, "", false, false); turn_order_pill.name = "TurnOrderPill"
+	turn_order_pill.size_flags_horizontal = Control.SIZE_SHRINK_END; turn_order_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	turn_order_pill.add_theme_stylebox_override("panel", UI.box(UITheme.AZURE_SOFT, Color(0.18, 0.48, 0.94, 0.28), 999, 10, 3))
+	var toh := UI.hbox(turn_order_pill, 5)
+	var order_icon := "swap-horizontal" if UIIcons._GLYPHS.has("swap-horizontal") else "swap-vertical"
+	toh.add_child(UIIcons.make_icon(order_icon, 15, UITheme.CYAN))
+	turn_order_lbl = UI.lbl(toh, "", 13, UITheme.CYAN, false); turn_order_lbl.name = "TurnOrderLabel"
+	turn_order_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	turn_order_lbl.clip_text = true; turn_order_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	turn_order_pill.visible = false
 	_sync_bgm()
 
 func _add_stat(key: String, icon: String, ic: Color, tc: Color = UITheme.TEXT) -> void:
@@ -76,7 +88,16 @@ func refresh() -> void:
 	_next_lbl.text = "下一固定层：%s" % c.next_fixed()
 	if gambit_btn: gambit_btn.disabled = r.phase == "IN_BATTLE"
 	if skill_btn: skill_btn.disabled = r.phase == "IN_BATTLE"
-	if hp_bar: hp_bar.setup("HP", r.hp, r.max_hp, "HpBar", true)
+	var in_battle := r.phase == "IN_BATTLE" and c.battle != null and c.battle.state != null
+	if hp_bar: hp_bar.setup("HP", r.hp, r.max_hp, "HpBar", true); hp_bar.visible = not in_battle
+	if turn_order_pill:
+		turn_order_pill.visible = in_battle
+		if in_battle:
+			var o := c.battle.preview_turn_order()
+			var txt := str(o.get("label", ""))
+			turn_order_lbl.text = txt
+			turn_order_lbl.custom_minimum_size.x = minf(340.0, turn_order_lbl.get_theme_font("font").get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+			turn_order_pill.tooltip_text = "第 %d 回合行动顺序：我方速度 %d，敌方速度 %d → %s\n速度快者每回合最多行动 %d 次（同速我方先手）；每领先 1 倍速比多行动 1 次，最多 3 次。%s" % [int(o.get("turn", 1)), int(o.get("player_spd", 0)), int(o.get("enemy_spd", 0)), "我方先手" if bool(o.get("player_first", false)) else "敌方先手", int(o.get("fast_actions", 1)), "敌方失衡，本回合跳过行动。" if bool(o.get("staggered", false)) else ""]
 	_sync_bgm()
 	var elem := c.data.partner_element(c.current_partner_id())
 	if elem != _elem_cached:

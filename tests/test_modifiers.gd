@@ -314,6 +314,38 @@ func _initialize() -> void:
 	ck(be.modifiers.low_hp_triggered and be.state.command_points == 1 and be.state.player_shield == 60, "retry gen19 triggers again on bond_guard drop")
 	be.state.player_energy = 50
 	ck(be._try_response(0) and be.state.bonus_coins == 35, "retry emp24/emp25 response fires again cleanly")
+	# ---- v0.9.9 Phase A: 【空与花之诗】chip 3 force cast boundaries
+	var c3a = load("res://src/battle/battle_engine.gd").new()
+	c3a.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":1,"chip_id":3}]})
+	c3a.state.player_cd[1] = 1; c3a.state.player_hp = 100; c3a.state.player_max_hp = 300
+	c3a.state.enemy_hp = 99999; c3a.state.enemy_max_hp = 99999
+	c3a.events.clear(); c3a._player_act()
+	var c3a_sid := -1
+	for ev in c3a.events:
+		if str(ev.type) == "PLAYER_SKILL": c3a_sid = int(ev.data.get("skill_id", -1))
+	ck(c3a.state.player_hp == 90 and c3a_sid == 1 and int(c3a.state.player_cd.get(1, 0)) == 3, "chip3 active cd1 pays hp and casts target skill")
+	var c3u = load("res://src/battle/battle_engine.gd").new()
+	c3u.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":3,"chip_id":3}]})
+	c3u.state.player_cd[3] = 1; c3u.state.player_hp = 100; c3u.state.player_energy = 0
+	ck(c3u._pick_rule() == null and c3u.state.player_hp == 100 and int(c3u.state.player_cd[3]) == 1, "chip3 ult cd1 low energy no hp cost")
+	var c3h = load("res://src/battle/battle_engine.gd").new()
+	c3h.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":0,"skill_id":1,"chip_id":3}]})
+	c3h.state.player_cd[1] = 1; c3h.state.player_hp = 1
+	ck(c3h._pick_rule() == null and c3h.state.player_hp == 1 and int(c3h.state.player_cd[1]) == 1, "chip3 1 hp no force cast")
+	var c3r = load("res://src/battle/battle_engine.gd").new()
+	c3r.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":20,"skill_id":1,"chip_id":3}]})
+	c3r.state.player_cd[1] = 1; c3r.state.player_hp = 100; c3r.state.player_energy = 0
+	var c3r_ok: bool = c3r._try_response(0)
+	ck(not c3r_ok and c3r.state.player_hp == 100 and int(c3r.state.player_cd[1]) == 1, "chip3 response cd1 low energy no hp cost")
+	var c3r2 = load("res://src/battle/battle_engine.gd").new()
+	c3r2.start_battle({"enemy_id":1,"seed":1,"rules":[{"cond1":20,"skill_id":1,"chip_id":3}]})
+	c3r2.state.player_cd[1] = 1; c3r2.state.player_hp = 100; c3r2.state.player_max_hp = 300
+	c3r2.state.player_energy = 100; c3r2.state.enemy_hp = 99999; c3r2.state.enemy_max_hp = 99999
+	c3r2.events.clear(); var c3r2_ok: bool = c3r2._try_response(0)
+	var c3r2_sid := -1
+	for ev in c3r2.events:
+		if str(ev.type) == "PLAYER_SKILL": c3r2_sid = int(ev.data.get("skill_id", -1))
+	ck(c3r2_ok and c3r2.state.player_hp == 90 and c3r2_sid == 1 and int(c3r2.state.player_cd.get(1, 0)) >= 1, "chip3 response cd1 enough energy pays hp and casts")
 	print("CHECKS ", n, " FAILURES ", fail.size())
 	if fail.is_empty():
 		print("MODIFIERS_TESTS_PASS"); quit(0)

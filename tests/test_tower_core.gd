@@ -138,6 +138,32 @@ func _initialize() -> void:
 	var route := TowerEngine.new(reg,rng); route.start_new_run(1,3); route.begin_floor(); ck(route.route_options.size()==3, "route 3 options")
 	ck(route.meta.get_enemy_seen_count(route.current_enemy_id)>=0, "meta bridge")
 	var clean := SaveManager.new(tmp); ck(clean.load_run(99)==null, "missing slot null")
+	# v0.9.9 Phase A: mirror safe fail keeps had_defeat_or_retry + current act pool
+	var mreg := EraDataRegistry.new()
+	var mrng := RandomNumberGenerator.new(); mrng.seed = 11
+	var mtw := TowerEngine.new(mreg, mrng)
+	mtw.start_new_run(4, 11, "laru")
+	mtw.meta = MetaProfile.new()
+	mtw.meta.record_enemy_met(23)
+	mtw.run.act = 2; mtw.run.phase = "EMPLOYEE_ACTIVE"; mtw.run.had_defeat_or_retry = true
+	var mres := mtw.choose_employee_option(1)
+	ck(bool(mres.get("ok", false)) and bool(mres.get("mirror", false)) and mtw.current_enemy_id == 23 and mtw.run.phase == "BATTLE_PREP", "mirror picks met enemy in current act pool")
+	ck(mtw.run.had_defeat_or_retry, "mirror prep keeps prior defeat flag")
+	var mfall := TowerEngine.new(mreg, mrng); mfall.start_new_run(4, 11, "laru"); mfall.meta = MetaProfile.new()
+	mfall.run.act = 3; mfall.run.phase = "EMPLOYEE_ACTIVE"; mfall.choose_employee_option(1)
+	ck(mfall.current_enemy_id == 41, "mirror falls back to first enemy of current act pool")
+	mtw.run.hp = 50; mtw.pre_battle_hp = 50; mtw.start_battle()
+	mtw.battle_engine.state.phase = "DEFEAT"; mtw._finish_battle()
+	ck(mtw.run.phase == "ROUTE_SELECT" and mtw.run.hp == 50 and not mtw.run.is_mirror_battle and mtw.run.had_defeat_or_retry, "mirror safe fail preserves prior had_defeat_or_retry")
+	# v0.9.9 Phase A: ShopSession stock serialization roundtrip
+	var ss_run := RunState.create(1, 1); ss_run.coins = 5000
+	var ss_shop := ShopSystem.new(mreg); var ss_a := ss_shop.begin_session(ss_run)
+	ss_a.buy_item(1); ss_a.buy_spirit(0)
+	var ss_rt = JSON.parse_string(JSON.stringify(ss_a.to_dict()))
+	var ss_b := ss_shop.begin_session(ss_run); ss_b.apply_dict(ss_rt)
+	ck(int(ss_b.item_stock[1]) == 0 and int(ss_b.spirit_stock[0]) == 1, "shop session stock roundtrip")
+	var ss_c := ss_shop.begin_session(ss_run); ss_c.apply_dict({"item_stock": {"2": 0}})
+	ck(int(ss_c.item_stock[2]) == 0 and int(ss_c.item_stock[1]) == 1 and int(ss_c.spirit_stock[1]) == 2, "shop session apply keeps missing defaults")
 	ck(route.run.equipped_extra_skills.size()==4, "equip 4 slots")
 	_delete_dir(tmp)
 	print("CHECKS ", n, " FAILURES ", fail.size())

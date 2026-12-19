@@ -148,9 +148,10 @@
         },
         {
           "id": 2,
-          "text": "领取护身处方（下场战斗受伤-25％）",
+          "text": "领取护身处方（下场战斗受伤-25％ + 150辉光币）",
           "effect": {
-            "next_battle_damage_reduction_pct": 25
+            "next_battle_damage_reduction_pct": 25,
+            "coin": 150
           }
         }
       ],

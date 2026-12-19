@@ -75,6 +75,20 @@ class ShopSession extends RefCounted:
 			5: s.run.critdmg += 15
 		return {"ok": true, "error": "", "id": id, "price": cost}
 
+	func to_dict() -> Dictionary:
+		var items := {}; var spirits := {}
+		for k in item_stock: items[str(k)] = int(item_stock[k])
+		for k in spirit_stock: spirits[str(k)] = int(spirit_stock[k])
+		return {"item_stock": items, "spirit_stock": spirits}
+
+	func apply_dict(d: Dictionary) -> void:
+		var items: Variant = d.get("item_stock", {})
+		if items is Dictionary:
+			for k in items: item_stock[int(k)] = int(items[k])
+		var spirits: Variant = d.get("spirit_stock", {})
+		if spirits is Dictionary:
+			for k in spirits: spirit_stock[int(k)] = int(spirits[k])
+
 	func reset_stock() -> Dictionary:
 		var s := shop
 		var cfg: Dictionary = s.data.economy().shop.refresh

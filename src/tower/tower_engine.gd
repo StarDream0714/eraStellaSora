@@ -135,7 +135,7 @@ func _finish_battle() -> void:
 	last_battle_payload = st.battle_end_payload.duplicate(true)
 	if st.phase == "DEFEAT":
 		if run.is_mirror_battle:
-			run.hp = pre_battle_hp; run.is_mirror_battle = false; run.had_defeat_or_retry = false
+			run.hp = pre_battle_hp; run.is_mirror_battle = false
 			run.phase = "ROUTE_SELECT"; battle_result = "MIRROR_SAFE"
 		else:
 			run.phase = "BATTLE_DEFEAT"; run.had_defeat_or_retry = true; battle_result = "DEFEAT"
@@ -218,10 +218,49 @@ func choose_employee_option(opt: int) -> Dictionary:
 	if not bool(res.get("ok", false)): return res
 	pending_rewards.clear()
 	if bool(res.get("mirror", false)):
-		run.is_mirror_battle = true; current_enemy_id = 1; _enter_prep(); return res
+		run.is_mirror_battle = true
+		var pool: Array = NORMAL_POOLS.get(run.act, NORMAL_POOLS[1])
+		var picked := int(pool[0])
+		if meta != null:
+			for eid in pool:
+				if meta.enemy_met_ids.has(int(eid)):
+					picked = int(eid); break
+		current_enemy_id = picked; _enter_prep(); return res
 	var dk := str(res.get("draft", ""))
 	if dk != "": current_draft_kind = dk; run.phase = "LOOT_DRAFT"; return res
 	advance_floor(); return res
+
+func export_context() -> Dictionary:
+	var ctx := {
+		"current_enemy_id": current_enemy_id, "pre_battle_hp": pre_battle_hp,
+		"route_options": route_options.duplicate(true), "pending_rewards": pending_rewards.duplicate(),
+		"current_draft_kind": current_draft_kind, "current_event_id": current_event_id,
+	}
+	if shop_session != null: ctx["shop_stock"] = shop_session.to_dict()
+	return ctx
+
+func import_context(ctx: Dictionary) -> void:
+	current_enemy_id = int(ctx.get("current_enemy_id", 0))
+	pre_battle_hp = int(ctx.get("pre_battle_hp", 0))
+	route_options = []
+	var routes: Variant = ctx.get("route_options", [])
+	if routes is Array:
+		for r in routes:
+			if not (r is Dictionary): continue
+			var d: Dictionary = (r as Dictionary).duplicate(true)
+			if d.has("enemy_id"): d["enemy_id"] = int(d["enemy_id"])
+			route_options.append(d)
+	pending_rewards.clear()
+	var rewards: Variant = ctx.get("pending_rewards", [])
+	if rewards is Array:
+		for r in rewards: pending_rewards.append(str(r))
+	current_draft_kind = str(ctx.get("current_draft_kind", ""))
+	current_event_id = int(ctx.get("current_event_id", -1))
+	shop_session = null
+	if run != null and run.phase == "SHOP":
+		shop_session = shop.begin_session(run)
+		var stock: Variant = ctx.get("shop_stock", {})
+		if stock is Dictionary: shop_session.apply_dict(stock)
 
 func enter_white_room() -> Dictionary: return white_room.enter_white_room(run, meta)
 func prepare_departure() -> void: white_room.prepare_departure(run, meta)

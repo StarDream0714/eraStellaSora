@@ -210,6 +210,30 @@ func _initialize()->void:
 	if resp_unsel_btn != null:
 		var col_unsel: Color = resp_unsel_btn.get_theme_color("font_color")
 		ck(col_unsel.get_luminance() < 0.45, "unselected response rule uses dark readable text")
+	# Batch B2: empty second condition exposes one add button; set state shows modify + remove.
+	c.run.gambit_rules[0].cond2 = 0; c.run.gambit_rules[0].arg2 = 0
+	ed.select_rule(0)
+	ck(ed.find_child("AddCond2Btn", true, false) != null, "empty second condition shows AddCond2Btn")
+	ck(ed.find_child("RemoveCond2Btn", true, false) == null, "empty second condition hides RemoveCond2Btn")
+	var add_c2 := ed.find_child("AddCond2Btn", true, false) as Button
+	if add_c2 != null: add_c2.pressed.emit()
+	ck(c.active_modal != null, "AddCond2Btn opens condition picker")
+	c.close_modal()
+	ed.set_second(47, 30)
+	ck(c.run.gambit_rules[0].cond2 == 47 and ed.find_child("RemoveCond2Btn", true, false) != null, "second condition set shows RemoveCond2Btn")
+	ck(ed.find_child("AddCond2Btn", true, false) == null, "second condition set hides AddCond2Btn")
+	var rm_c2 := ed.find_child("RemoveCond2Btn", true, false) as Button
+	if rm_c2 != null: rm_c2.pressed.emit()
+	ck(c.run.gambit_rules[0].cond2 == 0 and ed.find_child("AddCond2Btn", true, false) != null, "RemoveCond2Btn clears second condition")
+	# Batch B2: last battle rule stats pill renders only non-zero counters.
+	c.tower.last_battle_stats = {"rule_stats": {"0": {"used": 3, "cd_skip": 0, "en_skip": 2}}}
+	ed.select_rule(0)
+	var rs_node: Node = ed.find_child("RuleLastBattleStats", true, false)
+	ck(rs_node != null and _has_label_text(rs_node, "上场统计：发动 3 次 · 缺能跳过 2 次"), "rule last battle stats pill shows non-zero entries")
+	ck(rs_node != null and not _has_label_text(rs_node, "冷却跳过"), "rule last battle stats omits zero entries")
+	c.tower.last_battle_stats = {"rule_stats": {"0": {"used": 0, "cd_skip": 0, "en_skip": 0}}}
+	ed.select_rule(0)
+	ck(ed.find_child("RuleLastBattleStats", true, false) == null, "rule last battle stats hidden when all zero")
 	_delete(tmp)
 	print("CHECKS ",n," FAILURES ",fail.size())
 	if fail.is_empty(): print("UI_GAMBIT_PASS"); quit(0)

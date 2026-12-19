@@ -57,7 +57,7 @@ func _build() -> void:
 	UI.btn(bot, "再次启程", func() -> void: c.white_depart(), "AccentButton", Vector2(260, 40))
 	UI.btn(bot, "记忆回廊", func() -> void: c.show_gallery(), "SecondaryButton", Vector2(140, 40))
 	UI.btn(bot, "游戏教程", func() -> void: c.show_tutorial(), "SecondaryButton", Vector2(140, 40))
-	UI.btn(bot, "保存并返回标题", func() -> void: c.save_game(1); c.show_title(), "SecondaryButton", Vector2(180, 40))
+	UI.btn(bot, "保存(槽%d)并返回标题" % maxi(1, c.current_slot), func() -> void: c.save_game(maxi(1, c.current_slot)); c.show_title(), "SecondaryButton", Vector2(180, 40))
 	UIMotion.enter_page(self); UIMotion.stagger_children(cols, 0.06); UIMotion.stagger_children(bcols, 0.04)
 
 func _boss_entry(eid: int, pelem: String) -> PanelContainer:

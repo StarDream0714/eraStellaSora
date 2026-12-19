@@ -5,7 +5,7 @@ const _SCALAR_KEYS := ["run_seed", "current_floor", "act", "phase", "selected_em
 	"hp", "max_hp", "atk", "def", "spd", "crit", "critdmg", "en_max", "coins", "favor", "bond_lv", "shop_reset_used",
 	"temp_dmg_bonus_pct", "temp_dmg_reduce_pct", "mem_sealed", "had_defeat_or_retry", "temp_start_energy",
 	"last_event_id", "current_event_id", "is_mirror_battle", "master_name", "master_gender", "partner_id"]
-const _DICT_KEYS := ["employee_done_in_act", "potentials", "chips", "spirit_buy_counts", "act_bosses"]
+const _DICT_KEYS := ["employee_done_in_act", "potentials", "chips", "spirit_buy_counts", "act_bosses", "saved_context"]
 
 var master_name: String = "魔王"
 var master_gender: String = "male"
@@ -46,6 +46,7 @@ var last_event_id: int = -1
 var current_event_id: int = -1
 var is_mirror_battle: bool = false
 var act_bosses: Dictionary = {}
+var saved_context: Dictionary = {}
 
 static func create(run_seed_value: int = 1, employee_id: int = 1, partner_id_value: String = "laru") -> RunState:
 	var r := RunState.new()

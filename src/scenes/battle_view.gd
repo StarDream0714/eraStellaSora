@@ -37,12 +37,15 @@ var enemy_rules_box: VBoxContainer
 var enemy_parsed_pill_host: HBoxContainer
 var enemy_badges_row: HBoxContainer
 var cmd_points_card: PanelContainer
+var cmd_points_title: Label
 var cmd_points_value: Label
 var cmd_points_icon: Label
 var cmd_buttons: Array[Button] = []
 var action_buttons: Array[Button] = []
 var _overlay_shown: bool = false
 var _enemy_name_lbl: Label
+var onboarding_bar: PanelContainer
+var onboarding_text: Label
 
 var _prev_player_hp: int = -1
 var _prev_enemy_hp: int = -1
@@ -86,6 +89,7 @@ func _build() -> void:
 	m.add_theme_constant_override("margin_top", 6); m.add_theme_constant_override("margin_bottom", 10)
 	add_child(m)
 	var root := UI.vbox(m, 8)
+	_build_onboarding_bar(root)
 	var split := UI.hbox(root, 12, BoxContainer.ALIGNMENT_BEGIN, false, true); split.name = "BattleSplit"
 
 	var left_col := UI.vbox(split, 8, true, true); left_col.name = "LeftColumn"; left_col.size_flags_stretch_ratio = 1.06
@@ -152,15 +156,41 @@ func _build() -> void:
 	for i in range(3):
 		var cdef: Dictionary = engine.command_def(i + 1) if engine != null else {}
 		if cdef.is_empty() and i < defs.size() and defs[i] is Dictionary: cdef = defs[i] as Dictionary
-		var b := _build_command_button(str(cdef.get("name", "")), command_sub_label(i + 1, cdef), str(cdef.get("desc", "")).replace("%", "％"), cmd_icons[i], cmd_colors[i], i + 1)
+		var b := _build_command_button(str(cdef.get("name", "")), command_sub_label(i + 1, cdef), cmd_icons[i], cmd_colors[i], i + 1)
 		cmd.add_child(b); cmd_buttons.append(b)
-	action_buttons.append(UI.btn(cmd, "跳过本回合", func() -> void: _cmd(0), "SecondaryButton", Vector2(110, 64)))
-	action_buttons.append(UI.btn(cmd, "跳过整场", func() -> void: _cmd(9), "AccentButton", Vector2(104, 64)))
+	action_buttons.append(UI.btn(cmd, "推进一回合", func() -> void: _cmd(0), "AccentButton", Vector2(120, 64)))
+	action_buttons.append(UI.btn(cmd, "自动至结束", func() -> void: _cmd(9), "SecondaryButton", Vector2(112, 64)))
 	_battle_skip_check = _build_battle_skip_check(); cmd.add_child(_battle_skip_check)
 	_pb_float_root = Control.new(); _pb_float_root.name = "BattleActionFeedback"
 	_pb_float_root.mouse_filter = Control.MOUSE_FILTER_IGNORE; _pb_float_root.z_index = 10
 	add_child(_pb_float_root); _pb_float_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	refresh(); UIMotion.enter_page(self)
+
+func _build_onboarding_bar(root: VBoxContainer) -> void:
+	onboarding_bar = PanelContainer.new(); onboarding_bar.name = "OnboardingBanner"
+	onboarding_bar.add_theme_stylebox_override("panel", UI.box(UITheme.AZURE_SOFT, Color(UITheme.CYAN, 0.30), 9, 10, 3))
+	var h := UI.hbox(onboarding_bar, 8)
+	h.add_child(UIIcons.make_icon("information", 15, UITheme.CYAN))
+	onboarding_text = UI.ellipsis_lbl(h, "", 12, UITheme.TEXT); onboarding_text.name = "OnboardingText"
+	var b := UI.btn(h, "关闭引导", _dismiss_onboarding, "SecondaryButton", Vector2(88, 26))
+	b.name = "DismissOnboardingBtn"
+	root.add_child(onboarding_bar)
+	_refresh_onboarding(c.battle.state if c.battle != null else null)
+
+func _refresh_onboarding(s: BattleState) -> void:
+	if onboarding_bar == null or c == null or c.run == null: return
+	var show_it := not c.onboarding_dismissed and c.run.act == 1 and c.run.current_floor <= 5
+	onboarding_bar.visible = show_it
+	if not show_it: return
+	var turn := s.turn if s != null else 1
+	if c.run.current_floor == 1:
+		onboarding_text.text = "引导：搭档按战术规则 1→4 顺序自动出手；绝招能量不足时会自动顺延执行下一条可用技能。" if turn <= 1 else "引导：下方魔王指令全战有限，悬停指令点卡片可预览本回合直变；防御可同时提供回能、护盾与减伤。"
+	else:
+		onboarding_text.text = "引导：可在顶部【战术规则】装配秘纹或添加【⚡ 响应条件】，在敌方关键行动前插队反制。"
+
+func _dismiss_onboarding() -> void:
+	c.dismiss_onboarding()
+	if onboarding_bar != null: onboarding_bar.visible = false
 
 func _build_battle_skip_check() -> Button:
 	var sw := Button.new(); sw.name = "BattleSkipCheck"; sw.theme_type_variation = "SecondaryButton"
@@ -173,7 +203,6 @@ func _build_battle_skip_check() -> Button:
 	var ts := UITheme.load_theme()
 	sw.add_theme_stylebox_override("pressed", ts.get_stylebox("normal", "SecondaryButton"))
 	sw.add_theme_stylebox_override("hover_pressed", ts.get_stylebox("hover", "SecondaryButton"))
-	sw.tooltip_text = "开启时立即结算，关闭时逐行动播放。"
 	var sp := UI.spacer(sw); sp.name = "SkipSwitchSpacer"
 	var th := Control.new(); th.name = "SkipSwitchTrack"; th.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	th.custom_minimum_size = Vector2(36, 20); th.anchor_left = 1.0; th.anchor_right = 1.0; th.anchor_top = 0.5; th.anchor_bottom = 0.5
@@ -205,12 +234,21 @@ func _place_skip_knob(knob: Panel, on: bool, animate: bool) -> void:
 
 func _build_cmd_points_card() -> PanelContainer:
 	var p := UI.panel(null, "", false, false, Vector2(158, 64)); p.name = "CmdPointsCard"
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	var v := UI.vbox(p, 1); v.alignment = BoxContainer.ALIGNMENT_CENTER
-	UI.lbl(v, "魔王指令点", 12, UITheme.MUTED, false, false, HORIZONTAL_ALIGNMENT_CENTER)
+	cmd_points_title = UI.lbl(v, "魔王指令点", 12, UITheme.MUTED, false, false, HORIZONTAL_ALIGNMENT_CENTER)
 	var vr := UI.hbox(v, 4, BoxContainer.ALIGNMENT_CENTER)
 	cmd_points_icon = UIIcons.make_icon("star-four-points", 22, UITheme.GOLD); vr.add_child(cmd_points_icon)
 	cmd_points_value = UI.lbl(vr, "1", 26, UITheme.GOLD, false); cmd_points_value.name = "CmdPointsValue"
 	return p
+
+func _cmd_points_tip(s: BattleState) -> String:
+	var lines: PackedStringArray = ["本战已用尽：本场不会每回合自动补回，仅【重整旗鼓】等效果可恢复。" if s.command_points <= 0 else "魔王指令点：当前剩余 %d（本战有限，不会每回合自动补回，仅【重整旗鼓】等效果可恢复）。" % s.command_points]
+	var labels := ["防御", "闪避", "攻击"]
+	for i in 3:
+		var pv := c.battle.preview_command(i + 1)
+		if pv != "": lines.append("%s｜%s" % [labels[i], pv])
+	return "\n".join(lines)
 
 static func command_sub_label(cmd_id: int, cdef: Dictionary) -> String:
 	var en := int(cdef.get("energy_gain", 0))
@@ -220,11 +258,9 @@ static func command_sub_label(cmd_id: int, cdef: Dictionary) -> String:
 		3: return "+%d 能 · 下次攻击 +%d％" % [en, int(cdef.get("damage_bonus_pct", 0))]
 	return ""
 
-func _build_command_button(title: String, sub: String, tip: String, icon_name: String, accent: Color, cmd_id: int) -> Button:
+func _build_command_button(title: String, sub: String, icon_name: String, accent: Color, cmd_id: int) -> Button:
 	var b := UI.btn(null, "", func() -> void: _cmd(cmd_id), "PrimaryButton", Vector2(198, 64), true)
-	var es := ElementSystem.spec(c.data.partner_element(c.current_partner_id()))
-	b.tooltip_text = "基础效果：%s\n属性协同（%s）：%s" % [tip, str(es["name"]), str(es["cmd_desc"])]
-	b.set_meta("cmd", cmd_id); b.set_meta("sfx_key", "cmd")
+	b.set_meta("sfx_key", "cmd")
 	var pad := MarginContainer.new(); pad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pad.add_theme_constant_override("margin_left", 10); pad.add_theme_constant_override("margin_right", 8)
 	pad.add_theme_constant_override("margin_top", 6); pad.add_theme_constant_override("margin_bottom", 6); b.add_child(pad)
@@ -264,6 +300,7 @@ func _set_bar(key: String, bar: Control, lbl: String, cur: int, mx: int, v: Stri
 func refresh() -> void:
 	if c.battle == null or c.battle.state == null: return
 	var s := c.battle.state
+	_refresh_onboarding(s)
 	if _pb_active: _sync_cmd_buttons(); return
 	var initial := _prev_player_hp < 0; var animate := not initial
 	var over := s.phase != "AWAITING_COMMAND" or c.run.phase != "IN_BATTLE"
@@ -276,6 +313,11 @@ func refresh() -> void:
 			cmd_points_value.add_theme_color_override("font_color", UITheme.GOLD if has_cp else UITheme.DISABLED)
 			if cmd_points_icon != null: cmd_points_icon.add_theme_color_override("font_color", UITheme.GOLD_BRIGHT if has_cp else UITheme.DISABLED)
 			cmd_points_card.add_theme_stylebox_override("panel", UI.box(UITheme.GOLD_SOFT if has_cp else Color("#F1F5FA"), UITheme.GOLD_BRIGHT if has_cp else Color("#CFDCEB"), 12, 10, 4, 2))
+			var spent := s.command_points <= 0
+			if cmd_points_title != null:
+				cmd_points_title.text = "本战已用尽" if spent else "魔王指令点"
+				cmd_points_title.add_theme_color_override("font_color", UITheme.RED if spent else UITheme.MUTED)
+		cmd_points_card.tooltip_text = _cmd_points_tip(s)
 	_sync_cmd_buttons()
 	_set_bar("hp", player_bar, "HP", s.player_hp, s.player_max_hp, "HpBar", animate, true)
 	_set_bar("sh", shield_bar, "护盾", s.player_shield, maxi(s.player_max_hp, maxi(1, s.player_shield)), "ShieldBar", animate, false)
@@ -425,9 +467,14 @@ func _refresh_player_cds(s: BattleState) -> void:
 		var slabel := GambitFormatter.skill_label(c.data, sid, pid)
 		var sdesc := str(sk.get("desc", "")).replace("%", "％")
 		if cd_rem <= 0:
-			var tip := "%s｜冷却已就绪（基础CD %d）\n%s" % [slabel, base_cd, sdesc]
-			if sid == 3 and s.player_energy < s.player_en_max: tip += "\n注：绝招需能量满（%d/%d）方可释放。" % [s.player_energy, s.player_en_max]
-			_add_pill(player_cd_row, "%s · 已就绪" % sname, "check-circle", UITheme.GREEN_SOFT, UITheme.GREEN, 0.30, tip)
+			if sid == 3 and s.player_energy < s.player_en_max:
+				var need := s.player_en_max - s.player_energy
+				var tip := "%s｜冷却已就绪（基础CD %d），但绝招需能量满方可释放：当前能量 %d/%d，还差 %d 点。\n%s" % [slabel, base_cd, s.player_energy, s.player_en_max, need, sdesc]
+				_add_pill(player_cd_row, "%s · 差 %d 能" % [sname, need], "lightning-bolt", UITheme.GOLD_SOFT, UITheme.GOLD, 0.30, tip)
+			else:
+				var tip := "%s｜冷却已就绪（基础CD %d），非绝招无需满能量。\n%s" % [slabel, base_cd, sdesc]
+				if sid == 3: tip = "%s｜冷却已就绪且能量已满（%d/%d），可释放绝招。\n%s" % [slabel, s.player_energy, s.player_en_max, sdesc]
+				_add_pill(player_cd_row, "%s · 已就绪" % sname, "check-circle", UITheme.GREEN_SOFT, UITheme.GREEN, 0.30, tip)
 		else:
 			_add_pill(player_cd_row, "%s · CD %d" % [sname, cd_rem], "timer-outline", Color("#FFF0E6"), Color("#C45100"), 0.35, "%s｜冷却中：剩余 %d 回合（基础CD %d）\n%s" % [slabel, cd_rem, base_cd, sdesc])
 
@@ -521,6 +568,7 @@ func show_result_overlay() -> void:
 		_build_defeat_summary(v)
 		var btns := UI.hbox(v, 12, BoxContainer.ALIGNMENT_CENTER); btns.name = "DefeatActions"
 		var rb := UI.btn(btns, "调整战术重试", func() -> void: c.retry_battle(), "AccentButton", Vector2(240, 44), true); rb.name = "RetryButton"
+		rb.tooltip_text = "零消耗回到战前调整规则重新挑战（注意：本局发生战败/重试将无法达成无重试特殊结局）"
 		var ab := UI.btn(btns, "放弃撤离", func() -> void: c.request_abandon_run(), "DangerButton", Vector2(160, 44)); ab.name = "AbandonButton"
 
 func _defeat_box(parent: VBoxContainer, title: String, icon: String, ac: Color, bg: Color) -> VBoxContainer:
@@ -540,12 +588,14 @@ func _build_defeat_summary(v: VBoxContainer) -> void:
 		UI.lbl(tb, "· " + t, 14, UITheme.YELLOW, true, true).name = "DefeatTip"
 
 func _defeat_evidence(s: BattleState) -> Dictionary:
-	var ev := {"lethal": {}, "kind": "", "last": {}, "enemy_name": str(c.battle.enemy.get("name", "")) if c != null and c.battle != null and c.battle.enemy is Dictionary else ""}
+	var ev := {"lethal": {}, "kind": "", "last": {}, "guard": false, "default": false, "enemy_name": str(c.battle.enemy.get("name", "")) if c != null and c.battle != null and c.battle.enemy is Dictionary else ""}
 	if s == null or s.battle_log == null: return ev
-	var turn := 1
+	var turn := 1; var guard_this_turn := false; var last_default := false
 	for i in range(s.battle_log.size()):
 		var e: BattleEvent = s.battle_log[i]; var et := str(e.type)
-		if et == "TURN_START": turn = int(e.data.get("turn", turn)); continue
+		if et == "TURN_START": turn = int(e.data.get("turn", turn)); guard_this_turn = false; continue
+		if et == "BOND_GUARD_TRIGGERED": guard_this_turn = true; continue
+		if et == "ENEMY_ACTION": last_default = int(e.data.get("rule", 0)) < 0; continue
 		if et != "REFLECT_DAMAGE" and et != "ENEMY_DAMAGE": continue
 		var hp_after := int(e.data.get("hp_after", -1)); var hp_lost := int(e.data.get("hp_lost", -1))
 		if hp_after < 0 or hp_lost <= 0: continue
@@ -557,14 +607,18 @@ func _defeat_evidence(s: BattleState) -> Dictionary:
 					var pe: BattleEvent = s.battle_log[j]
 					if str(pe.type) == "ENEMY_ACTION": act = str(pe.data.get("name", "")); break
 					if str(pe.type) == "TURN_START": break
-		var rec := {"turn": turn, "hp_lost": hp_lost, "hp_after": hp_after, "index": i, "action": act}
+		var rec := {"turn": turn, "hp_lost": hp_lost, "hp_after": hp_after, "index": i, "action": act, "default": et == "ENEMY_DAMAGE" and last_default}
 		ev["last"] = rec
-		if hp_after <= 0: ev["lethal"] = rec; ev["kind"] = "reflect" if et == "REFLECT_DAMAGE" else "enemy"; break
+		if hp_after <= 0:
+			ev["lethal"] = rec; ev["kind"] = "reflect" if et == "REFLECT_DAMAGE" else "enemy"; ev["guard"] = guard_this_turn; ev["default"] = bool(rec["default"]); break
 	return ev
 
 func _defeat_reason_text(ev: Dictionary) -> String:
 	var lethal: Dictionary = ev.get("lethal", {}) as Dictionary
 	if not lethal.is_empty():
+		if bool(ev.get("guard", false)):
+			var action := "反伤" if str(ev.get("kind", "")) == "reflect" else str(lethal.get("action", "行动"))
+			return "第 %d 回合先触发【羁绊守护】保留 1 HP，随后被【%s】击倒（该次实际损失 %d HP，HP 归零）。" % [int(lethal.get("turn", 1)), action, int(lethal.get("hp_lost", 0))]
 		if str(ev.get("kind", "")) == "reflect": return "第 %d 回合，搭档出手后被敌方【反伤】击倒（该次实际损失 %d HP，HP 归零）。" % [int(lethal.get("turn", 1)), int(lethal.get("hp_lost", 0))]
 		return "第 %d 回合，敌方【%s】将搭档击倒（该次实际损失 %d HP，HP 归零）。" % [int(lethal.get("turn", 1)), str(lethal.get("action", "行动")), int(lethal.get("hp_lost", 0))]
 	var last: Dictionary = ev.get("last", {}) as Dictionary
@@ -581,26 +635,48 @@ func _defeat_digest_text(st: Dictionary, s: BattleState) -> String:
 	if md > 0: parts.append("最高实际承伤 %d HP%s" % [md, "（%s）" % ms if ms != "" else ""])
 	return " ｜ ".join(parts)
 
+func _battle_log_has(s: BattleState, needle: String) -> bool:
+	if s == null: return false
+	for e in s.battle_log:
+		if str(e.format()).contains(needle): return true
+	return false
+
 func _defeat_tip_texts(st: Dictionary, s: BattleState, ev: Dictionary) -> Array[String]:
 	var tips: Array[String] = []; var act := str((ev.get("lethal", {}) as Dictionary).get("action", ""))
+	var default_lethal := bool(ev.get("default", false))
+	if not default_lethal and act != "" and c != null and c.tower != null:
+		var ed := c.enemy()
+		if not ed.is_empty(): default_lethal = GambitFormatter.enemy_action_name(c.data, int(ed.get("default_action_id", 0))) == act
 	if str(ev.get("kind", "")) == "reflect":
 		tips.append("把「敌方持有反伤」时的驱散或防护规则排在爆发规则前，等反伤结束再输出。")
 	elif s != null and s.command_points > 0:
 		var left := "本场还有 %d 点指令未用。" % s.command_points
+		if _battle_log_has(s, "重整旗鼓"): left = "本场留有 %d 点指令（含【重整旗鼓】低血补点）。" % s.command_points
 		var eacts := 0
 		for i in range(s.battle_log.size() - 1, -1, -1):
 			var et := str(s.battle_log[i].type)
 			if et == "TURN_START": break
 			if et == "ENEMY_ACTION": eacts += 1
 		if eacts >= 2: tips.append(left + "在敌方连续行动的回合开始时用防御，覆盖整回合的多次攻击。")
+		elif default_lethal and act != "": tips.append(left + "【%s】是敌方无冷却的默认行动：查看其伤害，并在该回合使用防御或闪避。" % act)
 		elif act != "": tips.append(left + "查看战前简报里【%s】的触发条件，把闪避留给它即将出手的回合。" % act)
 		else: tips.append(left + "把闪避留给敌方的关键攻击，能躲开一次完整行动。")
 	if int(st.get("resp_noen", 0)) > 0: tips.append("有 %d 次响应因能量不足未放出。收窄触发时机，或换成消耗较低的响应条件。" % int(st["resp_noen"]))
 	if int(st.get("resp_cd", 0)) > 0: tips.append("有 %d 次响应被技能冷却挡住。把常触发的响应换到低冷却技能，或让两条规则分工。" % int(st["resp_cd"]))
 	if int(st.get("no_rule", 0)) > 0: tips.append("有 %d 次行动未命中主动规则，改用了普攻。可在规则末尾补一条容易触发、冷却短的兜底。" % int(st["no_rule"]))
-	if int(st.get("en_ovf", 0)) > 0: tips.append("本场溢出 %d 点能量。检查绝招规则的优先级与触发条件，让满能量时能及时释放。" % int(st["en_ovf"]))
+	if int(st.get("en_ovf", 0)) > 0:
+		var ult_first := false
+		if c != null and c.run != null:
+			for g in c.run.gambit_rules:
+				if g.enabled and g.cond1 < 20:
+					ult_first = g.skill_id == 3; break
+		if ult_first:
+			tips.append("本场溢出 %d 点能量，但绝招已在最高优先位；检查绝招冷却周期或能量是否在出手后才补满。" % int(st["en_ovf"]))
+		else:
+			tips.append("本场溢出 %d 点能量。检查绝招规则的优先级与触发条件，让满能量时能及时释放。" % int(st["en_ovf"]))
 	if tips.is_empty():
-		tips.append("先看清【%s】的触发条件，再把防御或闪避安排在它即将出手的回合开始时。" % act if act != "" else "重试前核对战前简报里的敌方行动条件，把最稳定的输出规则往上排。")
+		if default_lethal and act != "": tips.append("【%s】是敌方无冷却的默认行动：查看其伤害，并在该回合开始时使用防御或闪避。" % act)
+		else: tips.append("先看清【%s】的触发条件，再把防御或闪避安排在它即将出手的回合开始时。" % act if act != "" else "重试前核对战前简报里的敌方行动条件，把最稳定的输出规则往上排。")
 	return tips.slice(0, 2)
 
 func _build_victory_summary(v: VBoxContainer) -> void:
@@ -609,8 +685,17 @@ func _build_victory_summary(v: VBoxContainer) -> void:
 	var bc := int(sm.get("bonus_coins", 0))
 	UI.lbl(v, "获得辉光币：+%d%s" % [int(sm.get("coins_gained", 0)), "（含额外 +%d）" % bc if bc > 0 else ""], 0, UITheme.GOLD)
 	if int(sm.get("favor_gained", 0)) > 0: UI.lbl(v, "获得羁绊好感：+%d" % int(sm.get("favor_gained", 0)), 0, UITheme.GOLD)
-	if int(sm.get("heal_amount", 0)) > 0: UI.lbl(v, "战后回复：+%d HP" % int(sm.get("heal_amount", 0)), 0, UITheme.GREEN)
+	var heal := int(sm.get("heal_amount", 0))
+	if heal > 0:
+		var hp_after := int(sm.get("hp", c.run.hp))
+		UI.lbl(v, "战后回复：+%d HP（%d → %d/%d）" % [heal, hp_after - heal, hp_after, int(sm.get("max_hp", c.run.max_hp))], 0, UITheme.GREEN)
 	UI.lbl(v, "情报解析：已解析【%s】全部行动规则" % ename, 0, UITheme.TEXT)
+	var hls: Array[String] = []
+	for h in (c.tower.last_battle_stats.get("highlights", []) as Array): hls.append(str(h))
+	if not hls.is_empty():
+		var strip := UI.panel(v, "", true, false); strip.name = "VictoryHighlight"
+		strip.add_theme_stylebox_override("panel", UI.box(UITheme.GOLD_SOFT, Color(UITheme.GOLD, 0.6), 9, 12, 5, 1))
+		UI.lbl(strip, "本战亮点：%s" % " ｜ ".join(hls), 14, Color("#7A4200"), true, true).name = "VictoryHighlightLabel"
 	UI.lbl(v, "当前状态：HP %d/%d ｜ 辉光币 %d" % [int(sm.get("hp", c.run.hp)), int(sm.get("max_hp", c.run.max_hp)), int(sm.get("coins", c.run.coins))], 0, UITheme.TEXT)
 	var lt := "已登顶星塔！点击查看结局"
 	if c.run.phase != "RUN_VICTORY":

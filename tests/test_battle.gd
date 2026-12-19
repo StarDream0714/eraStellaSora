@@ -347,6 +347,126 @@ func _initialize() -> void:
 			p31b.append(int(ev.data.get("seq", 0)))
 	ck(p31b == [1, 2, 3], "primary seq resets each turn")
 
+	# ── Phase B：行动顺序只读查询（预览与实战同源）──
+	var cto1 = Eng.compute_turn_order(10, 10)
+	ck(int(cto1.get("player_spd", 0)) == 10 and int(cto1.get("enemy_spd", 0)) == 10, "compute_turn_order echoes speeds")
+	ck(bool(cto1.get("player_first", false)) and int(cto1.get("fast_actions", 0)) == 1 and cto1.get("order", []) == ["player", "enemy"], "compute_turn_order tie player first 1 action")
+	var cto2 = Eng.compute_turn_order(20, 10)
+	ck(int(cto2.get("fast_actions", 0)) == 2 and cto2.get("order", []) == ["player", "enemy", "player"], "compute_turn_order 2 actions")
+	var cto3 = Eng.compute_turn_order(50, 12)
+	ck(int(cto3.get("fast_actions", 0)) == 3 and cto3.get("order", []) == ["player", "enemy", "player", "player"], "compute_turn_order 3 actions cap")
+	var cto4 = Eng.compute_turn_order(10, 35)
+	ck(not bool(cto4.get("player_first", true)) and int(cto4.get("fast_actions", 0)) == 3 and cto4.get("order", []) == ["enemy", "player", "enemy", "enemy"], "compute_turn_order enemy fast cap")
+	var pvo_eng = Eng.new()
+	pvo_eng.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 0}], "player_spd": 30})
+	pvo_eng.state.enemy_spd = 10
+	var pv_o = pvo_eng.preview_turn_order()
+	ck(int(pv_o.get("turn", 0)) == 1 and not bool(pv_o.get("staggered", true)) and bool(pv_o.get("player_first", false)), "preview_turn_order meta")
+	ck(str(pv_o.get("label", "")) == "第 1 回合 · 菈露① → 敌① → 菈露② → 菈露③", "preview_turn_order numbered 3-action label")
+	pvo_eng.state.enemy_spd = 30
+	var pv_t = pvo_eng.preview_turn_order()
+	ck(bool(pv_t.get("player_first", false)) and int(pv_t.get("fast_actions", 0)) == 1 and str(pv_t.get("label", "")) == "第 1 回合 · 菈露 → 敌", "preview_turn_order tie label")
+	pvo_eng.state.enemy_spd = 65
+	var pv_e = pvo_eng.preview_turn_order()
+	ck(pv_e.get("order", []) == ["enemy", "player", "enemy"] and str(pv_e.get("label", "")) == "第 1 回合 · 敌① → 菈露① → 敌②", "preview_turn_order enemy-first label")
+	pvo_eng.state.staggered = true
+	var pv_s = pvo_eng.preview_turn_order()
+	ck(bool(pv_s.get("staggered", false)) and str(pv_s.get("label", "")) == "第 1 回合 · 敌失衡跳过", "preview_turn_order staggered label")
+
+	# ── Phase B：指令直变只读预览（零副作用 / 不耗 RNG）──
+	var pvc = Eng.new()
+	pvc.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 0}], "player_spd": 10})
+	pvc.state.player_element = "风"; pvc.state.player_energy = 100
+	var pvc_snap_before = JSON.stringify([pvc.state.player_hp, pvc.state.player_energy, pvc.state.command_points, pvc.state.player_shield, pvc.state.turn, pvc.state.player_cd, pvc.state.stats, pvc.rng.state, pvc.events.size(), pvc.state.battle_log.size()])
+	var pv_def = pvc.preview_command(1)
+	var pv_dodge = pvc.preview_command(2)
+	var pv_atk = pvc.preview_command(3)
+	var pvc_snap_after = JSON.stringify([pvc.state.player_hp, pvc.state.player_energy, pvc.state.command_points, pvc.state.player_shield, pvc.state.turn, pvc.state.player_cd, pvc.state.stats, pvc.rng.state, pvc.events.size(), pvc.state.battle_log.size()])
+	ck(pvc_snap_before == pvc_snap_after, "preview_command leaves state events and RNG untouched")
+	ck(pv_def.contains("+30 能量") and pv_def.contains("护盾 +") and pv_def.contains("减伤 75％") and pv_def.contains("先手"), "preview_command defend deterministic text")
+	ck(pv_dodge.contains("完全闪避下次敌方攻击") and pv_dodge.contains("闪避成功 +50 能量"), "preview_command dodge deterministic text")
+	ck(pv_atk.contains("+30 能量") and pv_atk.contains("下次完整攻击终伤 +60％") and pv_atk.contains("属性协同（风）"), "preview_command attack deterministic text")
+	ck(Eng.new().preview_command(1) == "", "preview_command empty when no battle")
+	pvc.state.player_element = "光"; pvc.state.player_energy = 170; pvc.state.player_en_max = 190
+	var pv_light = pvc.preview_command(3)
+	ck(pv_light.contains("+45 能量") and pv_light.contains("能量补满（绝招可用）") and pv_light.contains("属性协同（光）"), "preview_command light synergy and full energy hint")
+	var pvh = Eng.new()
+	pvh.start_battle({"enemy_id": 1, "seed": 7, "potentials": {23: 1, 24: 1}, "rules": [{"cond1": 0, "skill_id": 0}]})
+	pvh.state.player_element = "风"; pvh.state.player_hp = 100; pvh.state.player_max_hp = 400; pvh.state.player_energy = 0
+	ck(pvh.preview_command(1).contains("贝缇丽回 28 HP（→ 128/400）"), "preview_command heal reflects 23 halving")
+	var pv18 = Eng.new()
+	pv18.start_battle({"enemy_id": 1, "seed": 7, "potentials": {18: 1}, "rules": [{"cond1": 0, "skill_id": 0}]})
+	ck(pv18.preview_command(1).contains("全技能CD-1"), "preview_command overload cd reduction")
+
+	# ── Phase B：自动至结束在指令点 0→1 时自动暂停 ──
+	var ap_cfg = {"enemy_id": 1, "seed": 7, "potentials": {19: 1}, "rules": [{"cond1": 0, "skill_id": 0}], "player_spd": 99, "player_atk": 1, "player_hp": 400, "player_max_hp": 400, "player_def": 0}
+	var ap = Eng.new()
+	ap.start_battle(ap_cfg.merged({"command_points": 0}, true))
+	ap.state.enemy_hp = 99999; ap.state.enemy_max_hp = 99999; ap.state.enemy_atk = 280; ap.state.enemy_spd = 1
+	ap._enemy_rule_defs = []; ap._default_action = 0
+	ck(int(ap.state.command_points) == 0 and int(ap.state.stats.get("stagger_count", -1)) == 0 and ap.state.stats.has("rule_stats") and ap.state.stats.has("resp_counts") and ap.state.stats.has("highlights"), "battle stats containers initialized")
+	var ap_evs = ap.submit_command(9)
+	var ap_pause: BattleEvent = _find_event(ap_evs, "BUFF_EFFECT", "auto_paused", true)
+	ck(ap_pause != null and int(ap_pause.data.get("command_points", 0)) == 1, "auto pause emits event when cp goes 0 to 1")
+	ck(ap.state.turn == 2 and ap.state.phase == "AWAITING_COMMAND" and ap.state.command_points == 1, "auto pause halts at next decision point")
+	ck(int(ap.state.stats.get("turns", 0)) == 1, "auto pause stops after one resolved turn")
+	ck(ap_evs.size() > 0 and str(ap_evs[ap_evs.size() - 1].type) == "TURN_START" and int(ap_evs[ap_evs.size() - 1].data.get("turn", 0)) == 2, "auto pause emits turn start after pause event")
+	var ap2 = Eng.new()
+	ap2.start_battle(ap_cfg.merged({"command_points": 1}, true))
+	ap2.state.enemy_hp = 99999; ap2.state.enemy_max_hp = 99999; ap2.state.enemy_atk = 280; ap2.state.enemy_spd = 1
+	ap2._enemy_rule_defs = []; ap2._default_action = 0
+	var ap2_evs = ap2.submit_command(9)
+	ck(_find_event(ap2_evs, "BUFF_EFFECT", "auto_paused", true) == null, "auto does not pause each turn when cp already > 0")
+	ck(ap2.state.phase == "DEFEAT" and int(ap2.state.stats.get("turns", 0)) >= 2, "auto runs to battle end when cp already > 0")
+	var ap3 = Eng.new()
+	ap3.auto_pause_on_cp_gain = false
+	ap3.start_battle(ap_cfg.merged({"command_points": 0}, true))
+	ap3.state.enemy_hp = 99999; ap3.state.enemy_max_hp = 99999; ap3.state.enemy_atk = 280; ap3.state.enemy_spd = 1
+	ap3._enemy_rule_defs = []; ap3._default_action = 0
+	var ap3_evs = ap3.submit_command(9)
+	ck(_find_event(ap3_evs, "BUFF_EFFECT", "auto_paused", true) == null and ap3.state.phase == "DEFEAT", "auto_pause_on_cp_gain=false disables pause")
+
+	# ── Phase B：单场规则统计与亮点 ──
+	var rs_cd = Eng.new()
+	rs_cd.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 1}]})
+	ck(rs_cd._pick_rule() != null and int(rs_cd.state.stats["rule_stats"].get("0", {}).get("used", 0)) == 1, "rule_stats counts active used")
+	rs_cd.state.player_cd[1] = 2
+	ck(rs_cd._pick_rule() == null and int(rs_cd.state.stats["rule_stats"]["0"].get("cd_skip", 0)) == 1, "rule_stats counts active cd_skip")
+	var rs_en = Eng.new()
+	rs_en.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 3}]})
+	ck(rs_en._pick_rule() == null and int(rs_en.state.stats["rule_stats"]["0"].get("en_skip", 0)) == 1, "rule_stats counts ult en_skip")
+	rs_en.state.player_energy = rs_en.state.player_en_max
+	ck(rs_en._pick_rule() != null and int(rs_en.state.stats["rule_stats"]["0"].get("used", 0)) == 1, "rule_stats counts ult used when full energy")
+	var rs_resp = Eng.new()
+	rs_resp.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 20, "skill_id": 0}], "start_energy": 0})
+	ck(not rs_resp._try_response(0) and int(rs_resp.state.stats["rule_stats"].get("0", {}).get("en_skip", 0)) == 1, "rule_stats counts response en_skip")
+	rs_resp.state.player_energy = rs_resp.state.player_en_max
+	ck(rs_resp._try_response(0) and int(rs_resp.state.stats["rule_stats"]["0"].get("used", 0)) == 1, "rule_stats counts response used")
+	ck(int(rs_resp.state.stats["resp_counts"].get(str(rs_resp._skill_spec(0).get("name", "")), 0)) == 1, "resp_counts tracks successful response skill")
+	var rs_rcd = Eng.new()
+	rs_rcd.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 20, "skill_id": 1}], "start_energy": 100})
+	rs_rcd.state.player_cd[1] = 2
+	ck(not rs_rcd._try_response(0) and int(rs_rcd.state.stats["rule_stats"]["0"].get("cd_skip", 0)) == 1, "rule_stats counts response cd_skip")
+	var hl1 = Eng.new()
+	hl1.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 0, "skill_id": 3}], "player_atk": 100000, "player_crit": 0, "player_spd": 99})
+	hl1.state.enemy_spd = 1; hl1.state.enemy_hp = 99999; hl1.state.enemy_max_hp = 99999
+	hl1.state.toughness = 100000; hl1.state.player_energy = hl1.state.player_en_max
+	hl1.submit_command(0)
+	var hl1_arr: Array = hl1.state.stats.get("highlights", [])
+	ck(hl1_arr.size() == 1 and str(hl1_arr[0]) == "单次最高伤害 99999（%s）" % str(hl1._skill_spec(3).get("name", "")), "highlights max single hit with skill name")
+	var hl2 = Eng.new()
+	hl2.start_battle({"enemy_id": 1, "seed": 7, "rules": [{"cond1": 20, "skill_id": 0}]})
+	hl2.state.enemy_hp = 5000; hl2.state.enemy_max_hp = 5000
+	for i in range(3):
+		hl2.state.player_energy = hl2.state.player_en_max
+		hl2._try_response(0)
+	hl2.state.toughness = 1; hl2.state.toughness_remainder = 0
+	hl2._deal_enemy_damage(600, "player")
+	hl2._finish("VICTORY")
+	var hl2_arr: Array = hl2.state.stats.get("highlights", [])
+	ck(hl2_arr.size() == 2 and str(hl2_arr[0]) == "响应【%s】发动 3 次" % str(hl2._skill_spec(0).get("name", "")), "highlights response count")
+	ck(str(hl2_arr[1]) == "成功击破敌方韧性 1 次", "highlights stagger count")
+
 	print("CHECKS ", checks, " FAILURES ", failures.size())
 	if failures.is_empty():
 		print("BATTLE_TESTS_PASS")

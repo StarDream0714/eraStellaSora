@@ -48,6 +48,7 @@ var pending_master_name: String = "魔王"
 var pending_master_gender: String = "male"
 var pending_partner_id: String = "laru"
 var battle_skip_animation: bool = true
+var onboarding_dismissed: bool = false
 var _battle_animating: bool = false
 
 func _ready() -> void:
@@ -61,6 +62,8 @@ func _ready() -> void:
 		page_root = Control.new(); page_root.name = "UILayer"; page_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(page_root)
 	page_root.theme = UITheme.load_theme()
 	_ensure_bgm(); UISfx.install(self); show_title()
+
+func dismiss_onboarding() -> void: onboarding_dismissed = true
 
 func load_battle_ui_prefs() -> void:
 	var cfg := ConfigFile.new()
@@ -212,13 +215,16 @@ func submit_command(cmd: int) -> void:
 	battle.step_resolved.connect(view.on_step_resolved)
 	tower.submit_battle(cmd); run = tower.run
 	battle.step_resolved.disconnect(view.on_step_resolved)
+	_refresh_hud()
 	view.start_battle_playback()
+
+func _refresh_hud() -> void:
+	if shell != null and is_instance_valid(shell) and shell.hud != null: shell.hud.refresh()
 
 func apply_battle_settlement() -> void:
 	if tower != null and run != null and tower.battle_result == "MIRROR_SAFE" and run.phase == "ROUTE_SELECT":
-		if shell != null and is_instance_valid(shell) and shell.hud != null: shell.hud.refresh()
-		continue_floor(); return
-	if shell != null and is_instance_valid(shell) and shell.hud != null: shell.hud.refresh()
+		_refresh_hud(); continue_floor(); return
+	_refresh_hud()
 	if current_battle_view != null and is_instance_valid(current_battle_view):
 		current_battle_view.refresh()
 		if run.phase in ["LOOT_DRAFT", "RUN_VICTORY", "BATTLE_DEFEAT"]: current_battle_view.show_result_overlay()
@@ -238,6 +244,7 @@ func loot_kind() -> String:
 	if manual_draft_kind != "": return manual_draft_kind
 	if tower == null: return "core"
 	if tower.current_draft_kind != "": return tower.current_draft_kind
+	if pending_draft_cache_valid and pending_draft_kind != "" and tower.pending_rewards.is_empty(): return pending_draft_kind
 	return "core" if tower.pending_rewards.is_empty() else tower.pending_rewards[0]
 
 func has_pending_draft() -> bool:
@@ -337,20 +344,44 @@ func _is_floor_start_state() -> bool:
 	if run.current_floor in [5, 12, 19]: return run.phase == "CAMPFIRE"
 	return run.phase == "ROUTE_SELECT"
 
+func _capture_save_run() -> RunState:
+	if run == null or tower == null: return null
+	var ctx := tower.export_context()
+	ctx["manual_draft_kind"] = manual_draft_kind
+	ctx["shop_return"] = shop_return
+	ctx["draft_valid"] = pending_draft_cache_valid
+	ctx["draft_kind"] = pending_draft_kind
+	ctx["draft_options"] = pending_draft_options.duplicate()
+	ctx["draft_selected"] = pending_draft_selected
+	var pre_battle := run.phase == "IN_BATTLE" or run.phase == "BATTLE_DEFEAT"
+	ctx["from_battle"] = pre_battle
+	if pre_battle:
+		var snap := RunState.from_dict(run.to_dict())
+		snap.phase = "BATTLE_PREP"
+		if tower.pre_battle_hp > 0: snap.hp = tower.pre_battle_hp
+		snap.saved_context = ctx
+		return snap
+	run.saved_context = ctx
+	return run
+
 func auto_save_floor() -> bool:
 	if run == null or tower == null or save_manager == null or not _is_floor_start_state(): return false
 	var key := "%d:%d" % [run.run_seed, run.current_floor]
 	if key == _last_autosave_key: return true
 	var m := tower.meta if tower.meta != null else meta
 	if m == null: return false
-	var ok := save_manager.save_run(AUTO_SAVE_SLOT, run) and save_manager.save_meta_slot(AUTO_SAVE_SLOT, m)
+	var snap := _capture_save_run()
+	if snap == null: return false
+	var ok := save_manager.save_run(AUTO_SAVE_SLOT, snap) and save_manager.save_meta_slot(AUTO_SAVE_SLOT, m)
 	if ok: _last_autosave_key = key
 	return ok
 
 func save_game(slot: int = 1) -> bool:
 	if run == null: return false
 	current_slot = slot
-	var ok := save_manager.save_run(slot, run) and save_manager.save_meta_slot(slot, tower.meta)
+	var snap := _capture_save_run()
+	if snap == null: return false
+	var ok := save_manager.save_run(slot, snap) and save_manager.save_meta_slot(slot, tower.meta)
 	if ok: UISfx.play("save")
 	return ok
 
@@ -358,6 +389,18 @@ func delete_save(slot: int) -> bool:
 	var ok := save_manager.delete_slot(slot)
 	if ok: UISfx.play("cancel")
 	return ok
+
+func _restore_draft_context(ctx: Dictionary) -> void:
+	if not bool(ctx.get("draft_valid", false)): return
+	var opts: Variant = ctx.get("draft_options", [])
+	if not (opts is Array) or (opts as Array).is_empty(): return
+	manual_draft_kind = str(ctx.get("manual_draft_kind", ""))
+	shop_return = bool(ctx.get("shop_return", false))
+	pending_draft_cache_valid = true
+	pending_draft_kind = str(ctx.get("draft_kind", ""))
+	pending_draft_options.clear()
+	for x in (opts as Array): pending_draft_options.append(int(x))
+	pending_draft_selected = int(ctx.get("draft_selected", -1))
 
 func load_game(slot: int = 1) -> bool:
 	var r := save_manager.load_run(slot); var m := save_manager.load_meta_slot(slot)
@@ -369,13 +412,24 @@ func load_game(slot: int = 1) -> bool:
 	tower = TowerEngine.new(data, rng); tower.run = r; tower.meta = m
 	tower.battle_engine = BattleEngine.new(); tower.battle_engine.load_data(); battle = tower.battle_engine
 	_last_autosave_key = "%d:%d" % [r.run_seed, r.current_floor]
+	var ctx: Dictionary = r.saved_context
+	tower.import_context(ctx)
+	_restore_draft_context(ctx)
 	if run.phase != "RUN_FAILED" and run.phase != "RUN_VICTORY":
-		if run.phase in ["ROUTE_SELECT", "BATTLE_PREP", "CAMPFIRE"] and tower.route_options.is_empty() and tower.current_enemy_id == 0: tower.begin_floor()
-		elif run.phase == "SHOP" and tower.shop_session == null: tower.shop_session = tower.shop.begin_session(run)
-		elif run.phase == "EVENT_ACTIVE" and tower.current_event_id < 0: tower.current_event_id = tower.event_system.draw_event(run)
-		elif run.phase == "EMPLOYEE_ACTIVE": tower.begin_floor()
-		continue_floor()
-	else: show_white_room()
+		if run.phase in ["IN_BATTLE", "BATTLE_DEFEAT"] or (run.phase == "LOOT_DRAFT" and tower.pending_rewards.is_empty() and tower.current_draft_kind == "" and manual_draft_kind == "" and not pending_draft_cache_valid):
+			tower.begin_floor()
+		elif run.phase in ["ROUTE_SELECT", "BATTLE_PREP", "CAMPFIRE"] and tower.route_options.is_empty() and tower.current_enemy_id == 0:
+			tower.begin_floor()
+		elif run.phase == "SHOP" and tower.shop_session == null:
+			tower.shop_session = tower.shop.begin_session(run)
+		elif run.phase == "EVENT_ACTIVE" and tower.current_event_id < 0:
+			tower.current_event_id = tower.event_system.draw_event(run)
+		if run.phase == "LOOT_DRAFT" or manual_draft_kind != "":
+			show_loot(); sync_scene_bgm()
+		else:
+			continue_floor()
+	else:
+		show_white_room()
 	return true
 
 func show_story(lines: Array[String], title: String = "", banner: String = "") -> Node:

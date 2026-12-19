@@ -6,20 +6,26 @@ var _sz := PackedFloat32Array()
 var _ph := PackedFloat32Array()
 var _gold := PackedByteArray()
 
+func _vp_size() -> Vector2:
+	var sz := get_viewport_rect().size
+	return sz if sz.x > 0.0 and sz.y > 0.0 else Vector2(1280.0, 720.0)
+
 func _ready() -> void:
 	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless": set_process(false); return
 	var mat := CanvasItemMaterial.new(); mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; material = mat
 	var rng := RandomNumberGenerator.new(); rng.randomize()
+	var sz := _vp_size()
 	for _i in 30:
-		_pos.append(Vector2(rng.randf_range(0.0, 1280.0), rng.randf_range(0.0, 720.0)))
+		_pos.append(Vector2(rng.randf_range(0.0, sz.x), rng.randf_range(0.0, sz.y)))
 		_spd.append(rng.randf_range(7.0, 22.0)); _sz.append(rng.randf_range(1.8, 4.2))
 		_ph.append(rng.randf_range(0.0, TAU)); _gold.append(1 if rng.randf() < 0.55 else 0)
 
 func _process(delta: float) -> void:
 	if not visible or _pos.is_empty(): return
+	var sz := _vp_size()
 	for i in _pos.size():
 		var p := _pos[i]; p.y -= _spd[i] * delta
-		if p.y < -4.0: p = Vector2(randf_range(0.0, 1280.0), 724.0)
+		if p.y < -4.0: p = Vector2(randf_range(0.0, sz.x), sz.y + 4.0)
 		_pos[i] = p
 	queue_redraw()
 

@@ -52,7 +52,7 @@ func _test_static_invariants() -> void:
 	var files := _collect_gd_files("res://src") + _collect_gd_files("res://story")
 	_expect(files.size() >= 65, "P12: expected >= 65 .gd files, got %d" % files.size())
 
-	# P1a: Zero unsafe set_anchors_preset(Control.PRESET_FULL_RECT) anywhere
+	# P1a: Zero unsafe set_anchors_preset(PRESET_FULL_RECT / PRESET_TOP_LEFT) anywhere
 	var bad_anchors: Array[String] = []
 	# P8: Every literal icon name used in UIIcons/UI.notice exists in UIIcons._GLYPHS
 	var rx_icon := RegEx.new()
@@ -60,7 +60,7 @@ func _test_static_invariants() -> void:
 	var missing_glyphs: Array[String] = []
 	for p in files:
 		var txt := FileAccess.open(p, FileAccess.READ).get_as_text()
-		if txt.contains("set_anchors_preset(Control.PRESET_FULL_RECT)"):
+		if txt.contains("set_anchors_preset(Control.PRESET_FULL_RECT)") or txt.contains("set_anchors_preset(Control.PRESET_TOP_LEFT)"):
 			bad_anchors.append(p)
 		for m in rx_icon.search_all(txt):
 			var g := m.get_string(1)
@@ -69,7 +69,7 @@ func _test_static_invariants() -> void:
 		# P12: Every script compiles cleanly
 		var scr := load(p)
 		_expect(scr != null, "P12: script failed to load: %s" % p)
-	_expect(bad_anchors.is_empty(), "P1a: unsafe set_anchors_preset(PRESET_FULL_RECT) in %s" % str(bad_anchors))
+	_expect(bad_anchors.is_empty(), "P1a: unsafe set_anchors_preset(PRESET_FULL_RECT/PRESET_TOP_LEFT) in %s" % str(bad_anchors))
 	_expect(missing_glyphs.is_empty(), "P8: icon names missing from UIIcons._GLYPHS (triggers 232KB json): %s" % str(missing_glyphs))
 
 	# P3: No static audio stream caches (causes AudioStreamMP3 exit leak)
@@ -240,7 +240,10 @@ func _test_ui_and_runtime_properties() -> void:
 	var ctrl: GameController = (load("res://src/scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(ctrl)
 	await _settle()
+	ctrl.page_root.grow_horizontal = Control.GROW_DIRECTION_END
+	ctrl.page_root.grow_vertical = Control.GROW_DIRECTION_END
 	ctrl.page_root.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	ctrl.page_root.position = Vector2.ZERO
 	ctrl.page_root.size = VP
 	ctrl.show_title()
 	await _settle()

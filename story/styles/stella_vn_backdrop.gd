@@ -31,10 +31,12 @@ var current_photo := ""
 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
+	_sync_viewport_size()
+	var v := get_viewport()
+	if v != null and not v.size_changed.is_connected(_sync_viewport_size):
+		v.size_changed.connect(_sync_viewport_size)
+	call_deferred("_sync_viewport_size")
 	var root: Control = $Root
-	root.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	var vp := get_viewport().get_visible_rect().size if get_viewport() != null else Vector2(1280, 720)
-	root.size = vp if vp.x > 0.0 and vp.y > 0.0 else Vector2(1280, 720)
 	sky_rect = StellaBackdrop.attach(root, "tower")
 	if sky_rect != null and sky_rect.material is ShaderMaterial:
 		sky_mat = (sky_rect.material as ShaderMaterial).duplicate() as ShaderMaterial
@@ -48,6 +50,20 @@ func _ready() -> void:
 	fog_rect = _make_rect(root, "Fog", TextureRect.STRETCH_SCALE, Color.WHITE)
 	fog_rect.texture = _grad_tex("fog")
 
+func _sync_viewport_size() -> void:
+	if not is_inside_tree(): return
+	var root := get_node_or_null("Root") as Control
+	if root == null: return
+	var vp := get_viewport().get_visible_rect().size if get_viewport() != null else Vector2.ZERO
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		vp = viewport_container.size if is_instance_valid(viewport_container) else Vector2.ZERO
+	if vp.x <= 0.0 or vp.y <= 0.0: vp = Vector2(1280, 720)
+	root.grow_horizontal = Control.GROW_DIRECTION_END
+	root.grow_vertical = Control.GROW_DIRECTION_END
+	root.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	root.position = Vector2.ZERO
+	root.size = vp
+
 func _should_do_background_update(_argument: String) -> bool: return true
 
 func _make_rect(parent: Node, n: String, mode: TextureRect.StretchMode, mod: Color) -> TextureRect:
@@ -56,6 +72,7 @@ func _make_rect(parent: Node, n: String, mode: TextureRect.StretchMode, mod: Col
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.modulate = mod; parent.add_child(r); return r
 
 func _update_background(argument: String, time: float) -> void:
+	_sync_viewport_size()
 	var dur := maxf(time, 0.05); var arg := argument.strip_edges(); var photo := ""
 	if arg.begins_with("res://") and arg.get_extension().to_lower() == "png" and ResourceLoader.exists(arg): photo = arg
 	elif arg.begins_with("bg_"):
@@ -83,6 +100,7 @@ func _update_background(argument: String, time: float) -> void:
 	current_mood = mood
 
 func _crossfade_photo(path: String, time: float) -> void:
+	_sync_viewport_size()
 	if current_photo == path: return
 	var tex := UIIcons.load_tex(path)
 	if tex == null: return

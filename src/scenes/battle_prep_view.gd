@@ -61,6 +61,16 @@ func _build() -> void:
 	var tbar := StatBarScene.instantiate(); tbar.setup("韧性", 100, 100, "ToughnessBar"); eiv.add_child(tbar)
 	var ep := UI.hbox(eiv, 8); ep.add_child(_stat_pill("攻 %d ｜ 防 %d ｜ 速 %d" % [int(e.get("atk", 0)), int(e.get("def", 0)), int(e.get("spd", 0))], "sword-cross", UITheme.RED))
 	eiv.add_child(UIIcons.make_weakness_row(c.data.enemy_weaknesses(int(e.get("id", 0))), pelem, false))
+	var to := BattleEngine.compute_turn_order(c.run.spd, int(e.get("spd", 0)))
+	var marks := "①②③"; var pn := 0; var en := 0; var parts: PackedStringArray = []
+	for side in to.get("order", []):
+		if side == "player": parts.append(c.current_partner_name() + marks[pn]); pn += 1
+		else: parts.append("敌" + marks[en]); en += 1
+	var p_first := bool(to.get("player_first", true)); var fa := int(to.get("fast_actions", 1))
+	var suffix := "我先手" if p_first else "敌先手"
+	if fa >= 2: suffix = "我方 %d 动" % fa if p_first else "敌方 %d 动" % fa
+	var tp := UIIcons.make_pill("首回合顺序：" + " → ".join(parts) + "（%s）" % suffix, "flash", UITheme.AZURE_SOFT, UITheme.CYAN, Color(UITheme.CYAN, 0.25), "速度较快者先手（同速我方先手）；按速比每回合最多行动 3 次。我方速度 %d，敌方速度 %d。" % [c.run.spd, int(e.get("spd", 0))])
+	tp.name = "PrepTurnOrderPill"; eiv.add_child(tp)
 
 	var eid := int(e.get("id", 0)); var seen: Array = c.tower.meta.enemy_seen_rules.get(str(eid), []) as Array
 	var erules: Array = e.get("rules", []) as Array

@@ -28,17 +28,28 @@ func _make_card(r: Dictionary) -> PanelContainer:
 		var top := UI.hbox(cv, 8)
 		top.add_child(UIIcons.make_pill("精英强敌", "crown", Color("#FFF0E8"), Color("#C25A12"), Color(0.88, 0.42, 0.18, 0.34)) if rank >= 2 else UIIcons.make_pill("普通战斗", "sword-cross", UITheme.AZURE_SOFT, UITheme.CYAN))
 		UI.spacer(top); top.add_child(UIIcons.make_icon("skull" if rank >= 2 else "sword-cross", 20, UITheme.GOLD if rank >= 2 else UITheme.CYAN))
-		var pv := UI.panel(cv, "", true, false, Vector2(0, 206), true)
+		var pv := UI.panel(cv, "", true, false, Vector2(0, 180), true)
 		pv.add_theme_stylebox_override("panel", UI.box(Color("#EAF5FF"), UITheme.BORDER, 14, 6, 6, 1, 10, Color(0.12, 0.28, 0.52, 0.09), 4))
 		var art := Control.new(); art.size_flags_horizontal = Control.SIZE_EXPAND_FILL; art.size_flags_vertical = Control.SIZE_EXPAND_FILL; art.clip_contents = true
 		pv.add_child(art); PortraitLoader.apply_monster(art, e)
 		UI.lbl(cv, str(e.get("name", "星塔怪物")), 23, UITheme.GOLD)
-		var sr := UI.hbox(cv, 7)
+		var sr := UI.flow(cv, 6, 5)
 		sr.add_child(UIIcons.make_pill("HP %d" % int(e.get("hp", 1)), "heart", UITheme.RED_SOFT, UITheme.RED))
 		sr.add_child(UIIcons.make_pill("攻 %d" % int(e.get("atk", 0)), "sword-cross", UITheme.GOLD_SOFT, UITheme.GOLD))
+		sr.add_child(UIIcons.make_pill("防 %d" % int(e.get("def", 0)), "shield", UITheme.AZURE_SOFT, UITheme.CYAN))
+		var e_spd := int(e.get("spd", 0)); var to := BattleEngine.compute_turn_order(c.run.spd, e_spd)
+		var p_first := bool(to.get("player_first", true)); var fa := int(to.get("fast_actions", 1))
+		var stxt := "速 %d · " % e_spd
+		if fa >= 2: stxt += ("我%d动" if p_first else "敌%d动") % fa
+		else: stxt += "我先手" if p_first else "敌先手"
+		var sfg := UITheme.GREEN if p_first else Color("#C25A12")
+		var sp := UIIcons.make_pill(stxt, "flash", UITheme.GREEN_SOFT if p_first else Color("#FFF0E8"), sfg, Color(sfg, 0.28))
+		sp.name = "RouteSpeedPill"; sr.add_child(sp)
 		var wr := UIIcons.make_weakness_row(c.data.enemy_weaknesses(int(r.get("enemy_id", 0))), c.data.partner_element(c.current_partner_id()), true)
 		wr.name = "RouteWeaknessRow"; cv.add_child(wr)
-		UI.lbl(cv, "强敌来袭，额外掉落常规秘纹并获得更高辉光币。" if rank == 2 else "获得辉光币与潜能战利品，稳步积累构筑。", 14, UITheme.MUTED)
+		var desc := "获得辉光币与潜能战利品，稳步积累构筑。"
+		if rank >= 2: desc = "高风险精英：建议备好指令或响应规则，胜利额外掉落常规秘纹并获更高辉光币。" if c.run.act == 1 else "强敌来袭，额外掉落常规秘纹并获得更高辉光币。"
+		UI.lbl(cv, desc, 14, UITheme.MUTED)
 		UI.spacer(cv, false).custom_minimum_size = Vector2(0, 4)
 		UI.btn(cv, "前往迎战", func() -> void: _choose(r), "PrimaryButton" if rank >= 2 else "AccentButton", Vector2(0, 46))
 	else:
@@ -47,7 +58,7 @@ func _make_card(r: Dictionary) -> PanelContainer:
 		var top := UI.hbox(cv, 8)
 		top.add_child(UIIcons.make_pill(str(fm[5]), "star-four-points", soft, col)); UI.spacer(top)
 		top.add_child(UIIcons.make_icon(str(fm[1]), 20, col))
-		var ban := UI.panel(cv, "", true, false, Vector2(0, 206))
+		var ban := UI.panel(cv, "", true, false, Vector2(0, 180))
 		ban.add_theme_stylebox_override("panel", UI.box(soft, Color(col, 0.22), 14, 6, 6, 1, 10, Color(0.12, 0.28, 0.52, 0.09), 4))
 		var cc := CenterContainer.new(); ban.add_child(cc); cc.add_child(UIIcons.make_icon(str(fm[1]), 56, col))
 		UI.lbl(cv, str(fm[0]), 24, col); UI.lbl(cv, str(fm[6]), 14, UITheme.MUTED); UI.lbl(cv, str(fm[7]), 13, UITheme.TEXT)

@@ -181,7 +181,8 @@ func _show_maou_bust(gender: String, expr: String) -> void:
 	var sf := minf(clampf((MAOU_BUST_H - 14.0) / (th * 0.78), 0.74, 1.0), (MAOU_BUST_W * 1.10) / tw)
 	var dw := tw * sf; var dh := th * sf; var x := (MAOU_BUST_W - dw) * 0.5
 	var y := maxf(12.0, MAOU_BUST_H - dh * (0.78 if tw <= th else 0.88))
-	maou_bust.set_anchors_preset(Control.PRESET_TOP_LEFT); maou_bust.size = Vector2(dw, dh)
+	maou_bust.grow_horizontal = Control.GROW_DIRECTION_END; maou_bust.grow_vertical = Control.GROW_DIRECTION_END
+	maou_bust.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT); maou_bust.size = Vector2(dw, dh)
 	if not was_vis and DisplayServer.get_name() != "headless":
 		if _maou_tween != null and _maou_tween.is_valid(): _maou_tween.kill()
 		maou_bust.modulate.a = 0.0; maou_bust.position = Vector2(x, y + 10.0)

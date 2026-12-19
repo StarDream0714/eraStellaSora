@@ -1,7 +1,10 @@
 extends Control
 
+const RESPONSE_COND_ID := 23
+
 var c: GameController
 var error_text: String = ""
+var success_text: String = ""
 
 func setup(ctrl: GameController) -> void: c = ctrl; _build()
 func _pid() -> String: return c.current_partner_id() if c != null else "laru"
@@ -24,6 +27,7 @@ func _build() -> void:
 	back.name = "SkillConfigBackBtn"; back.set_meta("sfx_key", "cancel")
 	UI.lbl(hv, "将已习得的额外技能装配到 4 个栏位中；同一技能不能重复装配。战斗中会与基础四技能一同进入战术规则选择。", 13, UITheme.MUTED)
 	if error_text != "": v.add_child(UI.notice(error_text))
+	if success_text != "": v.add_child(UI.notice(success_text, "check-circle", UITheme.GREEN_SOFT, UITheme.GREEN))
 
 	v.add_child(UIIcons.make_section_header("装配栏位", "cards-outline", UITheme.GOLD, 18))
 	var slots := GridContainer.new(); slots.columns = 4; slots.add_theme_constant_override("h_separation", 10); v.add_child(slots)
@@ -52,6 +56,9 @@ func _build() -> void:
 	var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sc)
 	var grid: GridContainer = null; var shown := 0
+	var has_disabled_rule := false
+	for gr in c.run.gambit_rules:
+		if not gr.enabled: has_disabled_rule = true; break
 	for raw in c.data.skills_for_partner(pid):
 		var sk := raw as Dictionary; var id := int(sk.id)
 		if id < 13 or c.data.skill_by_id(id).is_empty(): continue
@@ -66,14 +73,38 @@ func _build() -> void:
 		var un := _unlocked(id); var eq := c.run.equipped_extra_skills.has(id)
 		inf.add_child(UIIcons.make_pill("已装配" if eq else ("已习得" if un else "未习得"), "check-circle" if eq else ("lock-open" if un else "lock"), UITheme.GREEN_SOFT if eq else (UITheme.AZURE_SOFT if un else UITheme.SUB), UITheme.GREEN if eq else (UITheme.CYAN if un else UITheme.MUTED)))
 		UI.lbl(cv, str(sk.desc).replace("%", "％"), 13, UITheme.TEXT, true, true)
-		UI.btn(cv, "已装配" if eq else ("装配" if un else "未习得"), func() -> void: equip(id), "SecondaryButton" if eq or not un else "AccentButton", Vector2(100, 36), true, eq or not un)
+		if un and not eq and has_disabled_rule:
+			var br := UI.hbox(cv, 6)
+			UI.btn(br, "装配", func() -> void: equip(id), "AccentButton", Vector2(0, 36), true)
+			var rb := UI.btn(br, "装配并设响应", func() -> void: equip_and_set_response(id), "SecondaryButton", Vector2(0, 36), true)
+			rb.name = "EquipRespBtn_%d" % id
+		else:
+			UI.btn(cv, "已装配" if eq else ("装配" if un else "未习得"), func() -> void: equip(id), "SecondaryButton" if eq or not un else "AccentButton", Vector2(100, 36), true, eq or not un)
 	if shown == 0:
 		var ev := UI.vbox(UI.panel(sc, "SubPanel", true, false, Vector2(0, 132), true), 10)
 		ev.add_child(UIIcons.make_icon("star-four-points", 30, UITheme.DISABLED))
 		UI.lbl(ev, "尚未习得额外技能。可在星塔商店购买技能三选一，或通过星塔奇遇与羁绊解锁获得。", 14, UITheme.MUTED, true, true, HORIZONTAL_ALIGNMENT_CENTER).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UIMotion.enter_page(self)
 
+func equip_and_set_response(id: int) -> bool:
+	success_text = ""
+	if not _unlocked(id): error_text = "技能尚未习得，无法装配"; _build(); return false
+	var slot := c.run.equipped_extra_skills.find(id)
+	if slot < 0: slot = c.run.equipped_extra_skills.find(0)
+	if slot < 0: error_text = "四个栏位已满"; _build(); return false
+	var ri := -1
+	for i in range(c.run.gambit_rules.size()):
+		if not c.run.gambit_rules[i].enabled: ri = i; break
+	if ri < 0: error_text = "没有可用的停用规则槽，请先在战术规则中停用一条规则"; _build(); return false
+	c.run.equipped_extra_skills[slot] = id
+	var r: GambitRule = c.run.gambit_rules[ri]
+	r.enabled = true; r.cond1 = RESPONSE_COND_ID; r.arg1 = 0; r.cond2 = 0; r.arg2 = 0; r.skill_id = id; r.chip_id = 0
+	var pid := _pid(); var nm := str(c.data.skill_for_partner(pid, id).get("name", GambitFormatter.skill_name(c.data, id, pid)))
+	error_text = ""; success_text = "已装配【%s】并在规则 %d 创建响应规则！" % [nm, ri + 1]
+	_build(); return true
+
 func equip(id: int) -> bool:
+	success_text = ""
 	if not _unlocked(id): error_text = "技能尚未习得，无法装配"; _build(); return false
 	for i in range(4):
 		if int(c.run.equipped_extra_skills[i]) == id: error_text = "技能已位于栏位 %d" % (i + 1); _build(); return false
@@ -81,4 +112,4 @@ func equip(id: int) -> bool:
 		if int(c.run.equipped_extra_skills[i]) == 0: c.run.equipped_extra_skills[i] = id; _build(); return true
 	error_text = "四个栏位已满"; _build(); return false
 
-func unequip(slot: int) -> void: c.run.equipped_extra_skills[slot] = 0; _build()
+func unequip(slot: int) -> void: success_text = ""; c.run.equipped_extra_skills[slot] = 0; _build()

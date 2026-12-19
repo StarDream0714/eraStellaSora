@@ -1,4 +1,4 @@
-﻿extends SceneTree
+extends SceneTree
 var n:int=0
 var fail:Array[String]=[]
 func ck(ok:bool,m:String)->void:
@@ -211,7 +211,7 @@ func _initialize()->void:
 		ck(comp.item_count() == int(pair[1]), "compendium %s has %d entries" % [str(pair[0]), int(pair[1])])
 		ck(comp.items.size() == int(pair[1]), "compendium %s items loaded" % str(pair[0]))
 		comp.free()
-	# Batch 3 / Element expansion regression: BattleView command buttons carry element synergy tooltips and CD pills populate.
+	# 战斗底部操作栏回归：6 个按钮均不挂悬浮提示；仅非按钮的魔王指令点卡片提供说明与本回合预览。
 	c.run.hp = c.run.max_hp
 	c.run.phase = "BATTLE_PREP"
 	c.tower.current_enemy_id = 1
@@ -221,15 +221,20 @@ func _initialize()->void:
 	var bview = c.current_battle_view
 	ck(bview != null and is_instance_valid(bview), "battle view enters for command button check")
 	if bview != null:
-		var tip_ok := true
 		var cmd_arr = bview.get("cmd_buttons")
-		if cmd_arr == null or (cmd_arr as Array).size() != 3:
-			tip_ok = false
-		else:
-			for cb in cmd_arr:
-				if not str(cb.tooltip_text).contains("属性协同"):
-					tip_ok = false
-		ck(tip_ok, "battle command buttons show element synergy tooltips")
+		var act_arr = bview.get("action_buttons")
+		var skip_btn = bview.find_child("BattleSkipCheck", true, false)
+		var bottom_btns: Array = []
+		if cmd_arr is Array: bottom_btns.append_array(cmd_arr)
+		if act_arr is Array: bottom_btns.append_array(act_arr)
+		bottom_btns.append(skip_btn)
+		var tip_ok: bool = bottom_btns.size() == 6
+		for bb in bottom_btns:
+			if bb == null or str((bb as Button).tooltip_text) != "": tip_ok = false
+		ck(tip_ok, "all 6 bottom battle buttons have empty tooltips")
+		var cp_card: Control = bview.find_child("CmdPointsCard", true, false) as Control
+		var cp_tip := str(cp_card.tooltip_text) if cp_card != null else ""
+		ck(cp_card != null and cp_tip.contains("魔王指令点") and cp_tip.contains("防御｜") and cp_tip.contains("闪避｜") and cp_tip.contains("攻击｜") and cp_tip.contains("护盾 +") and cp_tip.contains("完全闪避"), "CmdPointsCard tooltip explains command points and previews")
 		var cdrow = bview.get("player_cd_row")
 		ck(cdrow != null and cdrow.get_child_count() > 1, "battle player_cd_row has populated pills")
 	# Batch 3 regression: 6F BOSS victory must unlock bond LV1 and trigger bond_lv1.dtl.
@@ -587,7 +592,7 @@ func _initialize()->void:
 	c.run.potentials = pot_backup
 	c.reset_pending_draft_state()
 
-	# 6) 读档必须丢弃旧草稿缓存与来源标志，回到存档中的楼层状态。
+	# 6) 无 saved_context 的旧存档：读档仍丢弃旧草稿缓存与来源标志，回到存档中的楼层状态。
 	c.run.current_floor = 5
 	c.run.phase = "CAMPFIRE"
 	c.tower.pending_rewards.clear()
@@ -600,12 +605,257 @@ func _initialize()->void:
 	c.pending_draft_options = [0, 1, 2]
 	c.pending_draft_selected = 1
 	ck(c.save_game(3), "load invalidation: save draft run")
+	var legacy_run := c.save_manager.load_run(3)
+	legacy_run.saved_context = {}
+	ck(legacy_run != null and c.save_manager.save_run(3, legacy_run), "load invalidation: strip saved_context for legacy save")
 	c.run.potentials["99"] = 1
-	ck(c.load_game(3), "load invalidation: load saved run")
+	ck(c.load_game(3), "load invalidation: load legacy saved run")
 	ck(not c.pending_draft_cache_valid and not c.has_pending_draft(), "load invalidation: stale draft state cleared")
 	ck(c.manual_draft_kind == "" and not c.shop_return, "load invalidation: stale draft source flags cleared")
 	ck(c.run.current_floor == 5 and c.shell.find_child("CampfireView", true, false) != null, "load invalidation: restored campfire floor page")
 	ck(not c.run.potentials.has("99"), "load invalidation: run state reloaded from slot")
+
+	# ── Phase A：决策点存读档往返 ────────────────────────────────
+	var pa_dir := "user://test_phase_a_saves_%d" % Time.get_ticks_usec()
+	var old_sm := c.save_manager
+	c.save_manager = SaveManager.new(pa_dir)
+	c.reset_pending_draft_state()
+	c.run.temp_start_energy = 0
+	c.run.current_floor = 3; c.run.phase = "ROUTE_SELECT"; c.run.hp = 250; c.run.max_hp = 410
+	c.tower.pending_rewards.clear(); c.tower.current_draft_kind = ""; c.tower.current_event_id = -1
+	c.tower.route_options.clear(); c.tower.current_enemy_id = 0; c.tower.pre_battle_hp = 0
+	c.tower.begin_floor()
+	c.tower.choose_route(0)
+	var pa_enemy := c.tower.current_enemy_id; var pa_hp := c.tower.pre_battle_hp
+	c.start_battle()
+	await process_frame
+	ck(c.run.phase == "IN_BATTLE" and pa_enemy > 0 and pa_hp == 250, "phase A: battle setup")
+	ck(c.shell != null and c.shell.hud != null and not c.shell.hud.hp_bar.visible, "phase A: hud hp bar hidden in battle")
+	c.battle.state.player_energy = 0; c.current_battle_view.refresh()
+	var ult_name := str(c.data.skill_for_partner(c.run.partner_id, 3).get("name", ""))
+	var ult_lbl: Label = null
+	for lbl in c.current_battle_view.find_children("*", "Label", true, false):
+		if str(lbl.text).contains(ult_name): ult_lbl = lbl as Label
+	ck(ult_lbl != null and str(ult_lbl.text).contains("差") and not str(ult_lbl.text).contains("已就绪"), "phase A: ult pill shows energy shortage not ready")
+	var pa_pop = load("res://src/scenes/components/save_popup.tscn").instantiate()
+	c.page_root.add_child(pa_pop); pa_pop.setup(c)
+	ck(_has_label_text(pa_pop, "保存将记录本战开始前的战前准备状态"), "phase A: save popup warns battle snapshot")
+	pa_pop.free()
+	ck(c.save_game(1), "phase A: battle save ok")
+	ck(c.run.phase == "IN_BATTLE", "phase A: battle save does not mutate live run")
+	var pa_snap := c.save_manager.load_run(1)
+	ck(pa_snap != null and pa_snap.phase == "BATTLE_PREP" and pa_snap.hp == pa_hp and int(pa_snap.saved_context.get("current_enemy_id", 0)) == pa_enemy and int(pa_snap.saved_context.get("pre_battle_hp", 0)) == pa_hp and bool(pa_snap.saved_context.get("from_battle", false)), "phase A: battle snapshot is prep with enemy and pre-hp")
+	c.battle.state.player_hp = 1
+	ck(c.load_game(1), "phase A: load battle snapshot")
+	ck(c.run.phase == "BATTLE_PREP" and c.tower.current_enemy_id == pa_enemy and c.tower.pre_battle_hp == pa_hp and c.run.hp == pa_hp, "phase A: load restores battle prep enemy and hp")
+	ck(c.shell != null and c.shell.find_child("BattlePrep", true, false) != null, "phase A: load shows battle prep page")
+	c.start_battle()
+	ck(c.run.phase == "IN_BATTLE" and c.battle.state.enemy_id == pa_enemy and c.battle.state.player_hp == pa_hp, "phase A: can start battle again from loaded prep")
+	# 6F 首领第二份奖励（秘纹）存读档
+	c.run.hp = c.run.max_hp; c.run.current_floor = 6; c.run.phase = "ROUTE_SELECT"
+	c.tower.pending_rewards.clear(); c.tower.current_draft_kind = ""
+	c.reset_pending_draft_state()
+	c.tower.begin_floor()
+	c.start_battle()
+	c.battle.state.player_spd = 99; c.battle.state.enemy_hp = 1
+	c.submit_command(9)
+	ck(c.run.phase == "LOOT_DRAFT" and c.tower.pending_rewards.size() == 2 and c.tower.pending_rewards[0] == "general" and c.tower.pending_rewards[1] == "chip", "phase A: 6F boss two rewards queued")
+	var pa_gen_opts := c.current_draft_options()
+	c.confirm_loot(pa_gen_opts[0] if not pa_gen_opts.is_empty() else -1)
+	ck(c.run.phase == "LOOT_DRAFT" and c.tower.pending_rewards.size() == 1 and c.tower.pending_rewards[0] == "chip" and c.loot_kind() == "chip", "phase A: 6F second reward is chip")
+	var pa_chip_opts := c.current_draft_options()
+	ck(pa_chip_opts.size() == 3, "phase A: 6F chip draft has 3 candidates")
+	ck(c.save_game(1), "phase A: save 6F second reward draft")
+	c.tower.pending_rewards.clear(); c.reset_pending_draft_state()
+	ck(c.load_game(1), "phase A: load 6F second reward draft")
+	ck(c.run.phase == "LOOT_DRAFT" and c.tower.pending_rewards.size() == 1 and c.tower.pending_rewards[0] == "chip" and c.loot_kind() == "chip", "phase A: loaded second reward stays chip")
+	ck(_same_int_array(c.current_draft_options(), pa_chip_opts), "phase A: loaded chip candidates identical")
+	ck(_draft_view(c) != null, "phase A: loaded loot draft page shown")
+	# 商店购买礼物 + 1 精魄后存读档
+	c.run.current_floor = 2; c.run.act = 1; c.run.phase = "SHOP"; c.run.coins = 5000
+	c.run.employee_ult_id = 0; c.run.potentials.erase("25"); c.run.potentials.erase(25)
+	c.run.shop_reset_used = 0; c.run.spirit_buy_counts.clear(); c.run.favor = 0; c.run.bond_lv = 0
+	c.tower.pending_rewards.clear(); c.tower.current_draft_kind = ""
+	c.reset_pending_draft_state()
+	c.tower.shop_session = c.tower.shop.begin_session(c.run)
+	c.show_shop()
+	var pa_gift := c.buy_shop_item(4); var pa_sp := c.buy_spirit(0)
+	ck(bool(pa_gift.get("ok", false)) and bool(pa_sp.get("ok", false)), "phase A: shop purchases ok")
+	var pa_coins := c.run.coins
+	ck(pa_coins < 5000 and int(c.tower.shop_session.item_stock[4]) == 0 and int(c.tower.shop_session.spirit_stock[0]) == 1, "phase A: shop stock consumed")
+	ck(c.save_game(1), "phase A: save shop state")
+	c.run.coins = 99999
+	ck(c.load_game(1), "phase A: load shop state")
+	ck(c.run.phase == "SHOP" and c.run.coins == pa_coins and int(c.run.spirit_buy_counts.get("0", 0)) == 1, "phase A: loaded shop keeps coins and spirit count")
+	ck(c.tower.shop_session != null and int(c.tower.shop_session.item_stock[4]) == 0 and int(c.tower.shop_session.spirit_stock[0]) == 1, "phase A: loaded shop keeps sold-out stock")
+	ck(c.shell != null and c.shell.find_child("ShopView", true, false) != null, "phase A: loaded shop page shown")
+	ck(not bool(c.tower.shop_session.buy_item(4).get("ok", false)) and c.run.coins == pa_coins, "phase A: loaded sold-out gift cannot be bought again")
+	# 白色房间保存使用当前槽位，不覆盖槽 1
+	c.run.current_floor = 4; c.run.phase = "ROUTE_SELECT"; c.run.coins = 111
+	c.tower.meta.rift_visited = true
+	ck(c.save_game(1), "phase A: seed slot 1")
+	c.run.current_floor = 7; c.run.phase = "ROUTE_SELECT"; c.run.coins = 222
+	c.current_slot = 2
+	c.show_white_room()
+	var pa_wr_btn: Button = null
+	for b in c.page_root.find_children("*", "Button", true, false):
+		if str(b.text) == "保存(槽2)并返回标题": pa_wr_btn = b as Button
+	ck(pa_wr_btn != null, "phase A: white room save button labels slot 2")
+	if pa_wr_btn != null: pa_wr_btn.pressed.emit()
+	await process_frame
+	ck(c.shell == null and c.page_root.find_child("MenuButtons", true, false) != null, "phase A: white room save returns to title")
+	var pa_s1 := c.save_manager.load_run(1); var pa_s2 := c.save_manager.load_run(2)
+	ck(pa_s1 != null and pa_s1.current_floor == 4 and pa_s1.coins == 111, "phase A: white room save does not overwrite slot 1")
+	ck(pa_s2 != null and pa_s2.current_floor == 7 and pa_s2.coins == 222 and c.current_slot == 2, "phase A: white room save writes current slot 2")
+	c.save_manager = old_sm
+	_delete_dir(pa_dir)
+
+	# ── Phase B：战中顶栏回合顺序条 / 按钮层级 / 指令实时预览 / 胜败亮点 ──
+	c.battle_skip_animation = true
+	c.run.current_floor = 2; c.run.act = 1; c.run.phase = "ROUTE_SELECT"; c.run.hp = c.run.max_hp
+	c.tower.pending_rewards.clear(); c.tower.current_draft_kind = ""
+	c.reset_pending_draft_state()
+	c.tower.route_options.clear(); c.tower.current_enemy_id = 0
+	c.tower.begin_floor()
+	c.tower.choose_route(0)
+	c.start_battle()
+	await process_frame
+	var pb_view = c.current_battle_view
+	ck(pb_view != null and is_instance_valid(pb_view), "phase B: battle view ready")
+	var pb_pill: Control = c.shell.find_child("TurnOrderPill", true, false) if c.shell != null else null
+	ck(pb_pill != null and pb_pill.visible, "phase B: HUD TurnOrderPill visible in battle")
+	ck(c.shell != null and c.shell.hud != null and not c.shell.hud.hp_bar.visible, "phase B: HUD hp bar hidden during battle")
+	var pb_order_lbl: Label = c.shell.find_child("TurnOrderLabel", true, false) as Label if c.shell != null else null
+	ck(pb_order_lbl != null and str(pb_order_lbl.text).contains("第 1 回合"), "phase B: HUD turn order label shows turn")
+	ck(pb_order_lbl != null and (str(pb_order_lbl.text).contains(c.current_partner_name()) or str(pb_order_lbl.text).contains("敌")), "phase B: HUD turn order label shows acting sides")
+	ck(pb_pill != null and str(pb_pill.tooltip_text).contains("先手") and str(pb_pill.tooltip_text).contains("速度"), "phase B: turn order pill tooltip explains speeds and initiative")
+	if pb_view != null:
+		var pb_actions: Array = pb_view.get("action_buttons")
+		ck(pb_actions.size() == 2 and str((pb_actions[0] as Button).text) == "推进一回合" and str((pb_actions[0] as Button).theme_type_variation) == "AccentButton", "phase B: primary button advance-turn accent")
+		ck(pb_actions.size() == 2 and str((pb_actions[1] as Button).text) == "自动至结束" and str((pb_actions[1] as Button).theme_type_variation) == "SecondaryButton", "phase B: secondary button auto-to-end")
+		var pb_cmds: Array = pb_view.get("cmd_buttons")
+		var pb_skip: Button = pb_view.find_child("BattleSkipCheck", true, false) as Button
+		var pb_bottom_ok := pb_actions.size() == 2 and pb_cmds.size() == 3 and pb_skip != null
+		for pb_btn in pb_actions + pb_cmds + [pb_skip]:
+			if pb_btn == null or str((pb_btn as Button).tooltip_text) != "": pb_bottom_ok = false
+		ck(pb_bottom_ok, "phase B: all 6 bottom battle buttons have empty tooltips")
+		var pb_cp_card: Node = pb_view.find_child("CmdPointsCard", true, false)
+		var pb_card_tip := str(pb_cp_card.tooltip_text) if pb_cp_card != null else ""
+		ck(pb_cp_card != null and pb_card_tip.contains("魔王指令点") and pb_card_tip.contains("当前剩余") and pb_card_tip.contains("防御｜") and pb_card_tip.contains("闪避｜") and pb_card_tip.contains("攻击｜") and pb_card_tip.contains("护盾 +"), "phase B: CmdPointsCard tooltip explains command points and previews")
+		c.battle.state.command_points = 0
+		pb_view.refresh()
+		ck(pb_cp_card != null and str(pb_cp_card.tooltip_text).contains("本战已用尽") and str(pb_cp_card.tooltip_text).contains("防御｜") and _has_label_text(pb_cp_card, "本战已用尽"), "phase B: exhausted command points hint")
+		c.battle.state.command_points = 1
+		c.battle.state.enemy_spd = 99
+		c.battle.state.player_hp = 99999; c.battle.state.player_max_hp = 99999
+		c.battle.state.enemy_hp = 99999; c.battle.state.enemy_max_hp = 99999
+		c.submit_command(0)
+		await process_frame
+		ck(pb_order_lbl != null and str(pb_order_lbl.text).begins_with("第 2 回合") and str(pb_order_lbl.text).contains("敌"), "phase B: HUD turn order refreshes after submit_command")
+		c.battle.state.player_spd = 999
+		c.battle.state.enemy_hp = 1
+		c.submit_command(0)
+		await process_frame
+		ck(c.run.phase == "LOOT_DRAFT", "phase B: victory resolved")
+		var pb_hl: Array = c.tower.last_battle_stats.get("highlights", [])
+		ck(pb_hl.size() > 0, "phase B: victory carries highlights")
+		var pb_strip: Node = c.current_battle_view.find_child("VictoryHighlight", true, false) if c.current_battle_view != null and is_instance_valid(c.current_battle_view) else null
+		ck(pb_strip != null and _has_label_text(pb_strip, "本战亮点"), "phase B: victory overlay shows highlight strip")
+
+	# ── Phase B：战败存档回退战前准备 + 旧档安全降级 ──
+	var pb_save_dir := "user://test_phase_b_saves_%d" % Time.get_ticks_usec()
+	var pb_old_sm := c.save_manager
+	c.save_manager = SaveManager.new(pb_save_dir)
+	c.battle_skip_animation = true
+	c.run.hp = c.run.max_hp; c.run.potentials = {}; c.run.bond_lv = 0; c.run.employee_ult_id = 0
+	c.run.current_floor = 2; c.run.act = 1; c.run.phase = "BATTLE_PREP"
+	c.tower.current_enemy_id = 1; c.tower.pre_battle_hp = c.run.hp
+	c.start_battle()
+	c.battle.state.player_hp = 1; c.battle.state.player_shield = 0
+	c.battle.state.enemy_spd = 999; c.battle.state.enemy_atk = 99999; c.battle.state.player_spd = 1
+	c.submit_command(9)
+	ck(c.run.phase == "BATTLE_DEFEAT", "phase B: defeat reached")
+	ck(c.save_game(1), "phase B: defeat save ok")
+	var pb_snap := c.save_manager.load_run(1)
+	ck(pb_snap != null and pb_snap.phase == "BATTLE_PREP" and pb_snap.hp == c.tower.pre_battle_hp and bool(pb_snap.saved_context.get("from_battle", false)), "phase B: defeat save stores pre-battle snapshot")
+	pb_snap.saved_context = {}; pb_snap.phase = "BATTLE_DEFEAT"; pb_snap.current_floor = 3
+	ck(c.save_manager.save_run(2, pb_snap) and c.save_manager.save_meta_slot(2, c.tower.meta), "phase B: legacy defeat save written")
+	ck(c.load_game(2), "phase B: legacy defeat save loads")
+	ck(c.run.phase == "ROUTE_SELECT" and c.shell != null and c.shell.find_child("RouteView", true, false) != null, "phase B: legacy defeat save safely degrades to floor start")
+	c.save_manager = pb_old_sm
+	_delete_dir(pb_save_dir)
+
+	# ── Phase B 批次 2/2：选路先手与防御 / 战前顺序预览 / 一键装配响应 / 1F 引导条 ──
+	c.battle_skip_animation = true; c.onboarding_dismissed = false
+	c.run.current_floor = 2; c.run.act = 1; c.run.phase = "ROUTE_SELECT"; c.run.hp = c.run.max_hp
+	c.tower.pending_rewards.clear(); c.tower.current_draft_kind = ""; c.reset_pending_draft_state()
+	c.tower.route_options.clear(); c.tower.begin_floor()
+	c.continue_floor()
+	await process_frame
+	var p2_route: Node = c.shell.find_child("RouteView", true, false) if c.shell != null else null
+	var p2_spd: Node = p2_route.find_child("RouteSpeedPill", true, false) if p2_route != null else null
+	ck(p2_spd != null, "phase B2: route speed pill present")
+	ck(p2_spd != null and _has_label_text(p2_spd, "速 ") and (_has_label_text(p2_spd, "先手") or _has_label_text(p2_spd, "动")), "phase B2: route speed pill shows initiative or multi-action")
+	ck(p2_route != null and _has_label_text(p2_route, "防 "), "phase B2: route battle card shows defense")
+	ck(p2_route != null and _has_label_text(p2_route, "高风险精英"), "phase B2: act1 elite route card warns risk and reward")
+	var p2_enemy := c.tower._enemy(int(c.tower.route_options[0].get("enemy_id", 1)))
+	var p2_old_spd := c.run.spd
+	c.run.spd = maxi(int(p2_enemy.get("spd", 0)) * 2, 1)
+	c.continue_floor()
+	await process_frame
+	var p2_fast_route: Node = c.shell.find_child("RouteView", true, false)
+	var p2_fast_pill: Node = p2_fast_route.find_child("RouteSpeedPill", true, false) if p2_fast_route != null else null
+	ck(p2_fast_pill != null and _has_label_text(p2_fast_pill, "我2动"), "phase B2: route speed pill shows multi-action when faster")
+	c.run.spd = p2_old_spd
+	# 战前首回合顺序预览
+	c.run.phase = "BATTLE_PREP"; c.tower.current_enemy_id = int(c.tower.route_options[0].get("enemy_id", 1))
+	c.open_prep()
+	await process_frame
+	var p2_prep: Node = c.shell.find_child("BattlePrep", true, false) if c.shell != null else null
+	var p2_tp: Node = p2_prep.find_child("PrepTurnOrderPill", true, false) if p2_prep != null else null
+	ck(p2_tp != null and _has_label_text(p2_tp, "首回合顺序：") and _has_label_text(p2_tp, "→"), "phase B2: prep turn order pill present")
+	# 技能一键装配并设响应：只写停用槽，绝不覆盖已启用规则
+	c.run.unlocked_extra_skills = [18]; c.run.equipped_extra_skills = [0, 0, 0, 0]
+	for i in range(c.run.gambit_rules.size()):
+		var gr: GambitRule = c.run.gambit_rules[i]
+		gr.enabled = i != 1; gr.cond1 = 0; gr.arg1 = 0; gr.cond2 = 0; gr.arg2 = 0; gr.skill_id = 0; gr.chip_id = 0
+	c.run.gambit_rules[0].enabled = true; c.run.gambit_rules[0].skill_id = 3
+	c.run.gambit_rules[0].cond1 = 27; c.run.gambit_rules[0].cond2 = 47; c.run.gambit_rules[0].arg2 = 30
+	var p2_sc = load("res://src/scenes/skill_config_view.tscn").instantiate()
+	c.page_root.add_child(p2_sc); p2_sc.setup(c)
+	ck(p2_sc.find_child("EquipRespBtn_18", true, false) != null, "phase B2: pool shows equip-and-response button")
+	for i in range(c.run.gambit_rules.size()): c.run.gambit_rules[i].enabled = true
+	p2_sc.setup(c)
+	ck(not p2_sc.equip_and_set_response(18) and not c.run.equipped_extra_skills.has(18), "phase B2: no disabled rule refuses without equipping")
+	c.run.gambit_rules[1].enabled = false
+	ck(p2_sc.equip_and_set_response(18), "phase B2: equip_and_set_response succeeds")
+	var p2_r0: GambitRule = c.run.gambit_rules[0]; var p2_r1: GambitRule = c.run.gambit_rules[1]
+	ck(p2_r0.enabled and p2_r0.skill_id == 3 and p2_r0.cond1 == 27 and p2_r0.cond2 == 47 and p2_r0.arg2 == 30, "phase B2: enabled rule untouched")
+	ck(p2_r1.enabled and p2_r1.cond1 == 23 and p2_r1.arg1 == 0 and p2_r1.cond2 == 0 and p2_r1.arg2 == 0 and p2_r1.skill_id == 18 and p2_r1.chip_id == 0, "phase B2: first disabled rule becomes response rule")
+	ck(c.run.equipped_extra_skills.has(18), "phase B2: skill equipped into empty slot")
+	ck(_has_label_text(p2_sc, "创建响应规则"), "phase B2: success notice shown")
+	p2_sc.queue_free()
+	await process_frame
+	# 1F 战斗引导条可关闭且后续战斗不再出现
+	c.run.current_floor = 1; c.run.act = 1; c.run.phase = "BATTLE_PREP"; c.tower.current_enemy_id = 1; c.run.hp = c.run.max_hp
+	c.onboarding_dismissed = false
+	c.start_battle()
+	await process_frame
+	var p2_bv: Node = c.current_battle_view
+	var p2_onb: Control = p2_bv.find_child("OnboardingBanner", true, false) as Control if p2_bv != null else null
+	ck(p2_onb != null and p2_onb.visible, "phase B2: 1F battle shows onboarding banner")
+	ck(p2_onb != null and _has_label_text(p2_onb, "引导："), "phase B2: onboarding banner shows guide text")
+	ck(p2_bv != null and p2_bv.find_child("OnboardingText", true, false) != null, "phase B2: onboarding text node present")
+	var p2_dismiss: Button = p2_bv.find_child("DismissOnboardingBtn", true, false) as Button if p2_bv != null else null
+	ck(p2_dismiss != null, "phase B2: onboarding dismiss button present")
+	if p2_dismiss != null: p2_dismiss.pressed.emit()
+	ck(c.onboarding_dismissed and p2_onb != null and not p2_onb.visible, "phase B2: dismiss hides onboarding banner")
+	c.run.current_floor = 1; c.run.act = 1; c.run.phase = "BATTLE_PREP"; c.tower.current_enemy_id = 1; c.run.hp = c.run.max_hp
+	c.start_battle()
+	await process_frame
+	var p2_bv2: Node = c.current_battle_view
+	var p2_onb2: Control = p2_bv2.find_child("OnboardingBanner", true, false) as Control if p2_bv2 != null else null
+	ck(p2_bv2 != null and (p2_onb2 == null or not p2_onb2.visible), "phase B2: dismissed onboarding stays hidden in later battles")
 
 	DialogicStoryBridge.stop_if_running()
 	await process_frame

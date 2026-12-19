@@ -18,6 +18,7 @@ var enemy: Dictionary = {}
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var events: Array[BattleEvent] = []
 var _auto: bool = false
+var auto_pause_on_cp_gain: bool = true
 var _responding: bool = false
 var modifier_hook: Callable = Callable()
 var modifiers: BattleModifiers = BattleModifiers.new()
@@ -50,6 +51,8 @@ func start_battle(config: Dictionary) -> Array[BattleEvent]:
 		push_error("Unknown enemy %s" % eid)
 		return events
 	state = BattleState.new()
+	state.stats["rule_stats"] = {}; state.stats["resp_counts"] = {}
+	state.stats["stagger_count"] = 0; state.stats["highlights"] = []
 	state.partner_id = partner_id
 	_guard_def = reg.command_by_id(1)
 	var pname := str(config.get("player_name", ""))
@@ -119,7 +122,12 @@ func submit_command(cmd_id: int) -> Array[BattleEvent]:
 	if cmd_id == 9:
 		_auto = true
 		while state.phase == "AWAITING_COMMAND" and state.turn < 100:
+			var cp_before := state.command_points
 			_apply_command(0); _resolve_current_turn()
+			if auto_pause_on_cp_gain and cp_before == 0 and state.command_points > 0 and state.phase == "AWAITING_COMMAND":
+				_emit("BUFF_EFFECT", {"auto_paused": true, "command_points": state.command_points}, "【自动暂停】获得新的魔王指令点（当前 %d 点），已暂停等待下令" % state.command_points)
+				_emit_turn_start()
+				break
 			if state.phase == "AWAITING_COMMAND": _emit_turn_start()
 		_auto = false
 		return events
@@ -278,6 +286,7 @@ func _apply_toughness_damage(base_amount: int, chip_id: int = 0) -> bool:
 func _trigger_stagger(chip_id: int = 0) -> void:
 	if state.staggered: return
 	state.staggered = true; state.stagger_skip_done = false; state.stagger_recover_pending = false
+	state.stats["stagger_count"] = int(state.stats.get("stagger_count", 0)) + 1
 	_emit("STAGGER_TRIGGERED", {}, "敌方失衡：受伤+50％")
 	if chip_id == 8:
 		_gain_player_energy(20)
@@ -362,13 +371,9 @@ func _resolve_current_turn() -> void:
 	if state.player_hp <= 0: _finish("DEFEAT"); return
 	apply_turn_start_modifiers()
 	step_resolved.emit("turn_start", "")
-	var p_spd := maxi(1, modifiers.player_spd(state.player_spd, state))
-	var e_spd := maxi(1, state.enemy_spd)
-	var player_first := p_spd >= e_spd
-	var fast_actions := clampi((p_spd if player_first else e_spd) / (e_spd if player_first else p_spd), 1, 3)
-	var order: Array = [true, false] if fast_actions == 1 else ([true, false, true] if fast_actions == 2 else [true, false, true, true])
-	for is_fast in order:
-		if is_fast == player_first:
+	var order: Array = compute_turn_order(maxi(1, modifiers.player_spd(state.player_spd, state)), maxi(1, state.enemy_spd))["order"]
+	for who in order:
+		if who == "player":
 			_player_act(); step_resolved.emit("player", "player")
 		else:
 			_enemy_act(); step_resolved.emit("enemy", "enemy")
@@ -385,8 +390,91 @@ func _resolve_current_turn() -> void:
 		return
 	_end_turn()
 
+static func compute_turn_order(p_spd: int, e_spd: int) -> Dictionary:
+	var player_first := p_spd >= e_spd
+	var fast_actions := clampi(maxi(p_spd, e_spd) / maxi(1, mini(p_spd, e_spd)), 1, 3)
+	var seq: Array = [true, false] if fast_actions == 1 else ([true, false, true] if fast_actions == 2 else [true, false, true, true])
+	var order: Array[String] = []
+	for is_fast in seq: order.append("player" if is_fast == player_first else "enemy")
+	return {"player_spd": p_spd, "enemy_spd": e_spd, "player_first": player_first, "fast_actions": fast_actions, "order": order}
+
+func preview_turn_order() -> Dictionary:
+	if state == null: return {}
+	var d := compute_turn_order(maxi(1, modifiers.player_spd(state.player_spd, state)), maxi(1, state.enemy_spd))
+	d["turn"] = state.turn; d["staggered"] = state.staggered
+	if state.staggered:
+		d["label"] = "第 %d 回合 · 敌失衡跳过" % state.turn
+		return d
+	var marks := "①②③"; var numbered := int(d["fast_actions"]) > 1
+	var pname := state.player_name if state.player_name != "" else "菈露"
+	var pn := 0; var en := 0; var parts: PackedStringArray = []
+	for side in d["order"]:
+		if side == "player":
+			parts.append(pname + (marks[pn] if numbered else "")); pn += 1
+		else:
+			parts.append("敌" + (marks[en] if numbered else "")); en += 1
+	d["label"] = "第 %d 回合 · %s" % [state.turn, " → ".join(parts)]
+	return d
+
+func preview_command(cmd_id: int) -> String:
+	if state == null: return ""
+	var d := command_def(cmd_id)
+	if d.is_empty(): return ""
+	var elem := ElementSystem.normalize(state.player_element)
+	var light := 15 if elem == "光" else 0
+	var en_gain := 0
+	var parts: PackedStringArray = []
+	match cmd_id:
+		1:
+			en_gain = int(d.get("energy_gain", 0)) + light
+			var sh := state.player_max_hp * int(d.get("shield_pct", 0)) / 100 + (state.player_max_hp * 6 / 100 if elem == "地" else 0)
+			parts.append("+%d 能量" % en_gain); parts.append("护盾 +%d" % sh)
+			parts.append("本回合减伤 %d％" % clampi(int(d.get("damage_reduction_pct", 0)), 0, 100))
+		2:
+			en_gain = light
+			parts.append("完全闪避下次敌方攻击"); parts.append("闪避成功 +%d 能量" % (int(d.get("energy_on_dodge_success", 50)) + light))
+		3:
+			en_gain = int(d.get("energy_gain", 0)) + light
+			parts.append("+%d 能量" % en_gain); parts.append("下次完整攻击终伤 +%d％" % int(d.get("damage_bonus_pct", 0)))
+		_:
+			return ""
+	if state.player_energy < state.player_en_max and state.player_energy + en_gain >= state.player_en_max: parts.append("能量补满（绝招可用）")
+	if modifiers.has(24):
+		var heal := state.player_max_hp * 14 / 100
+		if modifiers.has(23): heal /= 2
+		var hp_after := mini(state.player_max_hp, state.player_hp + heal)
+		parts.append("贝缇丽回 %d HP（→ %d/%d）" % [hp_after - state.player_hp, hp_after, state.player_max_hp])
+	if modifiers.has(18): parts.append("全技能CD-%d" % modifiers.lv(18))
+	parts.append("我方先手" if bool(preview_turn_order().get("player_first", false)) else "敌方先手")
+	var es := ElementSystem.spec(state.player_element)
+	parts.append("属性协同（%s）：%s" % [str(es.get("name", "")), str(es.get("cmd_short", ""))])
+	return "；".join(parts)
+
+func _bump_rule_stat(idx: int, field: String) -> void:
+	var rs: Dictionary = state.stats["rule_stats"]
+	var key := str(idx)
+	var e: Dictionary = rs.get(key, {"used": 0, "cd_skip": 0, "en_skip": 0})
+	e[field] = int(e.get(field, 0)) + 1
+	rs[key] = e
+
+func _finalize_battle_highlights() -> void:
+	var out: Array[String] = []
+	var rc: Dictionary = state.stats.get("resp_counts", {})
+	var best_name := ""; var best := 0
+	for k in rc:
+		if int(rc[k]) > best: best = int(rc[k]); best_name = str(k)
+	if best > 0: out.append("响应【%s】发动 %d 次" % [best_name, best])
+	var stg := int(state.stats.get("stagger_count", 0))
+	if stg > 0 and out.size() < 2: out.append("成功击破敌方韧性 %d 次" % stg)
+	var mh := int(state.stats.get("max_hit", 0))
+	if mh > 0 and out.size() < 2:
+		var mn := str(state.stats.get("max_hit_name", ""))
+		out.append("单次最高伤害 %d%s" % [mh, "（%s）" % mn if mn != "" else ""])
+	state.stats["highlights"] = out
+
 func _finish(p: String) -> void:
 	if not state.battle_end_payload.is_empty(): return
+	_finalize_battle_highlights()
 	state.finish(p)
 	var payload: Dictionary = {"result": p, "stats": state.stats.duplicate(true)}
 	if modifiers.employee_ult_id == 1: payload["post_battle_heal_pct"] = 12
@@ -452,18 +540,23 @@ func _try_chip3_force_cast(r: GambitRule, sid: int) -> bool:
 	if r.chip_id == 3 and int(state.player_cd.get(sid, 0)) == 1 and state.player_hp > 1:
 		var hp0 := state.player_hp
 		_damage_player_self(maxi(1, state.player_hp * 10 / 100))
+		state.player_cd[sid] = 0
 		_emit("CHIP_EFFECT", {"hp_cost": hp0 - state.player_hp}, "【空与花之诗】消耗 %d HP（10％）强行释放冷却中技能！" % (hp0 - state.player_hp))
 		return true
 	return false
 
 func _pick_rule() -> GambitRule:
-	for r in rules:
+	for idx in range(rules.size()):
+		var r := rules[idx]
 		if not r.enabled or not GambitEvaluator.evaluate(r.cond1, r.arg1, state): continue
 		if r.cond2 > 0 and not GambitEvaluator.evaluate(r.cond2, r.arg2, state): continue
 		var sid := r.skill_id
 		if sid < 0 or not skills.has(sid): continue
-		if int(state.player_cd.get(sid, 0)) > 0 and not _try_chip3_force_cast(r, sid): continue
-		if sid == 3 and state.player_energy < state.player_en_max: continue
+		if sid == 3 and state.player_energy < state.player_en_max:
+			_bump_rule_stat(idx, "en_skip"); continue
+		if int(state.player_cd.get(sid, 0)) > 0 and not _try_chip3_force_cast(r, sid):
+			_bump_rule_stat(idx, "cd_skip"); continue
+		_bump_rule_stat(idx, "used")
 		return r
 	return null
 
@@ -691,6 +784,8 @@ func _deal_enemy_damage(dmg: int, src: String) -> int:
 	state.enemy_hp = maxi(0, state.enemy_hp - maxi(1, dmg))
 	var actual := before - state.enemy_hp
 	if src == "player":
+		if actual > int(state.stats.get("max_hit", 0)):
+			state.stats["max_hit"] = actual; state.stats["max_hit_name"] = str(_skill_spec(state.current_sid).get("name", ""))
 		var tot := actual * 200 + state.toughness_remainder
 		var emax := maxi(1, state.enemy_max_hp)
 		state.toughness_remainder = tot % emax
@@ -844,28 +939,43 @@ func _enemy_cond(c: int, a: int) -> bool:
 		9: return state.player_shield > 0 or state.attack_cmd_ready or state.attack_cmd_this_turn
 	return false
 
+func _can_bond_patch(deficit: int) -> bool:
+	var m := modifiers
+	return m.bond_lv >= 1 and deficit > 0 and not m.bond_patch_used and (m.bond_patch_separate or not m.bond_guard_used) and deficit <= mini(40, m.favor / 2)
+
 func _try_response(resp_id: int) -> bool:
 	if _responding or state.player_hp <= 0 or state.enemy_hp <= 0: return false
 	var cid := 20 + resp_id
-	for r in rules:
+	for idx in range(rules.size()):
+		var r := rules[idx]
 		if not r.enabled or r.cond1 != cid: continue
 		if r.cond2 > 0 and not GambitEvaluator.evaluate(r.cond2, r.arg2, state): continue
 		var sid := r.skill_id
 		if sid < 0 or not skills.has(sid): continue
 		var cost := modifiers.response_cost(int(GambitEvaluator.RESPONSE_COST.get(cid, 999)), state)
-		if int(state.player_cd.get(sid, 0)) > 0 and not _try_chip3_force_cast(r, sid):
-			state.stats["resp_cd"] = int(state.stats["resp_cd"]) + 1; continue
 		if sid == 3:
-			if state.player_energy < state.player_en_max: state.stats["resp_noen"] = int(state.stats["resp_noen"]) + 1; continue
-		elif state.player_energy < cost:
-			if modifiers.try_bond_patch(cost - state.player_energy):
-				state.player_energy = 0; _emit("BUFF_EFFECT", {"response": cid}, "【默契补拍】耗尽残余能量强行响应！")
+			if state.player_energy < state.player_en_max:
+				state.stats["resp_noen"] = int(state.stats["resp_noen"]) + 1; _bump_rule_stat(idx, "en_skip"); continue
+		elif state.player_energy < cost and not _can_bond_patch(cost - state.player_energy):
+			state.stats["resp_noen"] = int(state.stats["resp_noen"]) + 1; _bump_rule_stat(idx, "en_skip"); continue
+		var cd := int(state.player_cd.get(sid, 0))
+		if cd > 0 and not (r.chip_id == 3 and cd == 1 and state.player_hp > 1):
+			state.stats["resp_cd"] = int(state.stats["resp_cd"]) + 1; _bump_rule_stat(idx, "cd_skip"); continue
+		if sid != 3:
+			if state.player_energy < cost:
+				if modifiers.try_bond_patch(cost - state.player_energy):
+					state.player_energy = 0; _emit("BUFF_EFFECT", {"response": cid}, "【默契补拍】耗尽残余能量强行响应！")
+				else:
+					state.stats["resp_noen"] = int(state.stats["resp_noen"]) + 1; _bump_rule_stat(idx, "en_skip"); continue
 			else:
-				state.stats["resp_noen"] = int(state.stats["resp_noen"]) + 1; continue
-		else:
-			state.player_energy -= cost
+				state.player_energy -= cost
+		if cd > 0 and not _try_chip3_force_cast(r, sid):
+			state.stats["resp_cd"] = int(state.stats["resp_cd"]) + 1; _bump_rule_stat(idx, "cd_skip"); continue
 		state.response_amp = modifiers.next_response_amp
 		var spec := _skill_spec(sid)
+		_bump_rule_stat(idx, "used")
+		var sname := str(spec.get("name", ""))
+		if sname != "": state.stats["resp_counts"][sname] = int(state.stats["resp_counts"].get(sname, 0)) + 1
 		_responding = true; _execute_player_skill(sid, spec, r); _responding = false
 		if modifiers.has(17):
 			modifiers.seize_ready = true

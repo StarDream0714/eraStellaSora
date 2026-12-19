@@ -29,6 +29,7 @@ func _build() -> void:
 	var back := UI.btn(head, "← 返回", func() -> void: c.return_from_side_view(), "SecondaryButton", Vector2(104, 38))
 	back.name = "GambitBackBtn"; back.set_meta("sfx_key", "cancel")
 	UI.lbl(hv, str(partner.get("gambit_subtitle", "按编号从上到下判定；第一条命中的规则生效。")), 13, UITheme.MUTED)
+	UI.lbl(hv, "主动规则按序判定；响应规则在敌方触发时机独立判定，排在末尾同样生效。", 12, UITheme.MUTED)
 	if banner != "": v.add_child(UI.notice(banner, "alert-circle", UITheme.RED_SOFT, UITheme.RED))
 
 	var main := UI.hbox(v, 14, BoxContainer.ALIGNMENT_BEGIN, false, true)
@@ -76,9 +77,10 @@ func _build() -> void:
 	UI.btn(footer, "恢复默认", request_reset_default, "DangerButton", Vector2(0, 42), true)
 
 	var right := UI.panel(main, "CardPanel", false, true, Vector2(392, 0), true)
-	var rv := UI.scroll_vbox(right, 6)[1] as VBoxContainer
-	rv.add_child(UIIcons.make_section_header("当前规则", "tune", UITheme.GOLD, 18))
-	var ibody := UI.vbox(UI.panel(rv, "SubPanel", false, false, Vector2.ZERO, true), 8, true)
+	var rv := UI.vbox(right, 6)
+	var rv_top := UI.scroll_vbox(rv, 6)[1] as VBoxContainer
+	rv_top.add_child(UIIcons.make_section_header("当前规则", "tune", UITheme.GOLD, 18))
+	var ibody := UI.vbox(UI.panel(rv_top, "SubPanel", false, false, Vector2.ZERO, true), 8, true)
 	var ih := UI.hbox(ibody, 10); ih.add_child(UIIcons.make_skill_badge(r.skill_id, 48, pid))
 	var iv := UI.vbox(ih, 4, true); var nr := UI.hbox(iv, 6)
 	UI.lbl(nr, GambitFormatter.skill_label(c.data, r.skill_id, pid), 18, UITheme.GOLD, true, true)
@@ -95,29 +97,48 @@ func _build() -> void:
 			var tr := UI.hbox(cv2, 5); tr.add_child(UIIcons.make_icon("star-four-points", 15, UITheme.GOLD))
 			UI.lbl(tr, "核心潜能 · %s" % str(pot.get("name", "")), 13, UITheme.GOLD, true, true)
 			UI.lbl(cv2, str(pot.get("desc", "")).replace("%", "％"), 12, UITheme.TEXT)
-	if conflict_hint != "": rv.add_child(UI.notice(conflict_hint, "alert-circle", UITheme.RED_SOFT, UITheme.RED))
+	_add_last_battle_stats(ibody)
+	if conflict_hint != "": rv_top.add_child(UI.notice(conflict_hint, "alert-circle", UITheme.RED_SOFT, UITheme.RED))
 	var ah := UI.hbox(rv, 8); ah.add_child(UIIcons.make_section_header("规则操作", "auto-fix", UITheme.GOLD, 16)); UI.spacer(ah)
 	ah.add_child(UIIcons.make_pill("自动冲突检测", "shield-star", UITheme.GREEN_SOFT, UITheme.GREEN))
-	for a in [
-		["启用/停用", "check-circle", toggle_enabled, "SecondaryButton"],
-		["设定第一条件", "filter-variant", func() -> void: c.show_condition_picker(selected, false), "SecondaryButton"],
-		["启用/停用第二条件", "tune", toggle_second, "SecondaryButton"],
-		["设定第二条件", "format-list-bulleted", func() -> void: c.show_condition_picker(selected, true), "SecondaryButton"],
-		["选择行动技能", "auto-fix", func() -> void: c.show_skill_picker(selected), "AccentButton"],
-	]:
-		var row := UI.hbox(rv, 7); var vr := str(a[3])
-		row.add_child(UIIcons.make_icon(str(a[1]), 16, UITheme.CYAN if vr == "AccentButton" else UITheme.GOLD))
-		var b := UI.btn(row, str(a[0]), a[2] as Callable, vr, Vector2(0, 36), true)
-		if str(a[0]) == "设定第一条件":
-			b.tooltip_text = "设定第一判定条件（含常规条件与响应条件）"
-			var qb := UI.btn(row, "⚡ 响应条件", func() -> void: c.show_condition_picker(selected, false, 7), "", Vector2(126, 36))
-			qb.name = "QuickResponseCondBtn"; qb.tooltip_text = "一键打开【[7] 响应条件】，将当前规则设为插队反制响应规则。"
-			var sn := UI.box(Color("#FFF0E5"), Color("#EA580C"), 10, 12, 6, 2)
-			var sh := UI.box(Color("#FFE0CA"), Color("#EA580C"), 10, 12, 6, 2)
-			qb.add_theme_stylebox_override("normal", sn); qb.add_theme_stylebox_override("focus", sn)
-			qb.add_theme_stylebox_override("hover", sh); qb.add_theme_stylebox_override("pressed", sh)
-			_set_btn_colors(qb, Color("#9A3412"), Color("#9A3412"), Color("#9A3412"), Color("#9A3412"))
+	_action_row(rv, "启用/停用", "check-circle", toggle_enabled)
+	var fr := _action_row(rv, "设定第一条件", "filter-variant", func() -> void: c.show_condition_picker(selected, false))
+	(fr.get_child(1) as Button).tooltip_text = "设定第一判定条件（含常规条件与响应条件）"
+	var qb := UI.btn(fr, "⚡ 响应条件", func() -> void: c.show_condition_picker(selected, false, 7), "", Vector2(126, 36))
+	qb.name = "QuickResponseCondBtn"; qb.tooltip_text = "一键打开【[7] 响应条件】，将当前规则设为插队反制响应规则。"
+	var sn := UI.box(Color("#FFF0E5"), Color("#EA580C"), 10, 12, 6, 2)
+	var sh := UI.box(Color("#FFE0CA"), Color("#EA580C"), 10, 12, 6, 2)
+	qb.add_theme_stylebox_override("normal", sn); qb.add_theme_stylebox_override("focus", sn)
+	qb.add_theme_stylebox_override("hover", sh); qb.add_theme_stylebox_override("pressed", sh)
+	_set_btn_colors(qb, Color("#9A3412"), Color("#9A3412"), Color("#9A3412"), Color("#9A3412"))
+	if r.cond2 > 0:
+		var r2 := _action_row(rv, "修改第二条件", "tune", func() -> void: c.show_condition_picker(selected, true))
+		var rm := UI.btn(r2, "移除", toggle_second, "SecondaryButton", Vector2(72, 36))
+		rm.name = "RemoveCond2Btn"
+	else:
+		_action_row(rv, "+ 添加第二条件", "tune", func() -> void: c.show_condition_picker(selected, true), "SecondaryButton", "AddCond2Btn")
+	_action_row(rv, "选择行动技能", "auto-fix", func() -> void: c.show_skill_picker(selected), "AccentButton")
 	UIMotion.enter_page(self)
+
+func _action_row(parent: Node, text: String, icon_name: String, cb: Callable, variation: String = "SecondaryButton", node_name: String = "") -> HBoxContainer:
+	var row := UI.hbox(parent, 7)
+	row.add_child(UIIcons.make_icon(icon_name, 16, UITheme.CYAN if variation == "AccentButton" else UITheme.GOLD))
+	var b := UI.btn(row, text, cb, variation, Vector2(0, 36), true)
+	if node_name != "": b.name = node_name
+	return row
+
+func _add_last_battle_stats(parent: Node) -> void:
+	var all_stats: Dictionary = c.tower.last_battle_stats.get("rule_stats", {})
+	var st: Dictionary = all_stats.get(str(selected), {})
+	var used := int(st.get("used", 0)); var cd_skip := int(st.get("cd_skip", 0)); var en_skip := int(st.get("en_skip", 0))
+	if used + cd_skip + en_skip <= 0: return
+	var parts: Array[String] = []
+	if used > 0: parts.append("发动 %d 次" % used)
+	if cd_skip > 0: parts.append("冷却跳过 %d 次" % cd_skip)
+	if en_skip > 0: parts.append("缺能跳过 %d 次" % en_skip)
+	var p := UI.panel(parent, "", true); p.name = "RuleLastBattleStats"
+	p.add_theme_stylebox_override("panel", UI.box(UITheme.GOLD_SOFT, Color(UITheme.GOLD, 0.28), 999, 10, 4))
+	UI.lbl(p, "上场统计：" + " · ".join(parts), 12, UITheme.GOLD)
 
 func _owned_core_potentials(pid: String, sid: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

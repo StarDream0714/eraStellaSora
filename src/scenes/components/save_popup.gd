@@ -26,6 +26,10 @@ func _build() -> void:
 	UI.clear(self); size_flags_horizontal = Control.SIZE_EXPAND_FILL; size_flags_vertical = Control.SIZE_EXPAND_FILL; clip_contents = true
 	var root := UI.vbox(self, 8, true, true)
 	status_label = UI.lbl(root, status_text, 0, status_color, true, true); status_label.name = "StatusLabel"
+	if c.run != null and c.run.phase == "IN_BATTLE":
+		var nb := UI.panel(root, "SubPanel", true); nb.name = "InBattleSaveNotice"
+		nb.add_theme_stylebox_override("panel", UI.box(UITheme.GOLD_SOFT, Color(UITheme.GOLD, 0.45), 10, 12, 6, 2))
+		UI.lbl(nb, "当前处于战斗中：保存将记录本战开始前的战前准备状态（读档后从本战战前继续）", 14, UITheme.GOLD, true, true)
 	var ai := _slot_info(0)
 	var ab := UI.panel(root, "SubPanel", true); ab.name = "AutoSaveBanner"
 	UI.lbl(ab, "自动存档（每层开始自动保存）：%s" % (str(ai["detail"]) if bool(ai["has"]) else "暂无"), 13, UITheme.MUTED, true, true)
